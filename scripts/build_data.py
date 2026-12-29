@@ -380,8 +380,8 @@ VARIANT_SPECS: List[Dict[str, Any]] = [
         "code": "E9a",
         "label": "Linear + Shared-W + Point MLP + Slot SA",
         "short_label": "Linear + MLP + SA",
-        "group": "Follow-Up (Running)",
-        "status": "running",
+        "group": "Follow-Up",
+        "status": "completed",
         "fusion": "linear",
         "norm": "slots",
         "proj_mode": "shared_w",
@@ -407,8 +407,8 @@ VARIANT_SPECS: List[Dict[str, Any]] = [
             "mask_head": "unchanged",
         },
         "removed_items": ["Removed BiCo fuser", "Removed separate W_q, W_k, W_v matrices", "Removed slot FFN"],
-        "added_items": ["Restores slot-to-slot self-attention on top of the recommended Linear + Shared-W + Point MLP block"],
-        "logic_summary": "Tests whether adding slot-to-slot communication back on top of Linear + Shared-W + Point MLP recovers the remaining label-aware gap against Full CATS + MLP (0.586 vs. 0.600). Currently training on Slurm.",
+        "added_items": ["Restores slot-to-slot self-attention on top of Linear + Shared-W + Point MLP"],
+        "logic_summary": "Best kNN-free all-rounder (20.14M = -47.6%, 5.09 ms, 413 MB): restores slot self-attention to lift strict label-aware mIoU by +0.010 over E7 (0.596 vs. 0.586) and sets the best GT-K unlabeled (0.774) and GT-K relaxed (0.758) scores across all 12 completed runs.",
         "equation_note": "s \\leftarrow s + \\operatorname{SelfAttn}(s) \\quad \\text{added after area-normalized M-step}",
     },
     {
@@ -416,8 +416,8 @@ VARIANT_SPECS: List[Dict[str, Any]] = [
         "code": "E9b",
         "label": "BiCo + Shared-W + Point MLP",
         "short_label": "BiCo + MLP",
-        "group": "Follow-Up (Running)",
-        "status": "running",
+        "group": "Follow-Up",
+        "status": "completed",
         "fusion": "bico",
         "norm": "slots",
         "proj_mode": "shared_w",
@@ -444,7 +444,7 @@ VARIANT_SPECS: List[Dict[str, Any]] = [
         },
         "removed_items": ["Removed separate W_q, W_k, W_v matrices", "Removed slot self-attention and slot FFN"],
         "added_items": ["Combines spatial BiCo fusion with Shared-W CATS + Point MLP"],
-        "logic_summary": "Isolates whether BiCo spatial fusion adds complementary local geometry on top of the Shared-W + Point MLP decoder (18.97M = -50.7% vs. Baseline). Currently training on Slurm.",
+        "logic_summary": "Dominates the 45.56M Full CATS + MLP (E2b) run at 2.4x fewer parameters (18.97M = -50.7% vs. Baseline): ties #1 Auto-K strict label-aware (0.600) while beating E2b on unlabeled (0.772 vs. 0.768) and relaxed (0.761 vs. 0.757) mIoU.",
         "equation_note": "x_p^0 = \\operatorname{BiCo}(g_p, u_p, \\text{16-NN}) \\;\\to\\; \\text{Shared-W CATS + Point MLP}",
     },
     {
@@ -602,9 +602,7 @@ PARAM_BUDGET_100K = [
 
 # Active Slurm status notes (updated dynamically when re-running build_data.py)
 RUNNING_STATUS = {
-    "e9a_linear_cats_sharedW_mlp_selfattn": {"job_id": "284269", "node": "ccvl31", "progress": "Epoch 13 / 25", "last_loss": 0.5044},
-    "e9b_bico_cats_sharedW_mlp": {"job_id": "284270", "node": "ccvl31", "progress": "Epoch 13 / 25", "last_loss": 0.4819},
-    "e9c_linear_cats_weightfree_mlp": {"job_id": "284295", "node": "ccvl31", "progress": "Epoch 11 / 25", "last_loss": 0.5833},
+    "e9c_linear_cats_weightfree_mlp": {"job_id": "284295", "node": "ccvl31", "progress": "Epoch 24 / 25", "last_loss": 0.4647},
 }
 
 

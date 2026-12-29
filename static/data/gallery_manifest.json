@@ -21,7 +21,9 @@
     "e5_bico_cats_sharedW",
     "e6_linear_cats_sharedW",
     "e7_linear_cats_sharedW_mlp",
-    "e8_linear_cats_weightfree"
+    "e8_linear_cats_weightfree",
+    "e9a_linear_cats_sharedW_mlp_selfattn",
+    "e9b_bico_cats_sharedW_mlp"
   ],
   "objects": [
     {
@@ -313,6 +315,69 @@
           "miou_unlabeled": 0.7263,
           "miou_label_aware": 0.5232,
           "miou_label_relaxed": 0.6555
+        },
+        "e9a_linear_cats_sharedW_mlp_selfattn": {
+          "file": "Table_30741_e9a_linear_cats_sharedW_mlp_selfattn.png",
+          "num_parts": 4,
+          "legend": [
+            {
+              "label": "board",
+              "hex": "#0e9f6e",
+              "count": 5702
+            },
+            {
+              "label": "foot",
+              "hex": "#d97757",
+              "count": 14
+            },
+            {
+              "label": "vertical_side_panel",
+              "hex": "#2563eb",
+              "count": 4283
+            },
+            {
+              "label": "tabletop_connector",
+              "hex": "#d99b26",
+              "count": 1
+            }
+          ],
+          "miou_unlabeled": 0.547,
+          "miou_label_aware": 0.2675,
+          "miou_label_relaxed": 0.4319
+        },
+        "e9b_bico_cats_sharedW_mlp": {
+          "file": "Table_30741_e9b_bico_cats_sharedW_mlp.png",
+          "num_parts": 5,
+          "legend": [
+            {
+              "label": "foot",
+              "hex": "#d99b26",
+              "count": 24
+            },
+            {
+              "label": "tabletop_connector",
+              "hex": "#7c3aed",
+              "count": 195
+            },
+            {
+              "label": "support_bar",
+              "hex": "#2563eb",
+              "count": 2504
+            },
+            {
+              "label": "board",
+              "hex": "#0e9f6e",
+              "count": 5751
+            },
+            {
+              "label": "bottom_panel",
+              "hex": "#d97757",
+              "count": 1526
+            }
+          ],
+          "miou_unlabeled": 0.4947,
+          "miou_label_aware": 0.1935,
+          "miou_label_relaxed": 0.3894
         }
       }
     },
@@ -670,6 +735,64 @@
           "miou_unlabeled": 0.5332,
           "miou_label_aware": 0.4541,
           "miou_label_relaxed": 0.5153
+        },
+        "e9a_linear_cats_sharedW_mlp_selfattn": {
+          "file": "Dishwasher_12422_e9a_linear_cats_sharedW_mlp_selfattn.png",
+          "num_parts": 4,
+          "legend": [
+            {
+              "label": "handle",
+              "hex": "#d99b26",
+              "count": 26
+            },
+            {
+              "label": "surface",
+              "hex": "#d97757",
+              "count": 1659
+            },
+            {
+              "label": "door_frame",
+              "hex": "#0e9f6e",
+              "count": 1669
+            },
+            {
+              "label": "frame",
+              "hex": "#2563eb",
+              "count": 6646
+            }
+          ],
+          "miou_unlabeled": 0.9244,
+          "miou_label_aware": 0.9244,
+          "miou_label_relaxed": 0.9244
+        },
+        "e9b_bico_cats_sharedW_mlp": {
+          "file": "Dishwasher_12422_e9b_bico_cats_sharedW_mlp.png",
+          "num_parts": 4,
+          "legend": [
+            {
+              "label": "frame",
+              "hex": "#2563eb",
+              "count": 6932
+            },
+            {
+              "label": "door_frame",
+              "hex": "#0e9f6e",
+              "count": 1514
+            },
+            {
+              "label": "handle",
+              "hex": "#d99b26",
+              "count": 12
+            },
+            {
+              "label": "surface",
+              "hex": "#d97757",
+              "count": 1542
+            }
+          ],
+          "miou_unlabeled": 0.9076,
+          "miou_label_aware": 0.9076,
+          "miou_label_relaxed": 0.9076
         }
       }
     },
@@ -1132,6 +1255,84 @@
           "miou_unlabeled": 0.3588,
           "miou_label_aware": 0.0,
           "miou_label_relaxed": 0.2572
+        },
+        "e9a_linear_cats_sharedW_mlp_selfattn": {
+          "file": "Bed_10139_e9a_linear_cats_sharedW_mlp_selfattn.png",
+          "num_parts": 6,
+          "legend": [
+            {
+              "label": "bed_mattress",
+              "hex": "#0e9f6e",
+              "count": 312
+            },
+            {
+              "label": "bed_side_surface_panel",
+              "hex": "#0891b2",
+              "count": 7
+            },
+            {
+              "label": "frame_horizontal_hard_surface",
+              "hex": "#d97757",
+              "count": 3863
+            },
+            {
+              "label": "bed_post",
+              "hex": "#7c3aed",
+              "count": 305
+            },
+            {
+              "label": "pillow",
+              "hex": "#d99b26",
+              "count": 601
+            },
+            {
+              "label": "blanket",
+              "hex": "#2563eb",
+              "count": 4912
+            }
+          ],
+          "miou_unlabeled": 0.6381,
+          "miou_label_aware": 0.591,
+          "miou_label_relaxed": 0.6381
+        },
+        "e9b_bico_cats_sharedW_mlp": {
+          "file": "Bed_10139_e9b_bico_cats_sharedW_mlp.png",
+          "num_parts": 6,
+          "legend": [
+            {
+              "label": "bed_mattress",
+              "hex": "#0e9f6e",
+              "count": 324
+            },
+            {
+              "label": "bed_post",
+              "hex": "#7c3aed",
+              "count": 301
+            },
+            {
+              "label": "frame_horizontal_hard_surface",
+              "hex": "#d97757",
+              "count": 3165
+            },
+            {
+              "label": "foot",
+              "hex": "#0891b2",
+              "count": 1
+            },
+            {
+              "label": "blanket",
+              "hex": "#2563eb",
+              "count": 5599
+            },
+            {
+              "label": "pillow",
+              "hex": "#d99b26",
+              "count": 610
+            }
+          ],
+          "miou_unlabeled": 0.6467,
+          "miou_label_aware": 0.5981,
+          "miou_label_relaxed": 0.6467
         }
       }
     },
@@ -1609,6 +1810,104 @@
           "miou_unlabeled": 0.6093,
           "miou_label_aware": 0.5149,
           "miou_label_relaxed": 0.5838
+        },
+        "e9a_linear_cats_sharedW_mlp_selfattn": {
+          "file": "Chair_39931_e9a_linear_cats_sharedW_mlp_selfattn.png",
+          "num_parts": 6,
+          "legend": [
+            {
+              "label": "seat_single_surface",
+              "hex": "#7c3aed",
+              "count": 2461
+            },
+            {
+              "label": "leg",
+              "hex": "#d97757",
+              "count": 2541
+            },
+            {
+              "label": "bar_stretcher",
+              "hex": "#2563eb",
+              "count": 763
+            },
+            {
+              "label": "seat_frame_bar",
+              "hex": "#d99b26",
+              "count": 1212
+            },
+            {
+              "label": "arm_near_vertical_bar",
+              "hex": "#0891b2",
+              "count": 120
+            },
+            {
+              "label": "back_single_surface",
+              "hex": "#e11d48",
+              "count": 1749
+            }
+          ],
+          "miou_unlabeled": 0.5923,
+          "miou_label_aware": 0.4975,
+          "miou_label_relaxed": 0.5555
+        },
+        "e9b_bico_cats_sharedW_mlp": {
+          "file": "Chair_39931_e9b_bico_cats_sharedW_mlp.png",
+          "num_parts": 10,
+          "legend": [
+            {
+              "label": "bar_stretcher",
+              "hex": "#d99b26",
+              "count": 1303
+            },
+            {
+              "label": "seat_support",
+              "hex": "#e11d48",
+              "count": 32
+            },
+            {
+              "label": "leg",
+              "hex": "#2563eb",
+              "count": 2589
+            },
+            {
+              "label": "seat_single_surface",
+              "hex": "#d97757",
+              "count": 2521
+            },
+            {
+              "label": "seat_frame_bar",
+              "hex": "#0891b2",
+              "count": 649
+            },
+            {
+              "label": "back_support",
+              "hex": "#475569",
+              "count": 1
+            },
+            {
+              "label": "backrest_connector",
+              "hex": "#2563eb",
+              "count": 76
+            },
+            {
+              "label": "back_single_surface",
+              "hex": "#0e9f6e",
+              "count": 1761
+            },
+            {
+              "label": "foot",
+              "hex": "#d97757",
+              "count": 1
+            },
+            {
+              "label": "back_frame_vertical_rod",
+              "hex": "#7c3aed",
+              "count": 1067
+            }
+          ],
+          "miou_unlabeled": 0.6608,
+          "miou_label_aware": 0.5759,
+          "miou_label_relaxed": 0.6448
         }
       },
       "input_raw_file": "Chair_39931_input_raw.png"
@@ -1987,6 +2286,74 @@
           "miou_unlabeled": 0.6551,
           "miou_label_aware": 0.2947,
           "miou_label_relaxed": 0.6551
+        },
+        "e9a_linear_cats_sharedW_mlp_selfattn": {
+          "file": "Faucet_1016_e9a_linear_cats_sharedW_mlp_selfattn.png",
+          "num_parts": 5,
+          "legend": [
+            {
+              "label": "faucet_lever",
+              "hex": "#d97757",
+              "count": 755
+            },
+            {
+              "label": "horizontal_support",
+              "hex": "#d99b26",
+              "count": 645
+            },
+            {
+              "label": "surface_base",
+              "hex": "#0e9f6e",
+              "count": 827
+            },
+            {
+              "label": "vertical_support",
+              "hex": "#7c3aed",
+              "count": 479
+            },
+            {
+              "label": "faucet_spout",
+              "hex": "#2563eb",
+              "count": 7294
+            }
+          ],
+          "miou_unlabeled": 0.7782,
+          "miou_label_aware": 0.3599,
+          "miou_label_relaxed": 0.7782
+        },
+        "e9b_bico_cats_sharedW_mlp": {
+          "file": "Faucet_1016_e9b_bico_cats_sharedW_mlp.png",
+          "num_parts": 5,
+          "legend": [
+            {
+              "label": "surface_base",
+              "hex": "#0e9f6e",
+              "count": 830
+            },
+            {
+              "label": "vertical_support",
+              "hex": "#7c3aed",
+              "count": 502
+            },
+            {
+              "label": "faucet_lever",
+              "hex": "#d97757",
+              "count": 819
+            },
+            {
+              "label": "faucet_spout",
+              "hex": "#2563eb",
+              "count": 7347
+            },
+            {
+              "label": "horizontal_support",
+              "hex": "#d99b26",
+              "count": 502
+            }
+          ],
+          "miou_unlabeled": 0.7998,
+          "miou_label_aware": 0.3638,
+          "miou_label_relaxed": 0.7998
         }
       }
     },
@@ -2469,6 +2836,79 @@
           "miou_unlabeled": 0.3825,
           "miou_label_aware": 0.3794,
           "miou_label_relaxed": 0.3812
+        },
+        "e9a_linear_cats_sharedW_mlp_selfattn": {
+          "file": "Refrigerator_10437_e9a_linear_cats_sharedW_mlp_selfattn.png",
+          "num_parts": 5,
+          "legend": [
+            {
+              "label": "surface",
+              "hex": "#d99b26",
+              "count": 426
+            },
+            {
+              "label": "door_frame",
+              "hex": "#0e9f6e",
+              "count": 2324
+            },
+            {
+              "label": "frame",
+              "hex": "#2563eb",
+              "count": 6470
+            },
+            {
+              "label": "foot",
+              "hex": "#7c3aed",
+              "count": 34
+            },
+            {
+              "label": "shelf",
+              "hex": "#d97757",
+              "count": 746
+            }
+          ],
+          "miou_unlabeled": 0.4508,
+          "miou_label_aware": 0.4479,
+          "miou_label_relaxed": 0.4495
+        },
+        "e9b_bico_cats_sharedW_mlp": {
+          "file": "Refrigerator_10437_e9b_bico_cats_sharedW_mlp.png",
+          "num_parts": 6,
+          "legend": [
+            {
+              "label": "foot",
+              "hex": "#7c3aed",
+              "count": 35
+            },
+            {
+              "label": "frame",
+              "hex": "#2563eb",
+              "count": 6176
+            },
+            {
+              "label": "door_frame",
+              "hex": "#0e9f6e",
+              "count": 2287
+            },
+            {
+              "label": "handle",
+              "hex": "#d99b26",
+              "count": 11
+            },
+            {
+              "label": "surface",
+              "hex": "#0891b2",
+              "count": 700
+            },
+            {
+              "label": "shelf",
+              "hex": "#d97757",
+              "count": 791
+            }
+          ],
+          "miou_unlabeled": 0.4843,
+          "miou_label_aware": 0.4447,
+          "miou_label_relaxed": 0.4687
         }
       }
     }
