@@ -1433,3 +1433,73 @@ details.disclosure[open] summary::after {
     min-width: 100%;
   }
 }
+
+/* Phase 2 Pilots */
+.p2-note {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--ink-2);
+  max-width: 82ch;
+}
+.p2-sub {
+  margin: 4px 0 14px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.p2-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.p2-pair-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+.p2-pair-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.p2-pair-head span.mono {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.p2-pair-imgs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.p2-fig {
+  margin: 0;
+  background: #ffffff;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.p2-fig img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #ffffff;
+}
+.p2-fig figcaption {
+  padding: 4px 8px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+@media (max-width: 860px) {
+  .p2-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}

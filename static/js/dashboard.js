@@ -58,7 +58,7 @@
     ],
   };
 
-  const VALID_TABS = new Set(["architecture", "results", "preferred", "roadmap", "paper", "log"]);
+  const VALID_TABS = new Set(["architecture", "results", "phase2", "preferred", "roadmap", "paper", "log"]);
 
   function fmtM(n) {
     return (n / 1e6).toFixed(2) + "M";
@@ -1638,14 +1638,188 @@
     });
   }
 
+  function renderPhase2(data) {
+    if (!data) return;
+    const frcMap = (data.sapien_frc && data.sapien_frc.frc_by_model) || {};
+    const artMeta = {
+      a0_frozen_e0_mlp: ["A0", "E0 (frozen)", "MLP (Pl\u00fccker)"],
+      a1_frozen_e7_mlp: ["A1", "E7 (frozen)", "MLP (Pl\u00fccker)"],
+      a2_frozen_e7_geom: ["A2", "E7 (frozen)", "Geom 14-d (Pl\u00fccker)"],
+      a3_frozen_e7_graph_plucker: ["A3", "E7 (frozen)", "Graph 2L (Pl\u00fccker)"],
+      a4_frozen_e2b_graph_plucker: ["A4", "E2b (frozen)", "Graph 2L (Pl\u00fccker)"],
+      a5_finetune_e7_graph_plucker: ["A5", "E7 (FT + anchor)", "Graph 2L (Pl\u00fccker)"],
+      a6_frozen_e7_graph_direct: ["A6", "E7 (frozen)", "Graph 2L (Direct)"],
+    };
+
+    const artBody = document.getElementById("p2-art-tbody");
+    if (artBody) {
+      artBody.innerHTML = (data.articulation || []).map((r) => {
+        const m = r.best_metrics || {};
+        const meta = artMeta[r.exp_id] || [r.exp_id, r.backbone, r.mode];
+        const f = frcMap[r.exp_id];
+        const isBestGeo = r.exp_id === "a3_frozen_e7_graph_plucker";
+        const isBestFrc = r.exp_id === "a4_frozen_e2b_graph_plucker";
+        const parTxt = typeof m.parent_acc === "number" ? (m.parent_acc * 100).toFixed(1) + "%" : "\u2014";
+        const frcTxt = f ? f.frc.toFixed(3) + " (" + (f.movable_pass_rate * 100).toFixed(1) + "%)" : "\u2014";
+        return `<tr class="${isBestGeo || isBestFrc ? "row-highlight" : ""}">
+          <td><strong>${meta[0]}</strong></td>
+          <td>${meta[1]}</td>
+          <td>${meta[2]}</td>
+          <td class="num tabular">${fmtM(r.head_params)}</td>
+          <td class="num tabular">${(m.joint_type_acc * 100).toFixed(1)}%</td>
+          <td class="num tabular">${(m.movable_f1 * 100).toFixed(1)}%</td>
+          <td class="num tabular">${isBestGeo ? "<strong>" + m.axis_err_deg.toFixed(1) + "&deg;</strong>" : m.axis_err_deg.toFixed(1) + "&deg;"}</td>
+          <td class="num tabular">${(m.axis_acc_10deg * 100).toFixed(1)}%</td>
+          <td class="num tabular">${m.line_dist.toFixed(3)}</td>
+          <td class="num tabular">${parTxt}</td>
+          <td class="num tabular">${isBestFrc ? "<strong>" + frcTxt + "</strong>" : frcTxt}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    const a5Note = document.getElementById("p2-a5-note");
+    if (a5Note && data.a5_partnet72_retention) {
+      const a = data.a5_partnet72_retention.autoK || {};
+      const g = data.a5_partnet72_retention.gtK || {};
+      a5Note.innerHTML =
+        `<strong>A5 PartNet 72-test segmentation retention:</strong> Auto-K = <span class="mono">${fmtScore(a.mean_miou_unlabeled)} / ${fmtScore(a.mean_miou_label_aware)} / ${fmtScore(a.mean_miou_label_relaxed)}</span> (Unlabeled / Label-Aware / Relaxed, +0.009 strict label-aware vs. frozen E7 0.573). Oracle-K = <span class="mono">${fmtScore(g.mean_miou_unlabeled)} / ${fmtScore(g.mean_miou_label_aware)} / ${fmtScore(g.mean_miou_label_relaxed)}</span>. All evaluated models achieved 100.0% rigid stability on fixed links in SAPIEN CPU PhysX.`;
+    }
+
+    const cfBody = document.getElementById("p2-cf-tbody");
+    if (cfBody && data.sapien_frc) {
+      cfBody.innerHTML = (data.sapien_frc.counterfactual_vertical_hinge_checks || []).map((c) =>
+        `<tr>
+          <td class="mono">${c.object_id}</td>
+          <td>${c.part || "door"} (<span class="mono">${c.link}</span>)</td>
+          <td class="num tabular">${c.gt_disp_mag.toFixed(3)}</td>
+          <td class="num tabular">${c.gt_vert_disp.toFixed(3)}</td>
+          <td class="num tabular">${c.edited_disp_mag.toFixed(3)}</td>
+          <td class="num tabular">${c.edited_vert_disp.toFixed(3)}</td>
+          <td class="num tabular">${(c.edited_vert_frac * 100).toFixed(1)}%</td>
+        </tr>`
+      ).join("");
+    }
+
+    const genMap = {};
+    (data.generative || []).forEach((r) => { genMap[r.exp_id] = r; });
+
+    const genBody = document.getElementById("p2-gen-tbody");
+    if (genBody) {
+      const rows = [
+        ["g0_ddpm_unfactorized", "G0", "DDPM (T=250, posterior clip)"],
+        ["g1_flow_unfactorized", "G1", "Rectified Flow (50 steps)"],
+        ["g2_flow_factorized", "G2", "Factorized Flow + decorr."],
+      ];
+      genBody.innerHTML = rows.map(([id, tag, label]) => {
+        const r = genMap[id];
+        if (!r) return "";
+        const m = r.metrics || {};
+        const hi = id === "g2_flow_factorized";
+        return `<tr class="${hi ? "row-highlight" : ""}">
+          <td><strong>${tag}</strong></td>
+          <td>${label}</td>
+          <td class="num tabular">${fmtM(r.params)}</td>
+          <td class="num tabular">${m.one_nna.toFixed(3)}</td>
+          <td class="num tabular">${(m.cov * 100).toFixed(1)}%</td>
+          <td class="num tabular">${m.mmd.toFixed(3)}</td>
+          <td class="num tabular">${(m.contact_rate_gen * 100).toFixed(1)}%</td>
+          <td class="num tabular">${hi ? "<strong>" + m.decoded_3d_cd_l2_sample.toFixed(3) + "</strong>" : m.decoded_3d_cd_l2_sample.toFixed(3)}</td>
+          <td class="num tabular">${m.sampling_ms_per_obj.toFixed(2)}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    const editBody = document.getElementById("p2-edit-tbody");
+    if (editBody) {
+      const g3 = genMap["g3_flow_part_masked_editor"];
+      const g4 = genMap["g4_steerable_partlet_sliders"];
+      const out = [];
+      if (g3) {
+        const m = g3.metrics;
+        out.push(`<tr class="row-highlight">
+          <td><strong>G3</strong></td>
+          <td>Part-Masked Edit Flow</td>
+          <td class="num tabular">${fmtM(g3.params)}</td>
+          <td class="num tabular">${m.untouched_part_drift.toFixed(4)}</td>
+          <td class="num tabular">${m.untouched_axis_drift.toFixed(4)}</td>
+          <td class="num tabular">${m.geo_pose_mae.toFixed(4)}</td>
+          <td class="num tabular"><strong>${m.art_edit_axis_err_deg.toFixed(2)}&deg;</strong></td>
+          <td class="num tabular">${m.geo_edit_3d_cd_l2.toFixed(4)}</td>
+          <td class="num tabular">Inpaint CD ${m.part_inpaint_3d_cd_l2.toFixed(4)}</td>
+        </tr>`);
+      }
+      if (g4) {
+        const m = g4.metrics;
+        out.push(`<tr>
+          <td><strong>G4</strong></td>
+          <td>Steerable Linear Sliders</td>
+          <td class="num tabular">${g4.params}</td>
+          <td class="num tabular">${m.untouched_part_drift.toFixed(4)}</td>
+          <td class="num tabular">${m.untouched_axis_drift.toFixed(4)}</td>
+          <td class="num tabular">${m.geo_pose_mae.toExponential(2)}</td>
+          <td class="num tabular">${m.art_edit_axis_err_deg.toFixed(2)}&deg;</td>
+          <td class="num tabular">${m.geo_edit_3d_cd_l2.toExponential(2)}</td>
+          <td class="num tabular">&rho; = ${m.slider_monotonicity_spearman.toFixed(3)}</td>
+        </tr>`);
+      }
+      editBody.innerHTML = out.join("");
+    }
+
+    // Build side-by-side Blender Cycles pair cards from render_manifest
+    const items = (data.render_manifest && data.render_manifest.items) || [];
+    const artByObj = {};
+    const editByPrefix = {};
+    items.forEach((it) => {
+      if (it.name.startsWith("art_")) {
+        artByObj[it.object_id] = artByObj[it.object_id] || { cat: it.category };
+        artByObj[it.object_id][it.role] = it.name + ".png";
+      } else if (it.name.startsWith("edit_")) {
+        const key = it.name.replace(/_(src|pred)$/, "");
+        editByPrefix[key] = editByPrefix[key] || { oid: it.object_id, attr: it.attr };
+        editByPrefix[key][it.role] = it.name + ".png";
+      }
+    });
+
+    const artGal = document.getElementById("p2-art-gallery");
+    if (artGal) {
+      artGal.innerHTML = Object.entries(artByObj).map(([oid, info]) =>
+        `<article class="p2-pair-card">
+          <div class="p2-pair-head"><span>${info.cat || "Object"}</span><span class="mono">ID ${oid}</span></div>
+          <div class="p2-pair-imgs">
+            <figure class="p2-fig"><img src="assets/renders/phase2/${info.gt}" alt="GT articulation ${oid}" loading="lazy" /><figcaption>GT screw axes (green)</figcaption></figure>
+            <figure class="p2-fig"><img src="assets/renders/phase2/${info.pred}" alt="Predicted articulation ${oid}" loading="lazy" /><figcaption>A3 pred. axes (red)</figcaption></figure>
+          </div>
+        </article>`
+      ).join("");
+    }
+
+    const editGal = document.getElementById("p2-edit-gallery");
+    if (editGal) {
+      editGal.innerHTML = Object.entries(editByPrefix).map(([key, info]) => {
+        const title = info.attr.replaceAll("_", " ");
+        return `<article class="p2-pair-card">
+          <div class="p2-pair-head"><span style="text-transform:capitalize;">${title}</span><span class="mono">ID ${info.oid}</span></div>
+          <div class="p2-pair-imgs">
+            <figure class="p2-fig"><img src="assets/renders/phase2/${info.src}" alt="Source ${key}" loading="lazy" /><figcaption>Source partlet (green hinge)</figcaption></figure>
+            <figure class="p2-fig"><img src="assets/renders/phase2/${info.pred}" alt="Edited ${key}" loading="lazy" /><figcaption>G3 edited (red hinge)</figcaption></figure>
+          </div>
+        </article>`;
+      }).join("");
+    }
+  }
+
   async function init() {
     wireControls();
-    const [resResp, manResp] = await Promise.all([
+    const [resResp, manResp, p2Resp] = await Promise.all([
       fetch("static/data/ablation_results.json"),
       fetch("static/data/gallery_manifest.json"),
+      fetch("static/data/phase2_overnight.json").catch(() => null),
     ]);
     STATE.results = await resResp.json();
     STATE.manifest = await manResp.json();
+    if (p2Resp && p2Resp.ok) {
+      renderPhase2(await p2Resp.json());
+    }
 
     document.getElementById("freshness-label").textContent =
       "Updated " + STATE.results.generated_at;

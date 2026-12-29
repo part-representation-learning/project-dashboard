@@ -44,6 +44,7 @@
       <div class="tab-nav" role="tablist">
         <button class="tab-btn" role="tab" id="tab-architecture" aria-selected="true" data-tab="architecture">Architecture</button>
         <button class="tab-btn" role="tab" id="tab-results" aria-selected="false" data-tab="results">Results</button>
+        <button class="tab-btn" role="tab" id="tab-phase2" aria-selected="false" data-tab="phase2">Phase 2 Pilots</button>
         <button class="tab-btn" role="tab" id="tab-preferred" aria-selected="false" data-tab="preferred">Preferred Setup</button>
         <button class="tab-btn" role="tab" id="tab-roadmap" aria-selected="false" data-tab="roadmap">Roadmap</button>
         <button class="tab-btn" role="tab" id="tab-paper" aria-selected="false" data-tab="paper">Paper Website</button>
@@ -470,6 +471,162 @@
       </div>
     </section>
 
+    <!-- TAB 3B: PHASE 2 PILOTS -->
+    <section class="tab-panel" id="panel-phase2" role="tabpanel" aria-labelledby="tab-phase2">
+      <div class="summary-strip">
+        <div class="summary-cell">
+          <div class="summary-label">Aligned articulation corpus</div>
+          <div class="summary-value tabular" id="p2-kpi-aligned">712 / 791</div>
+          <div class="summary-sub">PartNet &cap; PhysX-Mobility (p50 = 0.018)</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Best geometric axis / PhysX FRC</div>
+          <div class="summary-value tabular" id="p2-kpi-art">13.7&deg; / 0.706</div>
+          <div class="summary-sub">A3 (E7, &minus;3.9&deg;) vs. A4 (E2b, 43.8% pass)</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Best 3D set generator (G2)</div>
+          <div class="summary-value tabular" id="p2-kpi-gen">0.094 CD</div>
+          <div class="summary-sub">Factorized Flow (&minus;31.9% vs. DDPM, 2.28&times; faster)</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Nonlinear hinge edit (G3 vs. G4)</div>
+          <div class="summary-value tabular" id="p2-kpi-edit">6.65&deg;</div>
+          <div class="summary-sub">2.55&times; lower error than linear sliders (16.95&deg;)</div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Track A: Extending Partlets to Joint Articulation</h2>
+            <p class="lead">Controlled ablations over 712 surface-aligned PartNet &cap; PhysX-Mobility objects (567 train / 145 val; 987 valid parts, 345 movable). Test IDs <code>10584</code> and <code>45419</code> are locked in validation. SAPIEN 3.0.1 pure-CPU PhysX probes compare predicted vs. ground-truth URDF motion on 40 held-out movable objects.</p>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="booktabs" id="p2-art-table">
+            <thead>
+              <tr>
+                <th>Run</th>
+                <th>Backbone</th>
+                <th>Head &amp; Param.</th>
+                <th class="num">Head Params</th>
+                <th class="num">Joint Acc</th>
+                <th class="num">Mov. F1</th>
+                <th class="num">Axis Err (&deg;)</th>
+                <th class="num">&lt;10&deg;</th>
+                <th class="num">Line Dist</th>
+                <th class="num">Parent Acc</th>
+                <th class="num">SAPIEN FRC</th>
+              </tr>
+            </thead>
+            <tbody id="p2-art-tbody"></tbody>
+          </table>
+        </div>
+
+        <p class="p2-note" id="p2-a5-note">Loading A5 PartNet 72-test segmentation retention...</p>
+
+        <h3 style="margin-top:24px;">Held-Out Articulated Screw Axes (Blender 4.0 Cycles)</h3>
+        <p class="p2-sub">Green arrows show ground-truth PhysX-Mobility joint axes; red arrows show <code>A3</code> (frozen <code>E7</code> + 2L Kinematic Graph, Pl&uuml;cker) predictions on held-out validation shapes.</p>
+        <div class="p2-gallery-grid" id="p2-art-gallery"></div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>SAPIEN 3.0.1 CPU PhysX Door Counterfactual Checks</h2>
+            <p class="lead">Verifying that rotating a cabinet door hinge from side-swinging (<code>Y</code>-axis) to upward vertical-opening (<code>X</code>-axis) changes real physical response under an identical <code>+T_x</code> lift torque.</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="booktabs">
+            <thead>
+              <tr>
+                <th>Object ID</th>
+                <th>Part / Link</th>
+                <th class="num">Unedited Y-Hinge Disp. (m)</th>
+                <th class="num">Unedited Vertical (m)</th>
+                <th class="num">Edited X-Hinge Disp. (m)</th>
+                <th class="num">Edited Vertical (m)</th>
+                <th class="num">Vertical Fraction</th>
+              </tr>
+            </thead>
+            <tbody id="p2-cf-tbody"></tbody>
+          </table>
+        </div>
+        <p class="p2-note">All three doors remain blocked (0.000 m) under lift torque before editing and swing 0.188&ndash;0.235 m upward after rotating the hinge axis. Vertical fraction is 0.614&ndash;0.686 rather than &gt;0.70 due to circular arc curvature over 80 simulation steps.</p>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Track B: Factorized Partlet Generation &amp; Editing</h2>
+            <p class="lead">Trained on 7,976 PartNet objects (<code>E7</code> partlets, 0 skipped, 44,432 train / 4,960 val parts) compressed via <code>G_AE</code> (734K params, <code>val_cd_l2 = 0.01053</code>, <code>val_sem_cos = 0.9938</code>).</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top:8px;">Unconditional Set Generation (G0 vs. G1 vs. G2)</h3>
+        <div class="table-scroll">
+          <table class="booktabs">
+            <thead>
+              <tr>
+                <th>Run</th>
+                <th>Method</th>
+                <th class="num">Params</th>
+                <th class="num">1-NNA (&darr; 0.50)</th>
+                <th class="num">COV (&uarr;)</th>
+                <th class="num">MMD (&darr;)</th>
+                <th class="num">Contact (&uarr;)</th>
+                <th class="num">3D CD (&darr;)</th>
+                <th class="num">ms / obj</th>
+              </tr>
+            </thead>
+            <tbody id="p2-gen-tbody"></tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top:24px;">Controlled Part Editing &amp; Inpainting (G3 vs. G4)</h3>
+        <div class="table-scroll">
+          <table class="booktabs">
+            <thead>
+              <tr>
+                <th>Run</th>
+                <th>Method</th>
+                <th class="num">Params</th>
+                <th class="num">Part Drift</th>
+                <th class="num">Axis Drift</th>
+                <th class="num">Geo Pose MAE</th>
+                <th class="num">Art. Axis Err (&deg;)</th>
+                <th class="num">Geo 3D CD</th>
+                <th class="num">Extra Metric</th>
+              </tr>
+            </thead>
+            <tbody id="p2-edit-tbody"></tbody>
+          </table>
+        </div>
+        <p class="p2-note">Caveat: Pilot geometric counterfactuals (e.g., thicker legs, taller back) are additive in pose space, so linear sliders (<code>G4</code>) match them near zero error. On nonlinear <code>S&sup2;</code> hinge-axis rotations, part-masked flow (<code>G3</code>) cuts error 2.55&times; (6.65&deg; vs. 16.95&deg;) and supports context-conditioned part inpainting (<code>0.0536</code> 3D CD).</p>
+
+        <h3 style="margin-top:24px;">Held-Out Articulation Counterfactual Edits (G3, Blender 4.0 Cycles)</h3>
+        <p class="p2-sub">Target door partlet highlighted in terracotta; untouched body/parts remain strictly frozen (<code>0.0</code> drift). Green arrow: source hinge; red arrow: <code>G3</code> edited hinge.</p>
+        <div class="p2-gallery-grid" id="p2-edit-gallery"></div>
+      </div>
+
+      <div class="section-block">
+        <h3>Takeaways for Stage 2 &amp; Stage 3 Going Forward</h3>
+        <div class="delta-grid">
+          <div class="delta-card">
+            <h4>Stage 2 (Articulation)</h4>
+            <p>Use the <strong>2-layer Kinematic Graph Transformer + Pl&uuml;cker screw head</strong> with 14-d geometry anchors (beats MLP by +16.5 pp at &lt;10&deg;, beats direct pivot across metrics). Train with frozen-E7 semantic anchor + replay so segmentation retains strict label-aware mIoU (+0.9 pp vs. frozen E7). Because <code>E2b</code> (BiCo) led PhysX <code>FRC</code> (0.706 vs. 0.544) while <code>E7</code> led mean axis error (13.7&deg; vs. 15.2&deg;), benchmark both at full scale on <code>GRScenes</code>, <code>Sand3D</code>, <code>PartNet-Mobility</code>, and <code>Artiverse</code> with physics-level FRC selection.</p>
+          </div>
+          <div class="delta-card">
+            <h4>Stage 3 (Generative Editing)</h4>
+            <p>Standardize on <strong>Factorized Rectified Flow (<code>G2</code>/<code>G3</code>)</strong> over DDPM (<code>G0</code>): 2.28&times; faster sampling, 31.9% lower 3D CD (0.094 vs. 0.139), higher contact validity (85.9%), exact non-target invariance (0.0 drift), and 2.55&times; lower nonlinear articulation edit error (6.65&deg; vs. 16.95&deg;). Keep linear sliders as fast continuous controls for additive geometric attributes once real paired edits (<code>Sand3D</code> diffs, <code>3DCoMPaT++</code> styles, <code>ShapeTalk</code>, Gemini Pro captions) replace synthetic pilot deltas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 4: ROADMAP -->
     <section class="tab-panel" id="panel-roadmap" role="tabpanel" aria-labelledby="tab-roadmap">
       <div class="section-block">
@@ -556,7 +713,7 @@
               <text x="359" y="75" text-anchor="middle" font-size="9" fill="#047857">consistency check</text>
             </svg>
             <p>Warm-start from 100K partlets and attach a kinematic and physical head predicting joint class, Pl&#252;cker screw axis and moment, motion limits, and parent-child tree, validated by exporting URDF/MJCF into MuJoCo and SAPIEN for directional wrench tests.</p>
-            <div class="roadmap-meta">Data: GRScenes, Sand3D, PhysX-Mobility / PhysXNet (queued); PartNet-Mobility, Artiverse (gated)</div>
+            <div class="roadmap-meta">Data: GRScenes, Sand3D, PhysX-Mobility / PhysXNet (complete on Skipjack); PartNet-Mobility, Artiverse (gated)</div>
           </article>
 
           <article class="roadmap-card">
@@ -675,6 +832,13 @@
           </div>
         </div>
         <div class="log-list">
+          <div class="log-entry">
+            <div class="log-date">2026-12-29</div>
+            <div class="log-body">
+              <h3>Completed overnight Phase-2 pilot sweeps (A0&ndash;A6, G_AE, G0&ndash;G4, SAPIEN FRC) &amp; 8/8 downloads <span class="tag tag-recommended">Completed</span></h3>
+              <p>All 8 ungated Skipjack Phase-2 downloads finished and verified (293.77 GB added; 1,307.99 GB total). Aligned 712/791 (90.0%) PartNet &cap; PhysX-Mobility objects (<code>p50=0.0181</code>) and built a 7,976-object <code>E7</code> partlet bank (0 skipped). Track A: <code>A3</code> (frozen <code>E7</code> + 2L Kinematic Graph + Pl&uuml;cker) achieved best geometric axis error (13.7&deg;, 81.4% &lt;10&deg;, 96.7% parent acc); <code>A4</code> (<code>E2b</code> BiCo) led SAPIEN 3.0.1 CPU PhysX <code>FRC</code> (0.706 vs. 0.544); <code>A5</code> warm-start fine-tuning retained PartNet 72-test Auto-K mIoU at 0.778 / 0.582 / 0.759 (+0.9 pp label-aware vs. frozen <code>E7</code>). Track B: <code>G_AE</code> hit <code>val_sem_cos=0.9938</code>; Factorized Flow <code>G2</code> beat fixed DDPM <code>G0</code> (3D CD 0.094 vs. 0.139, 2.28&times; faster); Part-Masked Edit Flow <code>G3</code> hit 6.65&deg; nonlinear hinge edit error (2.55&times; better than linear sliders <code>G4</code> 16.95&deg;) with 0.0 non-target drift. See the new <a href="#phase2" class="inline-tab-link" data-tab="phase2">Phase 2 Pilots</a> tab.</p>
+            </div>
+          </div>
           <div class="log-entry">
             <div class="log-date">2026-12-29</div>
             <div class="log-body">

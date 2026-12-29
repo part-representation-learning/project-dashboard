@@ -1,0 +1,917 @@
+{
+  "alignment_audit": {
+    "overlap_total": 791,
+    "kept_total": 712,
+    "dropped_total": 79,
+    "max_median_dist": 0.03,
+    "median_dist_percentiles": {
+      "p50": 0.018131472758634123,
+      "p90": 0.02455173128865109,
+      "p99": 0.02921791664158472,
+      "max": 0.02997795156268395
+    },
+    "train_count": 567,
+    "val_count": 145,
+    "test_ids_locked_in_val": [
+      "10584",
+      "45419"
+    ],
+    "joint_type_counts": {
+      "revolute": 833,
+      "fixed": 3163,
+      "prismatic": 939
+    },
+    "categories": {
+      "Storage Furniture": 331,
+      "Plumbing Fixture": 77,
+      "Furniture": 64,
+      "ElectronicDevice": 53,
+      "Cutting Tool": 47,
+      "Home Appliance": 42,
+      "ComputerPeripheral": 35,
+      "Timekeeping Device": 15,
+      "Container": 10,
+      "Architectural Component": 9,
+      "WallClock": 6,
+      "Household Container": 5,
+      "Waste Container": 3,
+      "Household Object": 2,
+      "Lighting Fixture": 2,
+      "Lighting Device": 2,
+      "Architectural Structure": 2,
+      "Household Utility Object": 1,
+      "Electronic Device": 1,
+      "CeramicContainer": 1,
+      "Kitchenware": 1,
+      "Clock": 1,
+      "Drinkware": 1,
+      "Furniture/Building Component": 1
+    },
+    "dropped_samples": [
+      {
+        "object_id": "10098",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.04310829356157367
+      },
+      {
+        "object_id": "10101",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.03546168830801166
+      },
+      {
+        "object_id": "10125",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.03590593441464774
+      },
+      {
+        "object_id": "10213",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.04081236594575362
+      },
+      {
+        "object_id": "10238",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.04713072296703469
+      },
+      {
+        "object_id": "10243",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.03684991124729481
+      },
+      {
+        "object_id": "10248",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.03673210264619219
+      },
+      {
+        "object_id": "10269",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.035803918249098884
+      },
+      {
+        "object_id": "10270",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.030104898170924634
+      },
+      {
+        "object_id": "10280",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.03204279434975253
+      },
+      {
+        "object_id": "10305",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.03251626816634855
+      },
+      {
+        "object_id": "10306",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.04220513124967381
+      },
+      {
+        "object_id": "10356",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.03258583552511329
+      },
+      {
+        "object_id": "10626",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.03815346726702115
+      },
+      {
+        "object_id": "10697",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.04269971083473832
+      },
+      {
+        "object_id": "10707",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.03294555469802206
+      },
+      {
+        "object_id": "10885",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.03366014738332851
+      },
+      {
+        "object_id": "11075",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.03634645696135795
+      },
+      {
+        "object_id": "11141",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.030306331823933535
+      },
+      {
+        "object_id": "11395",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.0374152045494104
+      },
+      {
+        "object_id": "11405",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.041448939473404244
+      },
+      {
+        "object_id": "11477",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.034497706629864226
+      },
+      {
+        "object_id": "11538",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.04057012561037532
+      },
+      {
+        "object_id": "11581",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.03962651858678545
+      },
+      {
+        "object_id": "11691",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.035080490271641104
+      },
+      {
+        "object_id": "11778",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.037318903633249766
+      },
+      {
+        "object_id": "11876",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.04004856564366931
+      },
+      {
+        "object_id": "11945",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.03355290961113759
+      },
+      {
+        "object_id": "12073",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.03940013728517632
+      },
+      {
+        "object_id": "12838",
+        "reason": "high_alignment_residual",
+        "median_dist": 0.04190817842945702
+      }
+    ]
+  },
+  "articulation": [
+    {
+      "exp_id": "a0_frozen_e0_mlp",
+      "backbone": "e0",
+      "mode": "frozen",
+      "head_params": 663563,
+      "train_objs": 567,
+      "val_objs": 145,
+      "elapsed_sec": 42.9,
+      "best_metrics": {
+        "n_valid_parts": 983.0,
+        "n_movable_parts": 345.0,
+        "joint_type_acc": 0.9420142769813538,
+        "movable_f1": 0.9526542324246772,
+        "axis_err_deg": 16.50318717956543,
+        "axis_acc_10deg": 0.6637681126594543,
+        "axis_acc_20deg": 0.8202899098396301,
+        "line_dist": 0.0879514068365097,
+        "line_acc_0p1": 0.7710145115852356,
+        "range_mae": 0.33372601866722107,
+        "axis_err_deg_rev": 22.04638671875,
+        "axis_err_deg_pris": 10.927760124206543,
+        "best_epoch": 115
+      },
+      "match_iou_mean": 0.8115552806109629
+    },
+    {
+      "exp_id": "a1_frozen_e7_mlp",
+      "backbone": "e7",
+      "mode": "frozen",
+      "head_params": 663563,
+      "train_objs": 567,
+      "val_objs": 145,
+      "elapsed_sec": 41.3,
+      "best_metrics": {
+        "n_valid_parts": 987.0,
+        "n_movable_parts": 345.0,
+        "joint_type_acc": 0.9493414759635925,
+        "movable_f1": 0.9608127721335269,
+        "axis_err_deg": 17.635915756225586,
+        "axis_acc_10deg": 0.6492753624916077,
+        "axis_acc_20deg": 0.7594203352928162,
+        "line_dist": 0.10549773275852203,
+        "line_acc_0p1": 0.7333333492279053,
+        "range_mae": 0.36156943440437317,
+        "axis_err_deg_rev": 23.311948776245117,
+        "axis_err_deg_pris": 11.92688274383545,
+        "best_epoch": 110
+      },
+      "match_iou_mean": 0.8259648520681461
+    },
+    {
+      "exp_id": "a2_frozen_e7_geom",
+      "backbone": "e7",
+      "mode": "frozen",
+      "head_params": 1065511,
+      "train_objs": 567,
+      "val_objs": 145,
+      "elapsed_sec": 39.7,
+      "best_metrics": {
+        "n_valid_parts": 987.0,
+        "n_movable_parts": 345.0,
+        "joint_type_acc": 0.9452887773513794,
+        "movable_f1": 0.9527896995708155,
+        "axis_err_deg": 16.182138442993164,
+        "axis_acc_10deg": 0.7362319231033325,
+        "axis_acc_20deg": 0.8115942478179932,
+        "line_dist": 0.08920751512050629,
+        "line_acc_0p1": 0.7565217614173889,
+        "range_mae": 0.32162466645240784,
+        "axis_err_deg_rev": 22.001529693603516,
+        "axis_err_deg_pris": 10.328909873962402,
+        "best_epoch": 45
+      },
+      "match_iou_mean": 0.8259648520681461
+    },
+    {
+      "exp_id": "a3_frozen_e7_graph_plucker",
+      "backbone": "e7",
+      "mode": "frozen",
+      "head_params": 5273128,
+      "train_objs": 567,
+      "val_objs": 145,
+      "elapsed_sec": 72.7,
+      "best_metrics": {
+        "n_valid_parts": 987.0,
+        "n_movable_parts": 345.0,
+        "joint_type_acc": 0.9442756175994873,
+        "movable_f1": 0.9547445255474453,
+        "axis_err_deg": 13.652565956115723,
+        "axis_acc_10deg": 0.8144927620887756,
+        "axis_acc_20deg": 0.8405797481536865,
+        "line_dist": 0.08049138635396957,
+        "line_acc_0p1": 0.8086956739425659,
+        "range_mae": 0.34924155473709106,
+        "axis_err_deg_rev": 19.32533836364746,
+        "axis_err_deg_pris": 7.946810722351074,
+        "parent_acc": 0.9669967293739319,
+        "best_epoch": 115
+      },
+      "match_iou_mean": 0.8259648520681461
+    },
+    {
+      "exp_id": "a4_frozen_e2b_graph_plucker",
+      "backbone": "e2b",
+      "mode": "frozen",
+      "head_params": 5273128,
+      "train_objs": 567,
+      "val_objs": 145,
+      "elapsed_sec": 70.7,
+      "best_metrics": {
+        "n_valid_parts": 990.0,
+        "n_movable_parts": 348.0,
+        "joint_type_acc": 0.9434343576431274,
+        "movable_f1": 0.9567723342939481,
+        "axis_err_deg": 15.234209060668945,
+        "axis_acc_10deg": 0.772988498210907,
+        "axis_acc_20deg": 0.8218390941619873,
+        "line_dist": 0.08707602322101593,
+        "line_acc_0p1": 0.7758620381355286,
+        "range_mae": 0.3526150584220886,
+        "axis_err_deg_rev": 21.92130470275879,
+        "axis_err_deg_pris": 8.547111511230469,
+        "parent_acc": 0.9511400461196899,
+        "best_epoch": 105
+      },
+      "match_iou_mean": 0.8406175707121256
+    },
+    {
+      "exp_id": "a5_finetune_e7_graph_plucker",
+      "backbone": "e7",
+      "mode": "finetune_replay",
+      "head_params": 5273128,
+      "train_objs": 567,
+      "val_objs": 145,
+      "elapsed_sec": 3498.4,
+      "best_metrics": {
+        "n_valid_parts": 985.0,
+        "n_movable_parts": 346.0,
+        "joint_type_acc": 0.9340101480484009,
+        "movable_f1": 0.9442815249266863,
+        "axis_err_deg": 15.496379852294922,
+        "axis_acc_10deg": 0.7803468108177185,
+        "axis_acc_20deg": 0.823699414730072,
+        "line_dist": 0.09719502180814743,
+        "line_acc_0p1": 0.736994206905365,
+        "range_mae": 0.3619908094406128,
+        "axis_err_deg_rev": 21.412038803100586,
+        "axis_err_deg_pris": 9.580719947814941,
+        "parent_acc": 0.9375,
+        "best_epoch": 24
+      }
+    },
+    {
+      "exp_id": "a6_frozen_e7_graph_direct",
+      "backbone": "e7",
+      "mode": "frozen",
+      "head_params": 5273128,
+      "train_objs": 567,
+      "val_objs": 145,
+      "elapsed_sec": 66.9,
+      "best_metrics": {
+        "n_valid_parts": 987.0,
+        "n_movable_parts": 345.0,
+        "joint_type_acc": 0.941236138343811,
+        "movable_f1": 0.9502923976608187,
+        "axis_err_deg": 14.547096252441406,
+        "axis_acc_10deg": 0.8057971000671387,
+        "axis_acc_20deg": 0.8405797481536865,
+        "line_dist": 0.08050799369812012,
+        "line_acc_0p1": 0.8086956739425659,
+        "range_mae": 0.34814247488975525,
+        "axis_err_deg_rev": 20.53404426574707,
+        "axis_err_deg_pris": 8.525339126586914,
+        "parent_acc": 0.9669967293739319,
+        "best_epoch": 100
+      },
+      "match_iou_mean": 0.8259648520681461
+    }
+  ],
+  "a5_partnet72_retention": {
+    "autoK": {
+      "mean_miou_unlabeled": 0.77844811915601,
+      "mean_miou_label_aware": 0.5818114331307367,
+      "mean_miou_label_relaxed": 0.7588040255531772,
+      "count": 72
+    },
+    "gtK": {
+      "mean_miou_unlabeled": 0.7650938767124131,
+      "mean_miou_label_aware": 0.5644220385025152,
+      "mean_miou_label_relaxed": 0.7408169660620746,
+      "count": 72
+    }
+  },
+  "sapien_frc": {
+    "simulator": "SAPIEN 3.0.1 PhysxCpuSystem",
+    "frc_by_model": {
+      "a3_frozen_e7_graph_plucker": {
+        "n_objects": 40,
+        "n_errors": 0,
+        "frc": 0.54375,
+        "movable_pass_rate": 0.1375,
+        "rigid_stability_rate": 1.0,
+        "movable_abs_cos_mean": 0.3301414356363046
+      },
+      "a4_frozen_e2b_graph_plucker": {
+        "n_objects": 40,
+        "n_errors": 0,
+        "frc": 0.70625,
+        "movable_pass_rate": 0.4375,
+        "rigid_stability_rate": 1.0,
+        "movable_abs_cos_mean": 0.5715548238166792
+      },
+      "a5_finetune_e7_graph_plucker": {
+        "n_objects": 40,
+        "n_errors": 0,
+        "frc": 0.6375,
+        "movable_pass_rate": 0.325,
+        "rigid_stability_rate": 1.0,
+        "movable_abs_cos_mean": 0.48758234355367797
+      },
+      "a6_frozen_e7_graph_direct": {
+        "n_objects": 40,
+        "n_errors": 0,
+        "frc": 0.54375,
+        "movable_pass_rate": 0.1375,
+        "rigid_stability_rate": 1.0,
+        "movable_abs_cos_mean": 0.33925353686235293
+      }
+    },
+    "counterfactual_vertical_hinge_checks": [
+      {
+        "object_id": "10586",
+        "link": "abstract_0_1",
+        "part": "door_frame",
+        "ok": true,
+        "gt_disp_mag": 0.0,
+        "gt_vert_disp": 0.0,
+        "edited_disp_mag": 0.3065902929642492,
+        "edited_vert_disp": 0.188187886377285,
+        "edited_vert_frac": 0.6138090171016248,
+        "passed": false
+      },
+      {
+        "object_id": "10620",
+        "link": "abstract_0_1",
+        "part": "door_frame",
+        "ok": true,
+        "gt_disp_mag": 0.0,
+        "gt_vert_disp": 0.0,
+        "edited_disp_mag": 0.3407681525965469,
+        "edited_vert_disp": 0.23244428640222958,
+        "edited_vert_frac": 0.6821185742595859,
+        "passed": false
+      },
+      {
+        "object_id": "12055",
+        "link": "abstract_0_2",
+        "part": "door_frame",
+        "ok": true,
+        "gt_disp_mag": 0.0,
+        "gt_vert_disp": 0.0,
+        "edited_disp_mag": 0.342465079100406,
+        "edited_vert_disp": 0.23476322440889796,
+        "edited_vert_frac": 0.6855099650614848,
+        "passed": false
+      }
+    ],
+    "n_val_candidates": 40
+  },
+  "part_autoencoder": {
+    "exp_id": "g_ae_part_decoder",
+    "params": 734467,
+    "elapsed_sec": 163.8,
+    "train_parts": 44432,
+    "val_parts": 4960,
+    "val_cd_l2": 0.010529428999871016,
+    "val_sem_cos": 0.9938038766384125,
+    "best_epoch": 60
+  },
+  "generative": [
+    {
+      "exp_id": "g0_ddpm_unfactorized",
+      "mode": "ddpm",
+      "params": 16376594,
+      "elapsed_sec": 3.0,
+      "metrics": {
+        "one_nna": 0.708984375,
+        "cov": 0.44921875,
+        "mmd": 2.712108612060547,
+        "part_count_w1": 0.0,
+        "contact_rate_gen": 0.82421875,
+        "contact_rate_real": 0.99609375,
+        "sampling_ms_per_obj": 10.685896500945091,
+        "val_loss": 0.12503889203071594,
+        "decoded_3d_cd_l2_sample": 0.13863151922123507
+      }
+    },
+    {
+      "exp_id": "g1_flow_unfactorized",
+      "mode": "flow",
+      "params": 16376594,
+      "elapsed_sec": 1.6,
+      "metrics": {
+        "one_nna": 0.56640625,
+        "cov": 0.453125,
+        "mmd": 2.457308292388916,
+        "part_count_w1": 0.0,
+        "contact_rate_gen": 0.828125,
+        "contact_rate_real": 0.99609375,
+        "sampling_ms_per_obj": 4.696820862591267,
+        "val_loss": 0.4802503287792206,
+        "decoded_3d_cd_l2_sample": 0.11061007459647954
+      }
+    },
+    {
+      "exp_id": "g2_flow_factorized",
+      "mode": "factorized_flow",
+      "params": 16342930,
+      "elapsed_sec": 1.5,
+      "metrics": {
+        "one_nna": 0.587890625,
+        "cov": 0.48046875,
+        "mmd": 2.4605658054351807,
+        "part_count_w1": 0.0,
+        "contact_rate_gen": 0.859375,
+        "contact_rate_real": 0.99609375,
+        "sampling_ms_per_obj": 4.683840088546276,
+        "val_loss": 0.4761078357696533,
+        "decoded_3d_cd_l2_sample": 0.09439585858490318
+      }
+    },
+    {
+      "exp_id": "g3_flow_part_masked_editor",
+      "mode": "masked_edit_flow",
+      "params": 16502674,
+      "elapsed_sec": 1.9,
+      "metrics": {
+        "n_eval_pairs": 256,
+        "n_art_pairs": 60,
+        "untouched_part_drift": 0.0,
+        "untouched_axis_drift": 0.0,
+        "geo_pose_mae": 0.0161120973842822,
+        "art_edit_axis_err_deg": 6.64685910378378,
+        "part_inpaint_pose_mae": 0.15332638239488006,
+        "part_inpaint_3d_cd_l2": 0.05356401565950364,
+        "geo_edit_3d_cd_l2": 0.009825842269492568
+      }
+    },
+    {
+      "exp_id": "g4_steerable_partlet_sliders",
+      "mode": "steerable_sliders",
+      "params": 876,
+      "elapsed_sec": 0.8,
+      "metrics": {
+        "n_eval_pairs": 256,
+        "n_art_pairs": 60,
+        "slider_monotonicity_spearman": 0.9999999999999999,
+        "untouched_part_drift": 0.0,
+        "untouched_axis_drift": 0.0,
+        "geo_pose_mae": 3.7379614652987885e-10,
+        "art_edit_axis_err_deg": 16.949911472888882,
+        "geo_edit_3d_cd_l2": 2.5955394278298627e-08
+      }
+    }
+  ],
+  "render_manifest": {
+    "items": [
+      {
+        "name": "art_10211_gt",
+        "npz": "art_10211.npz",
+        "num_parts": 4,
+        "z_offset": 0.524514217376709,
+        "radius": 0.017,
+        "arrows": [
+          {
+            "origin": [
+              -0.049449749290943146,
+              -0.3420068025588989,
+              -0.37412193417549133
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "role": "gt",
+            "length": 0.78
+          },
+          {
+            "origin": [
+              -0.049449749290943146,
+              -0.3420068025588989,
+              -0.37412193417549133
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "role": "gt",
+            "length": 0.78
+          }
+        ],
+        "category": "ElectronicDevice",
+        "object_id": "10211",
+        "role": "gt"
+      },
+      {
+        "name": "art_10211_pred",
+        "npz": "art_10211.npz",
+        "num_parts": 4,
+        "z_offset": 0.524514217376709,
+        "radius": 0.017,
+        "arrows": [
+          {
+            "origin": [
+              -0.16902880370616913,
+              -0.4281301200389862,
+              -0.42030104994773865
+            ],
+            "axis": [
+              -0.9995490908622742,
+              -0.017408443614840508,
+              0.024465929716825485
+            ],
+            "role": "pred",
+            "length": 0.78
+          },
+          {
+            "origin": [
+              -0.1531953513622284,
+              -0.3704383671283722,
+              -0.4303686320781708
+            ],
+            "axis": [
+              -0.9996407628059387,
+              -0.008133823983371258,
+              0.025537749752402306
+            ],
+            "role": "pred",
+            "length": 0.78
+          }
+        ],
+        "category": "ElectronicDevice",
+        "object_id": "10211",
+        "role": "pred"
+      },
+      {
+        "name": "art_1028_gt",
+        "npz": "art_1028.npz",
+        "num_parts": 4,
+        "z_offset": 0.5675724339485169,
+        "radius": 0.017,
+        "arrows": [
+          {
+            "origin": [
+              -0.4737943708896637,
+              0.0009786617010831833,
+              -0.4903198480606079
+            ],
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "role": "gt",
+            "length": 0.78
+          }
+        ],
+        "category": "Plumbing Fixture",
+        "object_id": "1028",
+        "role": "gt"
+      },
+      {
+        "name": "art_1028_pred",
+        "npz": "art_1028.npz",
+        "num_parts": 4,
+        "z_offset": 0.5675724339485169,
+        "radius": 0.017,
+        "arrows": [
+          {
+            "origin": [
+              -0.11504344642162323,
+              -0.054648201912641525,
+              -0.32447680830955505
+            ],
+            "axis": [
+              -0.0973835289478302,
+              0.995236873626709,
+              0.004477082286030054
+            ],
+            "role": "pred",
+            "length": 0.78
+          },
+          {
+            "origin": [
+              0.027386583387851715,
+              0.35796937346458435,
+              -0.3203800618648529
+            ],
+            "axis": [
+              0.028316035866737366,
+              0.9992659687995911,
+              -0.02580254152417183
+            ],
+            "role": "pred",
+            "length": 0.78
+          }
+        ],
+        "category": "Plumbing Fixture",
+        "object_id": "1028",
+        "role": "pred"
+      },
+      {
+        "name": "art_10449_gt",
+        "npz": "art_10449.npz",
+        "num_parts": 2,
+        "z_offset": 0.03588254980742932,
+        "radius": 0.017,
+        "arrows": [
+          {
+            "origin": [
+              0.03836362808942795,
+              0.014972436241805553,
+              -0.007888983935117722
+            ],
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "role": "gt",
+            "length": 0.78
+          }
+        ],
+        "category": "Cutting Tool",
+        "object_id": "10449",
+        "role": "gt"
+      },
+      {
+        "name": "art_10449_pred",
+        "npz": "art_10449.npz",
+        "num_parts": 2,
+        "z_offset": 0.03588254980742932,
+        "radius": 0.017,
+        "arrows": [],
+        "category": "Cutting Tool",
+        "object_id": "10449",
+        "role": "pred"
+      },
+      {
+        "name": "art_10584_gt",
+        "npz": "art_10584.npz",
+        "num_parts": 5,
+        "z_offset": 0.9200000357627869,
+        "radius": 0.017,
+        "arrows": [
+          {
+            "origin": [
+              0.564457356929779,
+              0.8407949209213257,
+              0.02905983291566372
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              -1.0
+            ],
+            "role": "gt",
+            "length": 0.78
+          }
+        ],
+        "category": "Household Utility Object",
+        "object_id": "10584",
+        "role": "gt"
+      },
+      {
+        "name": "art_10584_pred",
+        "npz": "art_10584.npz",
+        "num_parts": 5,
+        "z_offset": 0.9200000357627869,
+        "radius": 0.017,
+        "arrows": [
+          {
+            "origin": [
+              0.2306244820356369,
+              0.8598120212554932,
+              -0.1005575954914093
+            ],
+            "axis": [
+              -0.06690516322851181,
+              0.9966244697570801,
+              -0.04757510870695114
+            ],
+            "role": "pred",
+            "length": 0.78
+          }
+        ],
+        "category": "Household Utility Object",
+        "object_id": "10584",
+        "role": "pred"
+      },
+      {
+        "name": "edit_0_10797_door_hinge_vertical_tilt_src",
+        "npz": "edit_0_10797_door_hinge_vertical_tilt_src.npz",
+        "num_parts": 3,
+        "z_offset": 1.0826500844955445,
+        "radius": 0.018,
+        "highlight_idx": 1,
+        "arrows": [
+          {
+            "origin": [
+              0.4952127933502197,
+              0.00955459289252758,
+              0.5001952648162842
+            ],
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "role": "gt",
+            "length": 0.78
+          }
+        ],
+        "attr": "door_hinge_vertical_tilt",
+        "object_id": "10797",
+        "role": "src"
+      },
+      {
+        "name": "edit_0_10797_door_hinge_vertical_tilt_pred",
+        "npz": "edit_0_10797_door_hinge_vertical_tilt_pred.npz",
+        "num_parts": 3,
+        "z_offset": 1.0826500844955445,
+        "radius": 0.018,
+        "highlight_idx": 1,
+        "arrows": [
+          {
+            "origin": [
+              -0.09710843861103058,
+              0.9878453016281128,
+              0.5191106200218201
+            ],
+            "axis": [
+              0.9946776032447815,
+              0.09926559776067734,
+              -0.027616936713457108
+            ],
+            "role": "pred",
+            "length": 0.78
+          }
+        ],
+        "attr": "door_hinge_vertical_tilt",
+        "object_id": "10797",
+        "role": "pred"
+      },
+      {
+        "name": "edit_1_10797_door_hinge_side_flip_src",
+        "npz": "edit_1_10797_door_hinge_side_flip_src.npz",
+        "num_parts": 3,
+        "z_offset": 1.0826500844955445,
+        "radius": 0.018,
+        "highlight_idx": 1,
+        "arrows": [
+          {
+            "origin": [
+              0.4952127933502197,
+              0.00955459289252758,
+              0.5001952648162842
+            ],
+            "axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "role": "gt",
+            "length": 0.78
+          }
+        ],
+        "attr": "door_hinge_side_flip",
+        "object_id": "10797",
+        "role": "src"
+      },
+      {
+        "name": "edit_1_10797_door_hinge_side_flip_pred",
+        "npz": "edit_1_10797_door_hinge_side_flip_pred.npz",
+        "num_parts": 3,
+        "z_offset": 1.0826500844955445,
+        "radius": 0.018,
+        "highlight_idx": 1,
+        "arrows": [
+          {
+            "origin": [
+              -0.40899303555488586,
+              -0.03309134021401405,
+              0.3708890378475189
+            ],
+            "axis": [
+              -0.08174394816160202,
+              0.9941908121109009,
+              -0.07001844048500061
+            ],
+            "role": "pred",
+            "length": 0.78
+          }
+        ],
+        "attr": "door_hinge_side_flip",
+        "object_id": "10797",
+        "role": "pred"
+      }
+    ],
+    "art_model": "a3_frozen_e7_graph_plucker"
+  }
+}
