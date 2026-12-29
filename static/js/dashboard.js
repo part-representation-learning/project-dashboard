@@ -469,13 +469,357 @@
       .replace(/"/g, "&quot;");
   }
 
+  function renderNotationBar(scale) {
+    const bar = document.getElementById("arch-notation-bar");
+    if (!bar) return;
+    const is100k = scale === "100k";
+    const N = is100k ? "100{,}000" : "10{,}000";
+    const Du = is100k ? "1{,}386" : "768";
+    const semLbl = is100k ? "Utonia" : "DINOv2";
+    const items = [
+      ["P \\in \\mathbb{R}^{N\\times 3}", "3D coords"],
+      ["G \\in \\mathbb{R}^{N\\times 448}", "PartField"],
+      [`U \\in \\mathbb{R}^{N\\times ${Du}}`, semLbl],
+      ["X^{(\\ell)} \\in \\mathbb{R}^{N\\times 768}", "point feats"],
+      ["R^{(\\ell)} \\in \\mathbb{R}^{32\\times 768}", "partlets (K=32)"],
+      [
+        STATE.archCfg.norm === "slots"
+          ? "S \\in [0,1]^{N\\times 32}"
+          : "A \\in [0,1]^{32\\times N}",
+        STATE.archCfg.norm === "slots" ? "point→partlet" : "partlet→point",
+      ],
+      ["M \\in [0,1]^{32\\times N}", "masks"],
+    ];
+    bar.innerHTML =
+      `<span class="mono" style="font-size:11.5px;color:var(--ink-3);font-weight:500;">N=${is100k ? "100K" : "10K"}, K=32, D=768</span>` +
+      items
+        .map(
+          ([tex, desc], idx) =>
+            `<span class="notation-item"><span class="not-tex" data-idx="${idx}"></span><span>${svgEsc(desc)}</span></span>`
+        )
+        .join("");
+    bar.querySelectorAll(".not-tex").forEach((el) => {
+      renderMath(el, items[Number(el.dataset.idx)][0]);
+    });
+  }
+
+  function buildAlgorithmSteps(cfg, p) {
+    const semName = STATE.archScale === "100k" ? "Utonia" : "DINOv2";
+    const Du = STATE.archScale === "100k" ? "1386" : "768";
+    const steps = [];
+
+    // Step 1: Fusion
+    if (cfg.fusion === "bico") {
+      steps.push({
+        nodeId: "fusion",
+        indented: false,
+        state: "unchanged",
+        title: "BiCoAttn local fusion (16-NN)",
+        tex: "X^{(0)} = \\operatorname{BiCoAttn}\\big(G, U, \\mathcal{N}_{16}(P)\\big)",
+        shape: `(N×448, N×${Du}, N×16)\n→ X⁰ : (N×768)`,
+        intuition:
+          "Couples geometry (PartField) and semantics (" +
+          semName +
+          ") inside each point's 16-NN neighborhood. Strong local cues, but dominates runtime (~13.0 ms of 16.4 ms at 10K; 44.1 ms of 54.9 ms on A100 MIG).",
+      });
+    } else {
+      steps.push({
+        nodeId: "fusion",
+        indented: false,
+        state: "modified",
+        title: "Linear modal fusion (kNN-free)",
+        tex: "X^{(0)} = W_f\\,[\\operatorname{LN}(G) \\,\\|\\, \\operatorname{LN}(U)] + b_f",
+        shape: `(N×448 ‖ N×${Du})\n→ X⁰ : (N×768)`,
+        intuition:
+          "Tests whether the expensive 16-NN graph fuser is needed at all once the decoder runs iterative CATS refinement. Cuts fusion from 6.86M→0.94M params (10K) and 13.0 ms→0.40 ms (32× faster).",
+      });
+    }
+
+    // Step 2: Partlet Init
+    if (cfg.slot_init === "learned") {
+      steps.push({
+        nodeId: "slot_init",
+        indented: false,
+        state: "unchanged",
+        title: "Initialize learned partlet prototypes",
+        tex: "R^{(0)} = \\mathbf{E}_{\\text{slot}} \\quad (\\text{learned, shared across shapes})",
+        shape: "→ R⁰ : (32×768)",
+        intuition:
+          "Shared learned tokens let partlet #i specialize in a consistent semantic concept across objects (e.g., chair legs, tabletops), directly supporting open-vocabulary naming.",
+      });
+    } else {
+      steps.push({
+        nodeId: "slot_init",
+        indented: false,
+        state: "modified",
+        title: "3D FPS Voronoi register initialization",
+        tex: "r_i^{(0)} = \\operatorname{Normalize}\\!\\Big(\\tfrac{1}{|B_i|}\\sum_{p \\in B_i} x_p^{(0)}\\Big)",
+        shape: "(N×3, N×768)\n→ R⁰ : (32×768)",
+        intuition:
+          "Alan's Overleaf note (RATS-CATS/main.tex) suggests initializing 2D registers from grid-cell patch means. Adapted to 3D via farthest-point Voronoi cells. Failed on PartNet (0.420 / 0.065) because spatial cells drift across object poses and scales.",
+      });
+    }
+
+    // Loop marker
+    steps.push({ isLoop: true, label: `for layer l = 0, ..., ${p.layers - 1} do` });
+
+    // Optional Slot Self-Attention
+    if (cfg.slot_sa) {
+      steps.push({
+        nodeId: "slot_sa",
+        indented: true,
+        state: "unchanged",
+        title: "Partlet self-attention",
+        tex: "R \\leftarrow R + \\operatorname{MHA}\\big(\\operatorname{LN}(R)\\big)",
+        shape: "(32×768) → (32×768)",
+        intuition:
+          "Lets the 32 partlets coordinate and avoid claiming the same part. In RATS-CATS, Alan questioned whether slot-to-slot communication is still needed when slot-axis competition already forces parts apart.",
+      });
+    } else if (STATE.showGhosts) {
+      steps.push({
+        nodeId: "slot_sa",
+        indented: true,
+        omitted: true,
+        title: "Partlet self-attention (removed)",
+        tex: "\\text{skipped}",
+        shape: "—",
+        intuition: "Dropped to test whether slot-axis competition alone prevents partlet collapse (saves 2.36M / layer).",
+      });
+    }
+
+    // Cross-Attn E-M Step (always active)
+    const projDesc =
+      cfg.proj_mode === "separate"
+        ? "Q = W_q R,\\; K = W_k X,\\; V = W_v X"
+        : cfg.proj_mode === "shared_w"
+        ? "Q = W R,\\; K = V = W X"
+        : "Q = R,\\; K = V = X";
+    const normEq =
+      cfg.norm === "slots"
+        ? "S_{pi} = \\frac{e^{\\kappa\\,\\hat{q}_i \\cdot \\hat{k}_p}}{\\sum_{j=1}^{32} e^{\\kappa\\,\\hat{q}_j \\cdot \\hat{k}_p}}, \\quad r_i \\leftarrow r_i + \\frac{\\sum_p S_{pi} v_p}{\\sum_p S_{pi} + \\epsilon}"
+        : "A_{ip} = \\frac{e^{\\hat{q}_i \\cdot \\hat{k}_p / \\sqrt{d}}}{\\sum_{p'=1}^{N} e^{\\hat{q}_i \\cdot \\hat{k}_{p'} / \\sqrt{d}}}, \\quad r_i \\leftarrow r_i + \\sum_p A_{ip} v_p";
+    const projIntuition =
+      cfg.proj_mode === "shared_w"
+        ? " Using one shared matrix W (inspired by SCLIP in Alan's note) preserves a true metric distance (Wx · Ws) while cutting 69% of decoder params."
+        : cfg.proj_mode === "none"
+        ? " Dropping all projection matrices leaves pure parameter-free cosine similarity with only 1 learnable scale κ per layer."
+        : " Separate W_q, W_k, W_v matrices break symmetry (dot product is no longer a distance measure), as noted in RATS-CATS.";
+    const normIntuition =
+      cfg.norm === "slots"
+        ? "CATS Step (1)–(2): each point distributes unit mass across the 32 partlets (soft k-means assignment). Area-normalizing the M-step prevents large parts (tabletops) from drowning out small ones (handles); learnable κ (init 10) keeps softmax sharp across 32 slots. Verified +0.013 unlab mIoU over point-axis at identical capacity."
+        : "Legacy RATS / Slot-DETR denominator normalizes across N points per partlet, giving an uncalibrated spatial footprint rather than competitive point assignment.";
+
+    steps.push({
+      nodeId: "xattn",
+      indented: true,
+      state: cfg.norm === "slots" || cfg.proj_mode !== "separate" ? "modified" : "unchanged",
+      title:
+        cfg.norm === "slots"
+          ? `Slot-axis E-M competition (${cfg.proj_mode === "shared_w" ? "Shared W" : cfg.proj_mode === "none" ? "Weight-Free" : "Q, K, V"})`
+          : `Point-axis cross-attention (${cfg.proj_mode === "shared_w" ? "Shared W" : cfg.proj_mode === "none" ? "Weight-Free" : "Q, K, V"})`,
+      tex: `${projDesc}; \\quad ${normEq}`,
+      shape:
+        cfg.norm === "slots"
+          ? "(N×768, 32×768) → S:(N×32)\n→ R : (32×768)"
+          : "(32×768, N×768) → A:(32×N)\n→ R : (32×768)",
+      intuition: normIntuition + projIntuition,
+    });
+
+    // Optional Slot FFN
+    if (cfg.slot_ffn) {
+      steps.push({
+        nodeId: "slot_ffn",
+        indented: true,
+        state: "unchanged",
+        title: "Partlet FFN",
+        tex: "R \\leftarrow R + \\operatorname{MLP}_{4\\times}\\big(\\operatorname{LN}(R)\\big)",
+        shape: "(32×768)→(32×3072)\n→ R : (32×768)",
+        intuition:
+          "Per-partlet nonlinear refinement after aggregating point evidence (4.72M / layer). Retained in full Slot-DETR/CATS variants; dropped in compact Shared-W sweeps to see if point-stream MLPs carry the nonlinearity instead.",
+      });
+    } else if (STATE.showGhosts) {
+      steps.push({
+        nodeId: "slot_ffn",
+        indented: true,
+        omitted: true,
+        title: "Partlet FFN (removed)",
+        tex: "\\text{skipped}",
+        shape: "—",
+        intuition: "Dropped in simplified CATS decoder (saves 4.72M / layer, shifting capacity to point features when Point MLP is enabled).",
+      });
+    }
+
+    // Optional CATS Point Broadcast & Point MLP
+    if (cfg.pt_update) {
+      steps.push({
+        nodeId: "pt_update",
+        indented: true,
+        state: "added",
+        title: "Re-score assignment & broadcast to points (CATS Steps 3–4)",
+        tex: "S' = \\operatorname{softmax}_{i}\\!\\big(\\kappa'\\,\\hat{q}(R^{(\\ell+1)})\\cdot\\hat{k}(X^{(\\ell)})\\big), \\quad X^{(\\ell+1)} = \\operatorname{LN}\\!\\big(X^{(\\ell)} + \\alpha\\, S' R^{(\\ell+1)}\\big)",
+        shape: "(N×768, 32×768) → S':(N×32)\nS'·R → (N×768) + residual\n→ Xˡ⁺¹ : (N×768)",
+        intuition:
+          "Plain meaning: after updating each partlet R^(ℓ+1), re-assign every point p (matrix S') and nudge its feature vector x_p toward its assigned partlet center (weighted by learned scalar α, init 0.5). In Alan's note, this makes points of the same part more similar (non-local smoothing) so later layers segment sharper boundaries — unlike legacy Slot-DETR where X stays frozen.",
+      });
+      if (cfg.pt_mlp) {
+        steps.push({
+          nodeId: "pt_mlp",
+          indented: true,
+          state: "added",
+          title: "Per-point residual MLP (2× expansion)",
+          tex: "X^{(\\ell+1)} \\leftarrow X^{(\\ell+1)} + \\operatorname{MLP}_{2\\times}\\big(\\operatorname{LN}(X^{(\\ell+1)})\\big)",
+          shape: "(N×768)→(N×1536)\n→ Xˡ⁺¹ : (N×768)",
+          intuition:
+            "Follows CATS Step (4): 'Apply MLP to updated patches, normalize, and repeat.' Essential once BiCo is removed — turning Linear+Shared-W from 0.752/0.539 (E6) into the Pareto winner 0.784/0.586 (E7) and pushing BiCo+CATS to best label-aware 0.600 (E2b).",
+        });
+      } else if (STATE.showGhosts) {
+        steps.push({
+          nodeId: "pt_mlp",
+          indented: true,
+          omitted: true,
+          title: "Per-point residual MLP (removed)",
+          tex: "\\text{skipped}",
+          shape: "—",
+          intuition: "Omitted (saves 2.36M / layer). Hurts sharply when BiCo is also removed (E6 drops −0.032 unlab vs. E7).",
+        });
+      }
+    } else if (STATE.showGhosts) {
+      steps.push({
+        nodeId: "pt_update",
+        indented: true,
+        omitted: true,
+        title: "Point broadcast & MLP (not used — static points)",
+        tex: "X^{(\\ell+1)} = X^{(\\ell)}",
+        shape: "X : (N×768) unchanged",
+        intuition: "Legacy Slot-DETR never updates point features inside the decoder; only partlet tokens R evolve across layers.",
+      });
+    }
+
+    // Output Heads
+    if (cfg.direct_mask_head) {
+      steps.push({
+        nodeId: "mask_head",
+        indented: false,
+        state: "modified",
+        title: "Direct cosine softmax mask head",
+        tex: "M_{ip} = \\operatorname{softmax}_{i}\\!\\big(\\kappa_m\\, \\hat{r}_i \\cdot \\hat{x}_p\\big)",
+        shape: "(32×768)·(768×N)\n→ M : (32×N)",
+        intuition:
+          "Matches Alan's question 'Can we use S directly?' with only 1 learnable scale κ_m and zero Q/K mask projections. Trained with per-point cross-entropy + 0.5× dustbin loss.",
+      });
+    } else if (cfg.mask_head === "softmax") {
+      steps.push({
+        nodeId: "mask_head",
+        indented: false,
+        state: "modified",
+        title: "Projected slot-axis softmax mask head",
+        tex: "M_{ip} = \\operatorname{softmax}_{i}\\!\\Big(\\frac{(W_m^q r_i)\\cdot(W_m^k x_p)}{\\sqrt{D}}\\Big)",
+        shape: "(32×768)·(768×N)\n→ M : (32×N)",
+        intuition:
+          "Tests whether exclusive slot-axis competition should replace sigmoid masks at the final head too. Hurt sharply in E3 (−0.068 label-aware vs. Point Broadcast) because unused dustbin slots fight labeled part boundaries.",
+      });
+    } else {
+      steps.push({
+        nodeId: "mask_head",
+        indented: false,
+        state: "unchanged",
+        title: "Projected sigmoid mask head",
+        tex: "M_{ip} = \\sigma\\!\\Big(\\frac{(W_m^q r_i)\\cdot(W_m^k x_p)}{\\sqrt{D}}\\Big)",
+        shape: "(32×768)·(768×N)\n→ M : (32×N)",
+        intuition:
+          "Independent per-slot mask probabilities trained with BCE + Dice + coverage + overlap penalties. Consistently outperforms exclusive softmax at the output head on 3D PartNet.",
+      });
+    }
+
+    steps.push({
+      nodeId: "projectors",
+      indented: false,
+      state: "unchanged",
+      title: "Text alignment & global object projector",
+      tex: "z_{\\text{part}} = \\operatorname{norm}(R), \\quad z_{\\text{cls}} = P_{\\text{global}}([\\bar{g} \\,\\|\\, \\bar{u}])",
+      shape: "R → (32×768)\n[ḡ‖ū] → z_cls : (768)",
+      intuition:
+        "Aligns active partlet tokens with frozen MPNet text embeddings for open-vocabulary part naming (Hungarian match at eval) and global category prediction.",
+    });
+
+    return steps;
+  }
+
+  function setActiveLink(nodeId) {
+    STATE.selectedBlock = nodeId;
+    document.querySelectorAll("#arch-svg .svg-node").forEach((n) => {
+      n.classList.toggle("active-link", n.dataset.node === nodeId);
+      n.classList.toggle("selected", n.dataset.node === nodeId);
+    });
+    document.querySelectorAll("#algo-body .algo-step").forEach((r) => {
+      r.classList.toggle("active-link", !r.classList.contains("is-omitted") && r.dataset.node === nodeId);
+    });
+  }
+
+  function renderAlgorithmBlock(cfg, matched, p) {
+    const titleEl = document.getElementById("algo-title");
+    const dimsEl = document.getElementById("algo-dims");
+    const bodyEl = document.getElementById("algo-body");
+    if (!titleEl || !dimsEl || !bodyEl) return;
+
+    const name = matched ? matched.label : "Custom Configuration";
+    titleEl.textContent = `Algorithm 1 \u2014 Forward Pass: ${name}`;
+    dimsEl.textContent = `${STATE.archScale.toUpperCase()} | K=32, D=768, L=${p.layers} | ${fmtM(p.total)} params`;
+
+    const steps = buildAlgorithmSteps(cfg, p);
+    let idx = 0;
+    const htmlParts = [];
+    steps.forEach((st) => {
+      if (st.isLoop) {
+        htmlParts.push(`<div class="algo-loop-row">${svgEsc(st.label)}</div>`);
+        return;
+      }
+      const numLabel = st.omitted ? "\u2014" : String(++idx);
+      const cls =
+        "algo-step" +
+        (st.indented ? " is-indented" : "") +
+        (st.omitted ? " is-omitted" : "") +
+        (!st.omitted && STATE.selectedBlock === st.nodeId ? " active-link" : "");
+      const badge =
+        st.omitted
+          ? ""
+          : st.state === "added"
+          ? '<span class="tag tag-recommended">Added</span>'
+          : st.state === "modified"
+          ? '<span class="tag tag-modified">Modified</span>'
+          : "";
+      htmlParts.push(`
+        <div class="${cls}" data-node="${st.nodeId}">
+          <div class="algo-num">${numLabel}</div>
+          <div class="algo-op">
+            <div class="algo-op-title">${svgEsc(st.title)} ${badge}</div>
+            <div class="algo-eq" data-algo-tex="${svgEsc(st.tex)}"></div>
+          </div>
+          <div class="algo-shape">${svgEsc(st.shape).replace(/\n/g, "<br/>")}</div>
+          <div class="algo-intuition">${svgEsc(st.intuition)}</div>
+        </div>`);
+    });
+    bodyEl.innerHTML = htmlParts.join("");
+
+    bodyEl.querySelectorAll(".algo-eq").forEach((el) => {
+      renderMath(el, el.getAttribute("data-algo-tex"));
+    });
+
+    bodyEl.querySelectorAll(".algo-step:not(.is-omitted)").forEach((row) => {
+      row.addEventListener("mouseenter", () => setActiveLink(row.dataset.node));
+      row.addEventListener("click", () => setActiveLink(row.dataset.node));
+    });
+  }
+
   function renderArchGraph() {
     const cfg = STATE.archCfg;
     const p = computeExactParams(cfg, STATE.archScale);
     const matched = matchVariant(cfg);
-    const semName = STATE.archScale === "100k" ? "Utonia 1386-d" : "DINOv2 768-d";
     const ptsLabel = STATE.archScale === "100k" ? "100K pts" : "10K pts";
+    const Du = STATE.archScale === "100k" ? "1386" : "768";
     const baseLabel = STATE.archScale === "100k" ? "vs. 100K 7L Ref" : "vs. 10K Base";
+
+    renderNotationBar(STATE.archScale);
 
     // Match strip
     const titleEl = document.getElementById("arch-match-title");
@@ -513,94 +857,9 @@
         `<span>Proj ${fmtM(p.projectors)}</span>`;
     }
 
-    // Inspector metadata map
     const fmtK = (n) => (n >= 1e6 ? fmtM(n) : n >= 1000 ? (n / 1000).toFixed(1) + "K" : n + "");
-    const specs = {
-      encoders: {
-        title: "Frozen Feature Encoders",
-        state: "frozen",
-        meta: `448-d + ${STATE.archScale === "100k" ? "1386-d" : "768-d"}`,
-        desc: `Pre-extracted per-point features from PartField (geometry, 448-d) and ${semName} (semantics). Frozen across all experiments; no gradients pass through these backbones.`,
-      },
-      fusion: {
-        title: cfg.fusion === "linear" ? "Linear Modal Fusion" : "BiCoAttn Fusion (16-NN)",
-        state: cfg.fusion === "linear" ? "modified" : "unchanged",
-        meta: `${fmtInt(p.fuser)} params`,
-        desc:
-          cfg.fusion === "linear"
-            ? "Per-modality LayerNorm followed by a single Linear projection into D=768. Drops the 16-NN graph completely, cutting fusion latency on RTX 6000 Ada from ~13.0 ms to 0.40 ms (32x faster)."
-            : "Bi-directional co-attention across Euclidean 16-NN neighborhoods coupling geometry and semantics. Dominates inference latency (~13.0 ms of 16.4 ms total at 10K).",
-      },
-      slot_init: {
-        title: cfg.slot_init === "fps_voronoi" ? "3D FPS Voronoi Init" : "Learned Partlet Prototypes",
-        state: cfg.slot_init === "fps_voronoi" ? "modified" : "unchanged",
-        meta: cfg.slot_init === "fps_voronoi" ? "0 params (non-parametric)" : `${fmtInt(p.parts.slotInit)} params`,
-        desc:
-          cfg.slot_init === "fps_voronoi"
-            ? "Computes 32 deterministic farthest-point seeds from XYZ and initializes each partlet as the normalized mean of its Voronoi cell. Tested in E4 and failed sharply (0.420 / 0.065)."
-            : "32 learned prototype vectors shared across all objects, giving consistent cross-shape semantic slots.",
-      },
-      slot_sa: {
-        title: "Slot Self-Attention",
-        state: "unchanged",
-        meta: `${fmtInt(p.parts.slotSaL)} / layer (${fmtM(p.parts.slotSaL * p.layers)} total)`,
-        desc: "Multi-head self-attention (8 heads, LayerNorm, residual) allowing the 32 partlet tokens to communicate and coordinate part boundaries inside each layer.",
-      },
-      xattn: {
-        title: `Cross-Attn (${cfg.norm === "slots" ? "Slot-Axis" : "Point-Axis"})`,
-        state: cfg.norm === "slots" || cfg.proj_mode !== "separate" ? "modified" : "unchanged",
-        meta: `${fmtInt(p.parts.xattnL)} / layer (${fmtK(p.parts.xattnL * p.layers)} total)`,
-        desc:
-          (cfg.norm === "slots"
-            ? "CATS slot-axis softmax (sum_i S_pi = 1) with learnable vMF concentration kappa and area-normalized M-step. "
-            : "Legacy point-axis softmax (sum_p A_ip = 1) per slot. ") +
-          (cfg.proj_mode === "shared_w"
-            ? "Uses a single shared matrix W (bias-free, W_q = W_k = W_v = W) preserving metric distance."
-            : cfg.proj_mode === "none"
-            ? "Weight-free cosine similarity using unit-normalized point and partlet vectors (only kappa scalar per layer)."
-            : "Uses separate learned projections W_q, W_k, W_v, and W_o."),
-      },
-      slot_ffn: {
-        title: "Slot FFN",
-        state: "unchanged",
-        meta: `${fmtInt(p.parts.slotFfnL)} / layer (${fmtM(p.parts.slotFfnL * p.layers)} total)`,
-        desc: "Pre-LN residual two-layer GELU feed-forward block (768 -> 3072 -> 768) refining partlet tokens after cross-attention.",
-      },
-      pt_update: {
-        title: "CATS Point Broadcast",
-        state: "added",
-        meta: `${fmtInt(p.parts.ptUpdL)} / layer (${fmtK(p.parts.ptUpdL * p.layers)} total)`,
-        desc: "CATS Steps (3)-(4): re-scores assignment S^(1) against the updated partlets and broadcasts them back to every point: x <- LN(x + alpha * S^(1) * s). Adds minimal parameters while synchronizing point features.",
-      },
-      pt_mlp: {
-        title: "2x Point MLP",
-        state: "added",
-        meta: `${fmtInt(p.parts.ptMlpL)} / layer (${fmtM(p.parts.ptMlpL * p.layers)} total)`,
-        desc: "Pre-LN residual two-layer GELU MLP (768 -> 1536 -> 768) applied to the updated point features inside every decoder layer.",
-      },
-      mask_head: {
-        title: cfg.direct_mask_head
-          ? "Direct Cosine Softmax Head"
-          : cfg.mask_head === "softmax"
-          ? "Softmax Mask Head (Proj.)"
-          : "Sigmoid Mask Head",
-        state: cfg.direct_mask_head || cfg.mask_head === "softmax" ? "modified" : "unchanged",
-        meta: `${fmtInt(p.parts.maskHead)} params`,
-        desc: cfg.direct_mask_head
-          ? "Computes masks directly from normalized slot-point cosine similarity scaled by 1 learnable scalar kappa, trained with cross-entropy + 0.5x dustbin loss."
-          : cfg.mask_head === "softmax"
-          ? "Applies Q/K linear projections followed by exclusive slot-axis softmax over 32 slots (cross-entropy + dustbin). Tested in E3 and hurt accuracy (-0.068 label-aware)."
-          : "Applies Q/K linear projections followed by independent per-slot sigmoid masks trained with BCE + Dice + coverage + overlap penalties.",
-      },
-      projectors: {
-        title: "Text & Global Projectors",
-        state: "unchanged",
-        meta: `${fmtInt(p.projectors)} params`,
-        desc: "Projects global object features and aligns active partlet tokens to MPNet 768-d text embeddings for open-vocabulary part naming and category prediction.",
-      },
-    };
 
-    // Build SVG
+    // Build Shape-Annotated SVG (viewBox 0 0 1160 448)
     const svg = document.getElementById("arch-svg");
     const defs = `
       <defs>
@@ -615,15 +874,15 @@
         </marker>
       </defs>`;
 
-    const nodeSvg = (id, x, y, w, h, title, line1, line2, state) => {
+    const nodeSvg = (id, x, y, w, h, title, shapeLine, paramLine, state) => {
       const st = stateStyle(state);
-      const sel = STATE.selectedBlock === id ? " selected" : "";
+      const sel = STATE.selectedBlock === id ? " selected active-link" : "";
       return `
         <g class="svg-node${sel}" data-node="${id}">
           <rect class="node-box" x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${st.fill}" stroke="${st.stroke}" stroke-width="1.3" />
-          <text x="${x + w / 2}" y="${y + (line2 ? 22 : 24)}" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11.5" font-weight="600" fill="${st.text}">${svgEsc(title)}</text>
-          <text x="${x + w / 2}" y="${y + (line2 ? 38 : 40)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="${st.sub}">${svgEsc(line1)}</text>
-          ${line2 ? `<text x="${x + w / 2}" y="${y + 53}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="${st.sub}">${svgEsc(line2)}</text>` : ""}
+          <text x="${x + w / 2}" y="${y + 21}" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11.2" font-weight="600" fill="${st.text}">${svgEsc(title)}</text>
+          <text x="${x + w / 2}" y="${y + 39}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="${st.sub}">${svgEsc(shapeLine)}</text>
+          ${paramLine ? `<text x="${x + w / 2}" y="${y + 55}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" fill="${st.sub}" opacity="0.88">${svgEsc(paramLine)}</text>` : ""}
         </g>`;
     };
 
@@ -632,165 +891,177 @@
       return `
         <g class="svg-ghost" opacity="0.42">
           <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#f8fafc" stroke="rgba(15,23,42,0.45)" stroke-width="1.1" stroke-dasharray="4 3" />
-          <text x="${x + w / 2}" y="${y + h / 2 - 4}" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#475569">${svgEsc(label)}</text>
-          <text x="${x + w / 2}" y="${y + h / 2 + 11}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#64748b">omitted</text>
+          <text x="${x + w / 2}" y="${y + h / 2 - 4}" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#475569">${svgEsc(label)}</text>
+          <text x="${x + w / 2}" y="${y + h / 2 + 11}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.8" fill="#64748b">omitted</text>
         </g>`;
     };
 
     const wire = (d, color, width, dash, marker) =>
       `<path d="${d}" fill="none" stroke="${color || "#475569"}" stroke-width="${width || 1.5}" ${dash ? `stroke-dasharray="${dash}"` : ""} ${marker ? `marker-end="url(#${marker})"` : ""} />`;
 
+    const pill = (cx, cy, text, bg, fg, w) => {
+      const pw = w || Math.max(46, text.length * 6.2 + 12);
+      return `<rect x="${cx - pw / 2}" y="${cy - 9}" width="${pw}" height="18" rx="4" fill="${bg}" stroke="rgba(15,23,42,0.08)" stroke-width="0.6" />` +
+        `<text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="${fg}">${svgEsc(text)}</text>`;
+    };
+
     const els = [];
 
-    // Stream lane labels inside decoder
-    els.push(`<text x="330" y="24" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#64748b">POINT STREAM  x_p [N x 768]</text>`);
-    els.push(`<text x="330" y="392" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#64748b">PARTLET STREAM  s_i [32 x 768]</text>`);
+    // Stream lane headers
+    els.push(`<text x="314" y="24" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#475569" font-weight="500">POINT STREAM   X : (N × 768)</text>`);
+    els.push(`<text x="314" y="428" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#475569" font-weight="500">PARTLET STREAM   R : (32 × 768)</text>`);
 
     // Column 1: Input & Frozen Encoders
-    els.push(`<rect x="20" y="26" width="96" height="96" rx="8" fill="#ffffff" stroke="rgba(15,23,42,0.12)" />`);
-    els.push(`<image href="assets/renders/Chair_39931_input_raw.png" x="23" y="29" width="90" height="90" preserveAspectRatio="xMidYMid meet" />`);
-    els.push(`<text x="68" y="136" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#64748b">${ptsLabel} (XYZ)</text>`);
-    els.push(nodeSvg("encoders", 14, 152, 108, 60, "PartField +", STATE.archScale === "100k" ? "Utonia 1386-d" : "DINOv2 768-d", "Frozen", "frozen"));
+    els.push(`<rect x="18" y="34" width="96" height="96" rx="8" fill="#ffffff" stroke="rgba(15,23,42,0.12)" />`);
+    els.push(`<image href="assets/renders/Chair_39931_input_raw.png" x="21" y="37" width="90" height="90" preserveAspectRatio="xMidYMid meet" />`);
+    els.push(`<text x="66" y="145" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#475569">P : (${ptsLabel}, 3)</text>`);
+    els.push(nodeSvg("encoders", 10, 162, 114, 68, "Frozen Encoders", `G:(N×448) U:(N×${Du})`, "no gradients", "frozen"));
 
     // 16-NN Graph chip (ONLY when BiCo)
     if (cfg.fusion === "bico") {
-      els.push(`<g class="svg-node" data-node="fusion"><rect class="node-box" x="20" y="232" width="96" height="32" rx="6" fill="#eef4fb" stroke="#1e4d8c" stroke-width="1.2" /><text x="68" y="252" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="500" fill="#1e4d8c">16-NN Graph</text></g>`);
-      els.push(wire("M116,248 L138,248 L138,128 L154,128", "#1e4d8c", 1.4, null, "arr-blue"));
+      els.push(`<g class="svg-node" data-node="fusion"><rect class="node-box" x="14" y="254" width="106" height="36" rx="6" fill="#eef4fb" stroke="#1e4d8c" stroke-width="1.2" /><text x="67" y="270" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="500" fill="#1e4d8c">16-NN Graph</text><text x="67" y="283" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.8" fill="#3b5f96">N_16(P) : (N×16)</text></g>`);
+      els.push(wire("M120,272 L139,272 L139,144 L154,144", "#1e4d8c", 1.4, null, "arr-blue"));
     } else if (STATE.showGhosts) {
-      els.push(ghostSvg(20, 232, 96, 32, "16-NN Graph"));
+      els.push(ghostSvg(14, 254, 106, 36, "16-NN Graph"));
     }
 
-    // Wire Frozen Encoders -> Fusion
-    els.push(wire("M122,182 L134,182 L134,104 L154,104", "#475569", 1.5, null, "arr-ink"));
+    // Wire Encoders -> Fusion
+    els.push(wire("M124,196 L133,196 L133,116 L154,116", "#475569", 1.5, null, "arr-ink"));
 
     // Column 2: Fusion & Partlet Init
-    const fusTitle = cfg.fusion === "linear" ? "LN + Linear" : "BiCoAttn";
-    const fusSub1 = cfg.fusion === "linear" ? "kNN-free" : "16-NN Co-Attn";
-    const fusSub2 = fmtM(p.fuser);
-    els.push(nodeSvg("fusion", 156, 74, 128, 70, fusTitle, fusSub1, fusSub2, cfg.fusion === "linear" ? "modified" : "unchanged"));
+    const fusTitle = cfg.fusion === "linear" ? "Linear Fusion" : "BiCoAttn (16-NN)";
+    const fusShape = cfg.fusion === "linear" ? "[G‖U] → X⁰:(N×768)" : "(G,U,NN) → X⁰:(N×768)";
+    els.push(nodeSvg("fusion", 156, 86, 134, 72, fusTitle, fusShape, fmtM(p.fuser), cfg.fusion === "linear" ? "modified" : "unchanged"));
 
     if (cfg.slot_init === "learned") {
-      els.push(nodeSvg("slot_init", 156, 254, 128, 66, "Learned Tokens", "K = 32 x 768", fmtK(p.parts.slotInit), "unchanged"));
+      els.push(nodeSvg("slot_init", 156, 282, 134, 70, "Learned Partlets", "R⁰ : (32 × 768)", fmtK(p.parts.slotInit), "unchanged"));
     } else {
-      els.push(nodeSvg("slot_init", 156, 254, 128, 66, "3D FPS Voronoi", "cell mean (K=32)", "0 params", "modified"));
-      // Wire curving down from fused point cloud + XYZ into FPS Voronoi init!
-      els.push(wire("M220,144 L220,250", "#1e4d8c", 1.5, "4 3", "arr-blue"));
-      els.push(`<rect x="190" y="186" width="60" height="18" rx="4" fill="#eef4fb" /><text x="220" y="198" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#1e4d8c">XYZ + x^0</text>`);
+      els.push(nodeSvg("slot_init", 156, 282, 134, 70, "3D FPS Voronoi", "P,X⁰ → R⁰:(32×768)", "0 params", "modified"));
+      els.push(wire("M223,158 L223,278", "#1e4d8c", 1.5, "4 3", "arr-blue"));
+      els.push(pill(223, 218, "P, X⁰", "#eef4fb", "#1e4d8c", 54));
     }
 
     // Column 3: Decoder Stack container
-    els.push(`<rect x="314" y="34" width="510" height="338" rx="10" fill="#f8fafc" stroke="rgba(15,23,42,0.12)" stroke-width="1.2" />`);
-    els.push(`<text x="330" y="54" font-family="IBM Plex Sans, sans-serif" font-size="11.5" font-weight="600" fill="#334155">Decoder Stack (${p.layers} layers)</text>`);
-    els.push(`<text x="808" y="54" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#64748b">${fmtM(p.slot)} total</text>`);
+    els.push(`<rect x="314" y="38" width="510" height="366" rx="10" fill="#f8fafc" stroke="rgba(15,23,42,0.12)" stroke-width="1.2" />`);
+    els.push(`<text x="330" y="59" font-family="IBM Plex Sans, sans-serif" font-size="11.5" font-weight="600" fill="#334155">Decoder Stack (${p.layers} layers)</text>`);
+    els.push(`<text x="808" y="59" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10.2" fill="#64748b">${fmtM(p.slot)} total</text>`);
 
-    // Entrance wires from Column 2 into Decoder
-    els.push(wire("M284,109 L314,109", "#475569", 1.6, null, "arr-ink"));
-    els.push(wire("M284,287 L314,287", "#475569", 1.6, null, "arr-ink"));
+    // Entrance wires into Decoder with explicit shapes
+    els.push(wire("M290,122 L314,122", "#475569", 1.6, null, "arr-ink"));
+    els.push(pill(302, 99, "X⁰", "#ffffff", "#334155", 26));
+    els.push(wire("M290,317 L314,317", "#475569", 1.6, null, "arr-ink"));
+    els.push(pill(302, 294, "R⁰", "#ffffff", "#334155", 26));
 
-    // Bottom Partlet Highway — dynamically pack active nodes left-to-right!
+    // Bottom Partlet Highway — dynamically pack active nodes
     const botItems = [];
     if (cfg.slot_sa) {
-      botItems.push({ id: "slot_sa", title: "Slot Self-Attn", l1: "8h MHA + LN", l2: fmtK(p.parts.slotSaL) + "/L", state: "unchanged", w: 122 });
+      botItems.push({ id: "slot_sa", title: "Slot Self-Attn", l1: "R:(32×768)→(32×768)", l2: fmtK(p.parts.slotSaL) + "/L", state: "unchanged", w: 132 });
     }
-    const xSub1 = (cfg.norm === "slots" ? "Slot-Axis" : "Point-Axis") + " / " + (cfg.proj_mode === "shared_w" ? "Shared W" : cfg.proj_mode === "none" ? "Cosine" : "Q,K,V");
-    botItems.push({ id: "xattn", title: "Cross-Attn (E-M)", l1: xSub1, l2: fmtK(p.parts.xattnL) + "/L", state: cfg.norm === "slots" || cfg.proj_mode !== "separate" ? "modified" : "unchanged", w: botItems.length === 0 && !cfg.slot_ffn ? 220 : 158 });
+    const xTitle =
+      cfg.norm === "slots"
+        ? `Slot-Axis E-M (${cfg.proj_mode === "shared_w" ? "Shared W" : cfg.proj_mode === "none" ? "Cosine" : "Q,K,V"})`
+        : `Point-Axis Attn (${cfg.proj_mode === "shared_w" ? "Shared W" : cfg.proj_mode === "none" ? "Cosine" : "Q,K,V"})`;
+    const xShape = cfg.norm === "slots" ? "S:(N×32) → R:(32×768)" : "A:(32×N) → R:(32×768)";
+    botItems.push({
+      id: "xattn",
+      title: xTitle,
+      l1: xShape,
+      l2: fmtK(p.parts.xattnL) + "/L",
+      state: cfg.norm === "slots" || cfg.proj_mode !== "separate" ? "modified" : "unchanged",
+      w: !cfg.slot_sa && !cfg.slot_ffn ? 236 : 168,
+    });
     if (cfg.slot_ffn) {
-      botItems.push({ id: "slot_ffn", title: "Slot FFN", l1: "768->3072->768", l2: fmtK(p.parts.slotFfnL) + "/L", state: "unchanged", w: 122 });
+      botItems.push({ id: "slot_ffn", title: "Slot FFN", l1: "768→3072→768", l2: fmtK(p.parts.slotFfnL) + "/L", state: "unchanged", w: 122 });
     }
 
-    const botLeft = 334;
-    const botRight = 804;
+    const botLeft = 330;
+    const botRight = 808;
     const botAvail = botRight - botLeft;
     const sumW = botItems.reduce((s, it) => s + it.w, 0);
-    const botGap = botItems.length > 1 ? Math.min(34, (botAvail - sumW) / (botItems.length + 1)) : 0;
+    const botGap = botItems.length > 1 ? Math.min(28, (botAvail - sumW) / (botItems.length + 1)) : 0;
     const totalUsed = sumW + botGap * (botItems.length - 1);
     let curX = botLeft + (botAvail - totalUsed) / 2;
 
     const botPositions = {};
     botItems.forEach((it, idx) => {
       const bx = Math.round(curX);
-      const by = 254;
-      botPositions[it.id] = { x: bx, y: by, w: it.w, h: 66, cx: bx + it.w / 2 };
+      const by = 282;
+      botPositions[it.id] = { x: bx, y: by, w: it.w, h: 70, cx: bx + it.w / 2 };
       if (idx === 0) {
-        els.push(wire(`M314,287 L${bx - 3},287`, "#475569", 1.5, null, "arr-ink"));
+        els.push(wire(`M314,317 L${bx - 3},317`, "#475569", 1.5, null, "arr-ink"));
       } else {
         const prev = botPositions[botItems[idx - 1].id];
-        els.push(wire(`M${prev.x + prev.w},287 L${bx - 3},287`, "#475569", 1.5, null, "arr-ink"));
+        els.push(wire(`M${prev.x + prev.w},317 L${bx - 3},317`, "#475569", 1.5, null, "arr-ink"));
       }
-      els.push(nodeSvg(it.id, bx, by, it.w, 66, it.title, it.l1, it.l2, it.state));
+      els.push(nodeSvg(it.id, bx, by, it.w, 70, it.title, it.l1, it.l2, it.state));
       curX += it.w + botGap;
     });
     const lastBot = botPositions[botItems[botItems.length - 1].id];
-    els.push(wire(`M${lastBot.x + lastBot.w},287 L824,287`, "#475569", 1.5, null, "arr-ink"));
+    els.push(wire(`M${lastBot.x + lastBot.w},317 L824,317`, "#475569", 1.5, null, "arr-ink"));
 
-    // Optional dropped bottom footprints
-    if (!cfg.slot_sa) els.push(ghostSvg(334, 254, 98, 66, "Slot SA"));
-    if (!cfg.slot_ffn) els.push(ghostSvg(704, 254, 98, 66, "Slot FFN"));
+    if (!cfg.slot_sa) els.push(ghostSvg(330, 282, 96, 70, "Slot SA"));
+    if (!cfg.slot_ffn) els.push(ghostSvg(712, 282, 96, 70, "Slot FFN"));
 
-    // Downward tap wire from Point Stream x_p^l into Cross-Attn (K, V)
+    // Downward tap wire from Point Stream X^l -> Cross-Attn
     const xPos = botPositions.xattn;
     const tapX = xPos.cx;
-    els.push(`<circle cx="${tapX}" cy="109" r="3.5" fill="#1e4d8c" />`);
-    els.push(wire(`M${tapX},109 L${tapX},${xPos.y - 3}`, "#1e4d8c", 1.5, null, "arr-blue"));
-    els.push(`<rect x="${tapX - 24}" y="176" width="48" height="17" rx="4" fill="#eef4fb" /><text x="${tapX}" y="188" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#1e4d8c">K, V</text>`);
+    els.push(`<circle cx="${tapX}" cy="122" r="3.5" fill="#1e4d8c" />`);
+    els.push(wire(`M${tapX},122 L${tapX},${xPos.y - 3}`, "#1e4d8c", 1.5, null, "arr-blue"));
+    els.push(pill(tapX, 206, "Xˡ (N×768)", "#eef4fb", "#1e4d8c", 74));
 
-    // Top Point Stream Highway — Static bypass OR live CATS feedback!
+    // Top Point Stream Highway — Static OR CATS feedback!
     if (!cfg.pt_update) {
-      els.push(wire("M314,109 L824,109", "#475569", 1.6, null, "arr-ink"));
-      els.push(`<rect x="520" y="96" width="168" height="24" rx="5" fill="#ffffff" stroke="rgba(15,23,42,0.16)" />`);
-      els.push(`<text x="604" y="112" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#64748b">Static points (no feedback)</text>`);
+      els.push(wire("M314,122 L824,122", "#475569", 1.6, null, "arr-ink"));
+      els.push(pill(604, 122, "Xˡ⁺¹ = Xˡ : (N×768) unchanged", "#ffffff", "#64748b", 196));
       if (STATE.showGhosts) {
-        els.push(ghostSvg(510, 128, 126, 44, "Broadcast"));
-        els.push(ghostSvg(650, 128, 126, 44, "2x Point MLP"));
+        els.push(ghostSvg(510, 146, 132, 46, "Broadcast"));
+        els.push(ghostSvg(654, 146, 132, 46, "2× Point MLP"));
       }
     } else {
-      // Dynamic feedback arrow rising from bottom Partlet stream output to top Point Broadcast!
       const feedSrcX = Math.min(lastBot.x + lastBot.w - 18, 760);
       if (!cfg.pt_mlp) {
-        const bx = 560;
-        const bw = 186;
-        els.push(wire(`M314,109 L${bx - 3},109`, "#475569", 1.5, null, "arr-ink"));
-        els.push(nodeSvg("pt_update", bx, 76, bw, 66, "Re-score + Broadcast", "x <- LN(x + a S^1 s)", fmtK(p.parts.ptUpdL) + "/L", "added"));
-        els.push(wire(`M${bx + bw},109 L824,109`, "#059669", 1.6, null, "arr-green"));
-        els.push(`<circle cx="${feedSrcX}" cy="287" r="3.5" fill="#059669" />`);
+        const bx = 548;
+        const bw = 212;
+        els.push(wire(`M314,122 L${bx - 3},122`, "#475569", 1.5, null, "arr-ink"));
+        els.push(nodeSvg("pt_update", bx, 86, bw, 72, "Partlet → Point Broadcast", "S'(N×32)×R → X:(N×768)", fmtK(p.parts.ptUpdL) + "/L", "added"));
+        els.push(wire(`M${bx + bw},122 L824,122`, "#059669", 1.6, null, "arr-green"));
+        els.push(`<circle cx="${feedSrcX}" cy="317" r="3.5" fill="#059669" />`);
         const entryX = bx + bw / 2;
-        els.push(wire(`M${feedSrcX},287 L${feedSrcX},194 L${entryX},194 L${entryX},145`, "#059669", 1.5, null, "arr-green"));
-        els.push(`<rect x="${(feedSrcX + entryX) / 2 - 34}" y="185" width="68" height="17" rx="4" fill="#ecfdf5" /><text x="${(feedSrcX + entryX) / 2}" y="197" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#047857">s^(l+1)</text>`);
-        if (STATE.showGhosts) els.push(ghostSvg(684, 152, 110, 38, "2x Point MLP"));
+        els.push(wire(`M${feedSrcX},317 L${feedSrcX},216 L${entryX},216 L${entryX},161`, "#059669", 1.5, null, "arr-green"));
+        els.push(pill((feedSrcX + entryX) / 2, 216, "Rˡ⁺¹ (32×768)", "#ecfdf5", "#047857", 92));
+        if (STATE.showGhosts) els.push(ghostSvg(684, 168, 118, 40, "2× Point MLP"));
       } else {
         const bx = 468;
-        const bw = 154;
-        const mx = 656;
-        const mw = 142;
-        els.push(wire(`M314,109 L${bx - 3},109`, "#475569", 1.5, null, "arr-ink"));
-        els.push(nodeSvg("pt_update", bx, 76, bw, 66, "Broadcast", "x + a S^1 s", fmtK(p.parts.ptUpdL) + "/L", "added"));
-        els.push(wire(`M${bx + bw},109 L${mx - 3},109`, "#059669", 1.5, null, "arr-green"));
-        els.push(nodeSvg("pt_mlp", mx, 76, mw, 66, "2x Point MLP", "768->1536->768", fmtK(p.parts.ptMlpL) + "/L", "added"));
-        els.push(wire(`M${mx + mw},109 L824,109`, "#059669", 1.6, null, "arr-green"));
-        // Upward feedback wire into Broadcast
+        const bw = 166;
+        const mx = 662;
+        const mw = 144;
+        els.push(wire(`M314,122 L${bx - 3},122`, "#475569", 1.5, null, "arr-ink"));
+        els.push(nodeSvg("pt_update", bx, 86, bw, 72, "Partlet → Point", "S'(N×32)×R → (N×768)", fmtK(p.parts.ptUpdL) + "/L", "added"));
+        els.push(wire(`M${bx + bw},122 L${mx - 3},122`, "#059669", 1.5, null, "arr-green"));
+        els.push(nodeSvg("pt_mlp", mx, 86, mw, 72, "2× Point MLP", "(N×768)→1536→768", fmtK(p.parts.ptMlpL) + "/L", "added"));
+        els.push(wire(`M${mx + mw},122 L824,122`, "#059669", 1.6, null, "arr-green"));
         const entryX = bx + bw / 2;
         const srcX = Math.max(feedSrcX, bx + 20);
-        els.push(`<circle cx="${srcX}" cy="287" r="3.5" fill="#059669" />`);
-        els.push(wire(`M${srcX},287 L${srcX},194 L${entryX},194 L${entryX},145`, "#059669", 1.5, null, "arr-green"));
-        els.push(`<rect x="${(srcX + entryX) / 2 - 34}" y="185" width="68" height="17" rx="4" fill="#ecfdf5" /><text x="${(srcX + entryX) / 2}" y="197" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#047857">s^(l+1)</text>`);
+        els.push(`<circle cx="${srcX}" cy="317" r="3.5" fill="#059669" />`);
+        els.push(wire(`M${srcX},317 L${srcX},216 L${entryX},216 L${entryX},161`, "#059669", 1.5, null, "arr-green"));
+        els.push(pill((srcX + entryX) / 2, 216, "Rˡ⁺¹ (32×768)", "#ecfdf5", "#047857", 92));
       }
     }
 
-    // Subtle loop indicator inside decoder bottom
-    els.push(`<path d="M780,348 L360,348" fill="none" stroke="rgba(15,23,42,0.22)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arr-ink)" />`);
-    els.push(`<text x="570" y="362" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#64748b">repeat ${p.layers} layers end-to-end</text>`);
+    // Loop back arrow inside decoder bottom
+    els.push(`<path d="M780,378 L360,378" fill="none" stroke="rgba(15,23,42,0.22)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arr-ink)" />`);
+    els.push(`<text x="570" y="393" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#64748b">repeat ${p.layers} layers end-to-end</text>`);
 
     // Column 4: Output Heads
-    els.push(wire("M824,109 L852,109", "#475569", 1.6, null, "arr-ink"));
-    els.push(wire("M824,287 L852,287", "#475569", 1.6, null, "arr-ink"));
-    // Cross-wire from final partlets s_i up into Mask Head
-    els.push(wire("M838,287 L838,128 L852,128", "#475569", 1.3, null, "arr-ink"));
+    els.push(wire("M824,122 L852,122", "#475569", 1.6, null, "arr-ink"));
+    els.push(wire("M824,317 L852,317", "#475569", 1.6, null, "arr-ink"));
+    els.push(wire("M838,317 L838,142 L852,142", "#475569", 1.3, null, "arr-ink"));
 
-    const mTitle = cfg.direct_mask_head ? "Direct Cosine" : cfg.mask_head === "softmax" ? "Softmax Head" : "Sigmoid Head";
-    const mSub1 = cfg.direct_mask_head ? "Softmax (CE)" : cfg.mask_head === "softmax" ? "Proj + CE" : "BCE + Dice";
-    const mSub2 = cfg.direct_mask_head ? "1 scalar" : fmtM(p.parts.maskHead);
-    els.push(nodeSvg("mask_head", 856, 74, 144, 70, mTitle, mSub1, mSub2, cfg.direct_mask_head || cfg.mask_head === "softmax" ? "modified" : "unchanged"));
-    els.push(nodeSvg("projectors", 856, 254, 144, 66, "Text & Global", "MPNet 768-d", fmtM(p.projectors), "unchanged"));
+    const mTitle = cfg.direct_mask_head ? "Direct Cosine Head" : cfg.mask_head === "softmax" ? "Softmax Head (Proj.)" : "Sigmoid Mask Head";
+    const mShape = "R·Xᵀ → M:(32×N)";
+    const mParam = cfg.direct_mask_head ? "1 scalar" : fmtM(p.parts.maskHead);
+    els.push(nodeSvg("mask_head", 856, 86, 146, 72, mTitle, mShape, mParam, cfg.direct_mask_head || cfg.mask_head === "softmax" ? "modified" : "unchanged"));
+    els.push(nodeSvg("projectors", 856, 282, 146, 70, "Text & Global Proj.", "R→(32×768), z_cls:(768)", fmtM(p.projectors), "unchanged"));
 
     // Column 5: Part Output thumbnail
     const outThumb =
@@ -802,30 +1073,26 @@
         ? matched.short_label
         : "Training (GT shown)"
       : "Untested (GT shown)";
-    els.push(wire("M1000,109 L1030,109", "#475569", 1.5, null, "arr-ink"));
-    els.push(wire("M1000,287 L1018,287 L1018,162 L1030,162", "#475569", 1.3, null, "arr-ink"));
-    els.push(`<rect x="1034" y="64" width="110" height="110" rx="8" fill="#ffffff" stroke="${matched && matched.recommended ? "#059669" : "rgba(15,23,42,0.12)"}" stroke-width="${matched && matched.recommended ? "1.6" : "1"}" />`);
-    els.push(`<image href="${outThumb}" x="1037" y="67" width="104" height="104" preserveAspectRatio="xMidYMid meet" />`);
-    els.push(`<text x="1089" y="191" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="500" fill="#334155">Chair 39931</text>`);
-    els.push(`<text x="1089" y="205" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#64748b">${svgEsc(outCap)}</text>`);
+    els.push(wire("M1002,122 L1030,122", "#475569", 1.5, null, "arr-ink"));
+    els.push(pill(1016, 100, "M", "#ffffff", "#334155", 20));
+    els.push(wire("M1002,317 L1018,317 L1018,176 L1030,176", "#475569", 1.3, null, "arr-ink"));
+    els.push(`<rect x="1034" y="76" width="110" height="110" rx="8" fill="#ffffff" stroke="${matched && matched.recommended ? "#059669" : "rgba(15,23,42,0.12)"}" stroke-width="${matched && matched.recommended ? "1.6" : "1"}" />`);
+    els.push(`<image href="${outThumb}" x="1037" y="79" width="104" height="104" preserveAspectRatio="xMidYMid meet" />`);
+    els.push(`<text x="1089" y="203" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="500" fill="#334155">Chair 39931</text>`);
+    els.push(`<text x="1089" y="217" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#64748b">${svgEsc(outCap)}</text>`);
 
     svg.innerHTML = defs + els.join("");
 
-    // Wire click inspection on every active SVG node
-    if (!specs[STATE.selectedBlock]) {
-      STATE.selectedBlock = "xattn";
-    }
+    // Bidirectional highlight handlers on SVG nodes
     svg.querySelectorAll(".svg-node").forEach((g) => {
-      g.addEventListener("click", () => {
-        STATE.selectedBlock = g.dataset.node;
-        svg.querySelectorAll(".svg-node").forEach((n) => n.classList.remove("selected"));
-        g.classList.add("selected");
-        if (specs[STATE.selectedBlock]) updateInspector(specs[STATE.selectedBlock]);
-      });
+      g.addEventListener("mouseenter", () => setActiveLink(g.dataset.node));
+      g.addEventListener("click", () => setActiveLink(g.dataset.node));
     });
-    updateInspector(specs[STATE.selectedBlock] || specs.xattn);
 
-    // 3-column dynamic summary
+    // Live Algorithm 1 block (pseudocode + KaTeX + shapes + intuition)
+    renderAlgorithmBlock(cfg, matched, p);
+
+    // 2-column structural delta summary
     const summary = buildDynamicSummary(cfg, matched, p);
     document.getElementById("delta-removed").innerHTML = summary.removed
       .map((s) => `<li>${svgEsc(s)}</li>`)
@@ -833,15 +1100,6 @@
     document.getElementById("delta-added").innerHTML = summary.added
       .map((s) => `<li>${svgEsc(s)}</li>`)
       .join("");
-    document.getElementById("delta-logic").textContent = summary.logic;
-    renderMath(document.getElementById("delta-eq"), summary.eq);
-  }
-
-  function updateInspector(spec) {
-    document.getElementById("insp-title").textContent =
-      spec.title + " (" + stateLabel(spec.state) + ")";
-    document.getElementById("insp-desc").textContent = spec.desc;
-    document.getElementById("insp-params").textContent = spec.meta;
   }
 
   /* ---------------- TAB 2: RESULTS ---------------- */

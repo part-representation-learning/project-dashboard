@@ -172,20 +172,30 @@
           <span class="state-legend-item"><span class="state-swatch" style="background:var(--surface);border-color:rgba(15,23,42,0.28);border-style:dashed;"></span>Dropped (ghost toggle)</span>
         </div>
 
+        <div class="notation-bar" id="arch-notation-bar" aria-label="Tensor variable notation and shapes"></div>
+
         <div class="arch-stage arch-svg-stage">
           <div class="arch-svg-scroll">
-            <svg id="arch-svg" class="arch-svg" viewBox="0 0 1160 404" role="img" aria-label="Self-rewiring dual-stream ALIGN-Parts architecture graph"></svg>
+            <svg id="arch-svg" class="arch-svg" viewBox="0 0 1160 448" role="img" aria-label="Shape-annotated self-rewiring dual-stream ALIGN-Parts architecture graph"></svg>
           </div>
-          <div class="inspector-strip" id="arch-inspector">
-            <div>
-              <strong id="insp-title">Select a module above</strong>
-              <p id="insp-desc">Click any node in the graph to inspect its tensor shapes, equations, and exact parameter count at the selected scale.</p>
-            </div>
-            <div class="mono tabular" id="insp-params" style="color:var(--ink-2);font-size:13px;"></div>
-          </div>
+          <p class="svg-hint">Hover or click any module box to highlight its equation, tensor shapes, and design rationale in Algorithm 1 below.</p>
         </div>
 
-        <div class="delta-grid">
+        <div class="algo-block" id="arch-algo-block">
+          <div class="algo-header">
+            <div class="algo-title" id="algo-title">Algorithm 1 &mdash; Forward Pass</div>
+            <div class="algo-dims mono tabular" id="algo-dims"></div>
+          </div>
+          <div class="algo-cols-head">
+            <span>#</span>
+            <span>Operation &amp; Equation</span>
+            <span>Tensor Shape</span>
+            <span>Why / Design Intuition (Overleaf + 3D Findings)</span>
+          </div>
+          <div class="algo-body" id="algo-body"></div>
+        </div>
+
+        <div class="delta-grid delta-grid-2">
           <div class="delta-card">
             <h4>Removed vs. Baseline</h4>
             <ul class="delta-list" id="delta-removed"></ul>
@@ -193,11 +203,6 @@
           <div class="delta-card">
             <h4>Added or Modified</h4>
             <ul class="delta-list" id="delta-added"></ul>
-          </div>
-          <div class="delta-card">
-            <h4>Logic &amp; Formulation</h4>
-            <p id="delta-logic" style="margin:0;font-size:13.5px;color:var(--ink-2);"></p>
-            <div class="eq-box" id="delta-eq"></div>
           </div>
         </div>
       </div>
