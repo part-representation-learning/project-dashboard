@@ -180,7 +180,7 @@
           <div class="arch-svg-scroll">
             <svg id="arch-svg" class="arch-svg" viewBox="0 0 1160 448" role="img" aria-label="Shape-annotated self-rewiring dual-stream ALIGN-Parts architecture graph"></svg>
           </div>
-          <p class="svg-hint">Hover or click any module box to highlight its equation, tensor shapes, and design rationale in Algorithm 1 below.</p>
+          <p class="svg-hint">Hover any module box for its live equation and tensor shapes; click a box to jump to its row in Algorithm 1 below.</p>
         </div>
 
         <div class="algo-block" id="arch-algo-block">
@@ -713,20 +713,26 @@
         </div>
 
         <div class="arch-svg-scroll">
-          <svg viewBox="0 0 1120 326" class="diagram-svg" role="img" aria-label="Articulation head pipeline with tensor shapes and loss terms">
+          <svg id="art-arch-svg" viewBox="0 0 1120 326" class="diagram-svg" role="img" aria-label="Articulation head pipeline with tensor shapes and loss terms">
             <!-- Inputs -->
-            <rect x="18" y="34" width="186" height="62" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2" />
-            <text x="111" y="59" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Partlet Tokens S</text>
-            <text x="111" y="78" text-anchor="middle" font-size="10.5" fill="#475569" font-family="IBM Plex Mono, monospace">(B, K, 768)</text>
+            <g class="svg-node" data-art-node="slots">
+              <rect class="node-box" x="18" y="34" width="186" height="62" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2" />
+              <text x="111" y="59" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Partlet Tokens S</text>
+              <text x="111" y="78" text-anchor="middle" font-size="10.5" fill="#475569" font-family="IBM Plex Mono, monospace">(B, K, 768)</text>
+            </g>
 
-            <rect x="18" y="114" width="186" height="62" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2" />
-            <text x="111" y="139" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Mask-Pooled Points P&#772;</text>
-            <text x="111" y="158" text-anchor="middle" font-size="10.5" fill="#475569" font-family="IBM Plex Mono, monospace">(B, K, 768)</text>
+            <g class="svg-node" data-art-node="pooled">
+              <rect class="node-box" x="18" y="114" width="186" height="62" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2" />
+              <text x="111" y="139" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Mask-Pooled Points P&#772;</text>
+              <text x="111" y="158" text-anchor="middle" font-size="10.5" fill="#475569" font-family="IBM Plex Mono, monospace">(B, K, 768)</text>
+            </g>
 
-            <rect x="18" y="194" width="186" height="72" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.2" />
-            <text x="111" y="218" text-anchor="middle" font-size="12" font-weight="600" fill="#92400e">14-d 3D Geom Anchor g</text>
-            <text x="111" y="236" text-anchor="middle" font-size="10" fill="#92400e" font-family="IBM Plex Mono, monospace">&mu;(3), &sigma;(3), min/max(6)</text>
-            <text x="111" y="252" text-anchor="middle" font-size="10" fill="#92400e" font-family="IBM Plex Mono, monospace">log V(1), log A(1) &rarr; (B,K,14)</text>
+            <g class="svg-node" data-art-node="geom_anchor">
+              <rect class="node-box" x="18" y="194" width="186" height="72" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.2" />
+              <text x="111" y="218" text-anchor="middle" font-size="12" font-weight="600" fill="#92400e">14-d 3D Geom Anchor g</text>
+              <text x="111" y="236" text-anchor="middle" font-size="10" fill="#92400e" font-family="IBM Plex Mono, monospace">&mu;(3), &sigma;(3), min/max(6)</text>
+              <text x="111" y="252" text-anchor="middle" font-size="10" fill="#92400e" font-family="IBM Plex Mono, monospace">log V(1), log A(1) &rarr; (B,K,14)</text>
+            </g>
 
             <!-- Connectors to concat -->
             <path d="M 204 65 L 244 65 L 244 145 L 266 145" fill="none" stroke="#475569" stroke-width="1.4" />
@@ -735,21 +741,25 @@
             <polygon points="266,141 274,145 266,149" fill="#475569" />
 
             <!-- Concat + Projection -->
-            <rect x="276" y="102" width="150" height="86" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.2" />
-            <text x="351" y="131" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Concat + Proj</text>
-            <text x="351" y="150" text-anchor="middle" font-size="10" fill="#475569" font-family="IBM Plex Mono, monospace">(B, K, 1550)</text>
-            <text x="351" y="168" text-anchor="middle" font-size="10" fill="#475569">LN &rarr; Linear &rarr; GELU</text>
+            <g class="svg-node" data-art-node="concat_proj">
+              <rect class="node-box" x="276" y="102" width="150" height="86" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.2" />
+              <text x="351" y="131" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Concat + Proj</text>
+              <text x="351" y="150" text-anchor="middle" font-size="10" fill="#475569" font-family="IBM Plex Mono, monospace">(B, K, 1550)</text>
+              <text x="351" y="168" text-anchor="middle" font-size="10" fill="#475569">LN &rarr; Linear &rarr; GELU</text>
+            </g>
 
             <line x1="426" y1="145" x2="458" y2="145" stroke="#1e4d8c" stroke-width="1.6" />
             <polygon points="458,141 466,145 458,149" fill="#1e4d8c" />
 
             <!-- 2L Kinematic Graph Transformer -->
-            <rect x="468" y="88" width="198" height="114" rx="8" fill="#eef4fb" stroke="#1e4d8c" stroke-width="1.6" />
-            <text x="567" y="118" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e4d8c">2L Kinematic Graph</text>
-            <text x="567" y="136" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e4d8c">Transformer</text>
-            <text x="567" y="158" text-anchor="middle" font-size="10.5" fill="#1e4d8c" font-family="IBM Plex Mono, monospace">H: (B, K, 512), 8 heads</text>
-            <text x="567" y="177" text-anchor="middle" font-size="10" fill="#475569">Cross-partlet reasoning</text>
-            <text x="567" y="191" text-anchor="middle" font-size="10" fill="#475569">masked to active slots</text>
+            <g class="svg-node" data-art-node="graph_tf">
+              <rect class="node-box" x="468" y="88" width="198" height="114" rx="8" fill="#eef4fb" stroke="#1e4d8c" stroke-width="1.6" />
+              <text x="567" y="118" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e4d8c">2L Kinematic Graph</text>
+              <text x="567" y="136" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e4d8c">Transformer</text>
+              <text x="567" y="158" text-anchor="middle" font-size="10.5" fill="#1e4d8c" font-family="IBM Plex Mono, monospace">H: (B, K, 512), 8 heads</text>
+              <text x="567" y="177" text-anchor="middle" font-size="10" fill="#475569">Cross-partlet reasoning</text>
+              <text x="567" y="191" text-anchor="middle" font-size="10" fill="#475569">masked to active slots</text>
+            </g>
 
             <!-- Connectors to 5 heads -->
             <path d="M 666 145 L 704 145 L 704 40 L 728 40" fill="none" stroke="#475569" stroke-width="1.3" />
@@ -759,25 +769,35 @@
             <path d="M 704 206 L 704 266 L 728 266" fill="none" stroke="#d97706" stroke-width="1.3" />
 
             <!-- 5 Parallel Heads -->
-            <rect x="730" y="18" width="166" height="44" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
-            <text x="813" y="37" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Joint Class (K&times;3)</text>
-            <text x="813" y="52" text-anchor="middle" font-size="9.5" fill="#475569" font-family="IBM Plex Mono, monospace">fixed / rev / pris</text>
+            <g class="svg-node" data-art-node="head_type">
+              <rect class="node-box" x="730" y="18" width="166" height="44" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+              <text x="813" y="37" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Joint Class (K&times;3)</text>
+              <text x="813" y="52" text-anchor="middle" font-size="9.5" fill="#475569" font-family="IBM Plex Mono, monospace">fixed / rev / pris</text>
+            </g>
 
-            <rect x="730" y="72" width="166" height="44" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.2" />
-            <text x="813" y="91" text-anchor="middle" font-size="11.5" font-weight="600" fill="#047857">Unit Axis u (K&times;3)</text>
-            <text x="813" y="106" text-anchor="middle" font-size="9.5" fill="#047857" font-family="IBM Plex Mono, monospace">L2-normalized S&sup2;</text>
+            <g class="svg-node" data-art-node="head_axis">
+              <rect class="node-box" x="730" y="72" width="166" height="44" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.2" />
+              <text x="813" y="91" text-anchor="middle" font-size="11.5" font-weight="600" fill="#047857">Unit Axis u (K&times;3)</text>
+              <text x="813" y="106" text-anchor="middle" font-size="9.5" fill="#047857" font-family="IBM Plex Mono, monospace">L2-normalized S&sup2;</text>
+            </g>
 
-            <rect x="730" y="126" width="166" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.2" />
-            <text x="813" y="146" text-anchor="middle" font-size="11.5" font-weight="600" fill="#047857">Pl&uuml;cker m (K&times;3)</text>
-            <text x="813" y="162" text-anchor="middle" font-size="9.5" fill="#047857" font-family="IBM Plex Mono, monospace">m &perp; u, pivot p = u &times; m</text>
+            <g class="svg-node" data-art-node="head_plucker">
+              <rect class="node-box" x="730" y="126" width="166" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.2" />
+              <text x="813" y="146" text-anchor="middle" font-size="11.5" font-weight="600" fill="#047857">Pl&uuml;cker m (K&times;3)</text>
+              <text x="813" y="162" text-anchor="middle" font-size="9.5" fill="#047857" font-family="IBM Plex Mono, monospace">m &perp; u, pivot p = u &times; m</text>
+            </g>
 
-            <rect x="730" y="184" width="166" height="44" rx="6" fill="#eef4fb" stroke="#1e4d8c" stroke-width="1.2" />
-            <text x="813" y="203" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e4d8c">Motion Limits (K&times;2)</text>
-            <text x="813" y="218" text-anchor="middle" font-size="9.5" fill="#1e4d8c" font-family="IBM Plex Mono, monospace">[q_min, q_max]</text>
+            <g class="svg-node" data-art-node="head_limits">
+              <rect class="node-box" x="730" y="184" width="166" height="44" rx="6" fill="#eef4fb" stroke="#1e4d8c" stroke-width="1.2" />
+              <text x="813" y="203" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e4d8c">Motion Limits (K&times;2)</text>
+              <text x="813" y="218" text-anchor="middle" font-size="9.5" fill="#1e4d8c" font-family="IBM Plex Mono, monospace">[q_min, q_max]</text>
+            </g>
 
-            <rect x="730" y="242" width="166" height="48" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.2" />
-            <text x="813" y="262" text-anchor="middle" font-size="11.5" font-weight="600" fill="#92400e">Parent Edge (K&times;K)</text>
-            <text x="813" y="278" text-anchor="middle" font-size="9.5" fill="#92400e" font-family="IBM Plex Mono, monospace">MLP([h_i, h_j, &Delta;&mu;, d])</text>
+            <g class="svg-node" data-art-node="head_parent">
+              <rect class="node-box" x="730" y="242" width="166" height="48" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.2" />
+              <text x="813" y="262" text-anchor="middle" font-size="11.5" font-weight="600" fill="#92400e">Parent Edge (K&times;K)</text>
+              <text x="813" y="278" text-anchor="middle" font-size="9.5" fill="#92400e" font-family="IBM Plex Mono, monospace">MLP([h_i, h_j, &Delta;&mu;, d])</text>
+            </g>
 
             <!-- Loss Pills (Right column) -->
             <rect x="910" y="18" width="194" height="44" rx="6" fill="#f8fafc" stroke="rgba(15,23,42,0.12)" />
@@ -803,6 +823,7 @@
             <text x="560" y="314" text-anchor="middle" font-size="10.5" fill="#475569">Note: sign-invariant axis loss handles &plusmn;u equivalence; moment target multiplies by sign(u_pred &middot; u_gt) before SmoothL1.</text>
           </svg>
         </div>
+        <p class="svg-hint">Hover any block for its exact equation, tensor shape, and loss term.</p>
 
         <div class="loss-eq-strip">
           <span class="eq-pill" data-tex="\mathcal{L}_{\text{art}} = 1.0\,\mathcal{L}_{\text{type}} + 2.0\,\mathcal{L}_{\text{axis}} + 2.0\,\mathcal{L}_{\text{moment}} + 1.0\,\mathcal{L}_{\text{line}} + 0.5\,\mathcal{L}_{\text{limit}} + 0.5\,\mathcal{L}_{\text{parent}}"></span>
@@ -1195,7 +1216,7 @@
               <text x="359" y="75" text-anchor="middle" font-size="9" fill="#047857">consistency check</text>
             </svg>
             <p>Warm-start from 100K partlets and attach a kinematic and physical head predicting joint class, Pl&#252;cker screw axis and moment, motion limits, and parent-child tree, validated by exporting URDF/MJCF into MuJoCo and SAPIEN for directional wrench tests.</p>
-            <div class="roadmap-meta">Data: GRScenes, Sand3D (199 GB), PhysX-Mobility / PhysXNet, PartNet-Mobility, Artiverse 123.6 GB (all complete)</div>
+            <div class="roadmap-meta">Data: GRScenes, Sand3D (199 GB), PhysX-Mobility / PhysXNet, PartNet-Mobility, Artiverse 123.6 GB (complete); PhysXNet-XL compact 213.9 GB (downloading)</div>
           </article>
 
           <article class="roadmap-card">
@@ -1317,6 +1338,13 @@
           <div class="log-entry">
             <div class="log-date">2026-12-29</div>
             <div class="log-body">
+              <h3>Added hover KaTeX equation popovers &amp; queued PhysXNet-XL compact subset (213.9 GB) <span class="tag tag-recommended">Updated</span></h3>
+              <p>Fixed missing hover equation popovers on both the <a href="#architecture" class="inline-tab-link" data-tab="architecture">Architecture</a> and <a href="#articulation" class="inline-tab-link" data-tab="articulation">Articulation (Stage 2)</a> SVG diagrams (now display live KaTeX equations, tensor shapes, and intuition right beside the hovered block, plus click-to-jump to Algorithm 1). Queued the user-approved 10-category non-furniture <code>physx-3d-xl-compact</code> subset (16 files, 213.93 GB, job 3773089) on Skipjack <code>med</code>; the 1.73 TB furniture split remains held.</p>
+            </div>
+          </div>
+          <div class="log-entry">
+            <div class="log-date">2026-12-29</div>
+            <div class="log-body">
               <h3>Launched approved downloads, G5 &beta;-VAE baselines &amp; visual-first Stage 2 / 3 tabs <span class="tag tag-recommended">Updated</span></h3>
               <p>After HF gate approval and ShapeTalk agreement clearance, completed and byte-verified all three on Skipjack <code>med</code>: <code>partnet-mobility</code> (3.262 GB, job 3772069), full <code>artiverse</code> (123.610 GB <code>v0.1+v1+v1.1+v1.2</code> per <code>releases.json</code>, job 3772070), and <code>shapetalk-full</code> (14.214 GB raw ZIPs, job 3772071). Verified total on Skipjack is now 1,449.074 GB. Added controlled Factorized &beta;-VAE baselines (<code>G5a</code> &beta;=0.1: 1-NNA 0.734, COV 43.0%, hinge edit 51.62&deg;; <code>G5b</code> &beta;=1.0: 1-NNA 0.688, COV 44.9%, sample CD 0.092, hinge edit 57.58&deg;, decoder drift 0.114&ndash;0.165) on the exact same 7,976-shape <code>E7</code> latent bank, and split the condensed pilot view into visual-first <a href="#articulation" class="inline-tab-link" data-tab="articulation">Articulation (Stage 2)</a> and <a href="#generative" class="inline-tab-link" data-tab="generative">Generative Editing (Stage 3)</a> explainer tabs with headless Blender 4.0 Cycles 3D diagrams and an interactive Pl&uuml;cker screw explorer.</p>
             </div>
@@ -1397,6 +1425,7 @@
   </footer>
 
   <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
+  <div class="math-popover" id="math-popover" role="tooltip" aria-hidden="true"></div>
   <script src="static/js/dashboard.js"></script>
 </body>
 </html>

@@ -96,7 +96,54 @@
     return STATE.results.variants.find((v) => v.run_name === runName) || STATE.results.variants[0];
   }
 
+  function hideMathPopover() {
+    const pop = document.getElementById("math-popover");
+    if (!pop) return;
+    pop.classList.remove("visible");
+    pop.setAttribute("aria-hidden", "true");
+  }
+
+  function positionMathPopover(pop, clientX, clientY) {
+    const pad = 12;
+    const gap = 16;
+    const rect = pop.getBoundingClientRect();
+    let left = clientX - rect.width / 2;
+    if (left < pad) left = pad;
+    if (left + rect.width > window.innerWidth - pad) {
+      left = Math.max(pad, window.innerWidth - rect.width - pad);
+    }
+    let top = clientY - rect.height - gap;
+    if (top < pad) {
+      top = Math.min(window.innerHeight - rect.height - pad, clientY + gap + 6);
+    }
+    pop.style.left = Math.round(left) + "px";
+    pop.style.top = Math.round(top) + "px";
+  }
+
+  function showMathPopover(info, clientX, clientY) {
+    const pop = document.getElementById("math-popover");
+    if (!pop || !info) return;
+    const badgeMap = {
+      frozen: '<span class="tag tag-neutral">Frozen</span>',
+      unchanged: '<span class="tag tag-neutral">Baseline</span>',
+      modified: '<span class="tag tag-modified">Modified</span>',
+      added: '<span class="tag tag-recommended">Added</span>',
+      loss: '<span class="tag tag-modified">Head</span>',
+    };
+    const badge = info.state && badgeMap[info.state] ? badgeMap[info.state] : "";
+    pop.innerHTML =
+      `<div class="mp-head"><span class="mp-title">${svgEsc(info.title)}</span>${badge}</div>` +
+      `<div class="mp-eq"></div>` +
+      (info.shape ? `<div class="mp-shape">${svgEsc(info.shape)}</div>` : "") +
+      (info.intuition ? `<div class="mp-note">${svgEsc(info.intuition)}</div>` : "");
+    renderMath(pop.querySelector(".mp-eq"), info.tex);
+    pop.classList.add("visible");
+    pop.setAttribute("aria-hidden", "false");
+    positionMathPopover(pop, clientX, clientY);
+  }
+
   function setTab(tabName, updateHash) {
+    hideMathPopover();
     const mapped = tabName === "phase2" ? "articulation" : tabName;
     const next = VALID_TABS.has(mapped) ? mapped : "architecture";
     STATE.tab = next;
@@ -1084,10 +1131,42 @@
 
     svg.innerHTML = defs + els.join("");
 
-    // Bidirectional highlight handlers on SVG nodes
+    // Bidirectional highlight + live KaTeX equation popover on SVG nodes
+    const stepByNode = {
+      encoders: {
+        state: "frozen",
+        title: `Frozen Feature Encoders (PartField + ${STATE.archScale === "100k" ? "Utonia" : "DINOv2"})`,
+        tex: "G = f_{\\mathrm{PF}}(P),\\quad U = f_{\\mathrm{sem}}(P)\\quad (\\text{frozen, no grad})",
+        shape: `P:(N×3) → G:(N×448), U:(N×${Du})`,
+        intuition: `Pre-extracted geometric (PartField) and semantic (${STATE.archScale === "100k" ? "Utonia" : "DINOv2"}) features kept frozen during all ablations.`,
+      },
+    };
+    buildAlgorithmSteps(cfg, p).forEach((st) => {
+      if (!st.isLoop && !st.omitted && st.nodeId) {
+        stepByNode[st.nodeId] = st;
+      }
+    });
+
     svg.querySelectorAll(".svg-node").forEach((g) => {
-      g.addEventListener("mouseenter", () => setActiveLink(g.dataset.node));
-      g.addEventListener("click", () => setActiveLink(g.dataset.node));
+      const nid = g.dataset.node;
+      g.addEventListener("mouseenter", (ev) => {
+        setActiveLink(nid);
+        showMathPopover(stepByNode[nid], ev.clientX, ev.clientY);
+      });
+      g.addEventListener("mousemove", (ev) => {
+        const pop = document.getElementById("math-popover");
+        if (pop && pop.classList.contains("visible")) {
+          positionMathPopover(pop, ev.clientX, ev.clientY);
+        }
+      });
+      g.addEventListener("mouseleave", hideMathPopover);
+      g.addEventListener("click", () => {
+        setActiveLink(nid);
+        const row = document.querySelector(`#algo-body .algo-step[data-node="${nid}"]`);
+        if (row) {
+          row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
     });
 
     // Live Algorithm 1 block (pseudocode + KaTeX + shapes + intuition)
@@ -1968,6 +2047,96 @@
     draw();
   }
 
+  function initArtArchPopovers() {
+    const artSvg = document.getElementById("art-arch-svg");
+    if (!artSvg) return;
+    const infoMap = {
+      slots: {
+        state: "frozen",
+        title: "Partlet Tokens S",
+        tex: "S \\in \\mathbb{R}^{B\\times K\\times 768}",
+        shape: "(B, K, 768)  — converged E7 / E2b / E0 partlet embeddings",
+        intuition: "Frozen in A0–A4 & A6; warm-started and fine-tuned jointly with semantic anchor + replay in A5.",
+      },
+      pooled: {
+        state: "frozen",
+        title: "Mask-Pooled Point Features",
+        tex: "\\bar{p}_i = \\frac{\\sum_{n=1}^{N} w_{in}\\, x_n}{\\sum_{n=1}^{N} w_{in} + \\epsilon}",
+        shape: "(B, K, 768)  — soft mask-weighted average of point features",
+        intuition: "Grounds each partlet token in the exact 3D points currently assigned to its mask.",
+      },
+      geom_anchor: {
+        state: "added",
+        title: "14-d 3D Geometry Anchor",
+        tex: "g_i = [\\mu_i,\\, \\sigma_i,\\, p^{\\min}_i,\\, p^{\\max}_i,\\, \\log V_i,\\, \\log A_i]",
+        shape: "(B, K, 14)  — centroid(3), std(3), bbox(6), log vol(1), log area(1)",
+        intuition: "Provides explicit metric position and scale cues so hinge pivots lock onto physical part edges (A2 cuts <10° misses by +8.7 pp vs. A1).",
+      },
+      concat_proj: {
+        state: "unchanged",
+        title: "Concatenation & Input Projection",
+        tex: "h_i^{(0)} = \\operatorname{GELU}\\!\\big(W_{\\mathrm{in}}\\,\\operatorname{LN}([s_i \\,\\|\\, \\bar{p}_i \\,\\|\\, g_i]) + b\\big)",
+        shape: "(B, K, 1550) → (B, K, 512)",
+        intuition: "Projects fused semantic, point, and metric geometry features into the 512-d kinematic hidden space.",
+      },
+      graph_tf: {
+        state: "modified",
+        title: "2-Layer Kinematic Graph Transformer",
+        tex: "H = \\operatorname{LN}\\!\\big(\\operatorname{TransformerEnc}_{2\\text{L},8\\text{H}}(H^{(0)},\\, \\text{mask}=\\neg\\text{active})\\big)",
+        shape: "(B, K, 512) → (B, K, 512)  (head total: 5.27M params)",
+        intuition: "Lets every partlet attend to neighboring parts (e.g., door sees cabinet frame) before predicting joint axis and parent edge.",
+      },
+      head_type: {
+        state: "loss",
+        title: "Joint Type Head",
+        tex: "\\mathcal{L}_{\\mathrm{type}} = \\operatorname{CE}(\\hat{c}_i,\\, c_i), \\quad w = 1.0",
+        shape: "(B, K, 512) → logits (B, K, 3)  [fixed, revolute, prismatic]",
+        intuition: "Classifies whether each partlet is rigidly fixed (0 DoF), rotating (1 DoF revolute), or sliding (1 DoF prismatic).",
+      },
+      head_axis: {
+        state: "loss",
+        title: "Sign-Invariant Unit Axis Head",
+        tex: "\\hat{\\mathbf{u}}_i = \\frac{a_i}{\\|a_i\\|_2}, \\quad \\mathcal{L}_{\\mathrm{axis}} = 1 - |\\hat{\\mathbf{u}}_i \\cdot \\mathbf{u}_i|, \\quad w = 2.0",
+        shape: "(B, K, 512) → unit vector (B, K, 3) on S²",
+        intuition: "Absolute cosine treats +u and −u as the exact same physical line, preventing arbitrary sign flips.",
+      },
+      head_plucker: {
+        state: "loss",
+        title: "Plücker Moment & Line-Distance Head",
+        tex: "\\hat{\\mathbf{m}}_i = \\mathbf{m}^{\\mathrm{raw}}_i - (\\mathbf{m}^{\\mathrm{raw}}_i \\cdot \\hat{\\mathbf{u}}_i)\\hat{\\mathbf{u}}_i,\\; \\hat{\\mathbf{p}}_i = \\hat{\\mathbf{u}}_i \\times \\hat{\\mathbf{m}}_i",
+        shape: "(B, K, 512) → m⊥u (B, K, 3), pivot p (B, K, 3)",
+        intuition: "SmoothL1(m, s·m_gt) [w=2.0] with sign s=sign(û·u) plus exact skew/parallel line-to-line distance [w=1.0]. Eliminates pivot ambiguity along the hinge pin.",
+      },
+      head_limits: {
+        state: "loss",
+        title: "Motion Range Limits Head",
+        tex: "\\mathcal{L}_{\\mathrm{limit}} = \\operatorname{SmoothL1}\\!\\big(|\\hat{q}_{\\max}-\\hat{q}_{\\min}|,\\; |q_{\\max}-q_{\\min}|\\big), \\quad w = 0.5",
+        shape: "(B, K, 512) → ordered [q_min, q_max] (B, K, 2)",
+        intuition: "Predicts ordered angular sweep (rad, revolute) or linear travel span (m, prismatic) for URDF export.",
+      },
+      head_parent: {
+        state: "loss",
+        title: "Pairwise Kinematic Parent Edge Head",
+        tex: "\\hat{E}_{ij} = \\operatorname{MLP}([h_i \\,\\|\\, h_j \\,\\|\\, (\\mu_i-\\mu_j) \\,\\|\\, \\|\\mu_i-\\mu_j\\|_2]),\\quad \\mathcal{L}_{\\mathrm{parent}} = \\operatorname{CE}(\\hat{E}_{i\\cdot},\\, \\mathrm{par}(i))",
+        shape: "(B, K, K) logits (diagonal masked to −1e4), w = 0.5",
+        intuition: "Predicts parent link pointer per movable partlet using relative centroid displacement (achieved 96.7% parent acc on A3).",
+      },
+    };
+    artSvg.querySelectorAll(".svg-node").forEach((g) => {
+      const nid = g.dataset.artNode;
+      const info = infoMap[nid];
+      if (!info) return;
+      g.addEventListener("mouseenter", (ev) => showMathPopover(info, ev.clientX, ev.clientY));
+      g.addEventListener("mousemove", (ev) => {
+        const pop = document.getElementById("math-popover");
+        if (pop && pop.classList.contains("visible")) {
+          positionMathPopover(pop, ev.clientX, ev.clientY);
+        }
+      });
+      g.addEventListener("mouseleave", hideMathPopover);
+    });
+  }
+
   async function init() {
     wireControls();
     const [resResp, manResp, p2Resp] = await Promise.all([
@@ -1994,6 +2163,8 @@
     renderBudget100K();
     renderParetoChart();
     initJointSimulator();
+    initArtArchPopovers();
+    window.addEventListener("scroll", hideMathPopover, { passive: true });
 
     const initialHash = location.hash.replace(/^#/, "");
     const mappedHash = initialHash === "phase2" ? "articulation" : initialHash;
