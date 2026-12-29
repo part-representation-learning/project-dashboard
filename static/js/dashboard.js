@@ -1188,6 +1188,57 @@
     });
   }
 
+  function renderReferenceTable() {
+    const tbody = document.getElementById("reference-tbody");
+    if (!tbody || !STATE.results.reference_models) return;
+    const evalMode = STATE.tableEval;
+    const rows = [];
+    STATE.results.reference_models.forEach((m) => {
+      rows.push({
+        label: m.label,
+        sub: m.source,
+        regime: m.regime,
+        backbone: m.backbone,
+        params: m.params_total,
+        scores: m[evalMode],
+        timing: m.timing_note || "\u2014",
+        cls: m.id === "hf_all5_100k_bico_7layer" ? "row-rec" : "",
+      });
+    });
+    ["e0_baseline_bico_detr", "e2b_bico_cats_ptupd_mlp", "e7_linear_cats_sharedW_mlp"].forEach((rn) => {
+      const v = variantByRun(rn);
+      if (!v || !v[evalMode]) return;
+      rows.push({
+        label: v.label + (v.recommended ? " (Rec.)" : ""),
+        sub: v.run_name,
+        regime: "PartNet-only (25 ep)",
+        backbone: "DINOv2 (768-d)",
+        params: v.params_total,
+        scores: v[evalMode],
+        timing: v.latency
+          ? `${v.latency.mean_ms.toFixed(1)} ms, ${v.latency.peak_vram_mb.toFixed(0)} MB on RTX 6000 Ada`
+          : "\u2014",
+        cls: "",
+      });
+    });
+
+    tbody.innerHTML = rows
+      .map(
+        (r) => `
+        <tr class="${r.cls}">
+          <td>${svgEsc(r.label)}<span class="run-sub">${svgEsc(r.sub)}</span></td>
+          <td>${svgEsc(r.regime)}</td>
+          <td>${svgEsc(r.backbone)}</td>
+          <td class="num">${fmtM(r.params)}</td>
+          <td class="num">${fmtScore(r.scores.unlabeled)}</td>
+          <td class="num">${fmtScore(r.scores.label_aware)}</td>
+          <td class="num">${fmtScore(r.scores.label_relaxed)}</td>
+          <td class="mono" style="font-size:12px;color:var(--ink-2);">${svgEsc(r.timing)}</td>
+        </tr>`
+      )
+      .join("");
+  }
+
   function renderCategoryTable() {
     const tbody = document.getElementById("category-tbody");
     const counts = STATE.results.categories.counts;
@@ -1305,6 +1356,7 @@
         document.querySelectorAll("#table-eval-toggle .seg-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         renderResultsTable();
+        renderReferenceTable();
       });
     });
 
@@ -1345,6 +1397,7 @@
     renderStaticMath();
     initGallery();
     renderResultsTable();
+    renderReferenceTable();
     renderCategoryTable();
     renderBudget100K();
     renderParetoChart();

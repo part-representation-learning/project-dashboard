@@ -672,6 +672,74 @@ def main() -> None:
 
         variants_out.append(row)
 
+    # Cross-regime reference models evaluated on the exact same 72 PartNet objects
+    reference_models: List[Dict[str, Any]] = []
+    paper_auto_p = RECEIPTS_DIR / "miou_lacosine_report.json"
+    paper_gt_p = RECEIPTS_DIR / "miou_override.json"
+    if paper_auto_p.exists() and paper_gt_p.exists():
+        pa = load_json(paper_auto_p)["summary_by_dataset"]["partnet"]
+        pg = load_json(paper_gt_p)["summary_by_dataset"]["partnet"]
+        reference_models.append({
+            "id": "paper_cvpr2026_align_parts",
+            "label": "ALIGN-Parts (CVPR Findings 2026 Paper)",
+            "source": "miou_lacosine_report.json / miou_override.json",
+            "regime": "Multi-dataset",
+            "backbone": "DINOv2 (768-d)",
+            "resolution": "10K",
+            "layers": 3,
+            "params_total": 34045577,
+            "auto_k": {
+                "unlabeled": round(float(pa["mean_miou_unlabeled"]), 4),
+                "label_aware": round(float(pa["mean_miou_label_aware"]), 4),
+                "label_relaxed": round(float(pa["mean_miou_label_relaxed"]), 4),
+                "count": int(pa["count"]),
+            },
+            "gt_k": {
+                "unlabeled": round(float(pg["mean_miou_unlabeled"]), 4),
+                "label_aware": round(float(pg["mean_miou_label_aware"]), 4),
+                "label_relaxed": round(float(pg["mean_miou_label_relaxed"]), 4),
+                "count": int(pg["count"]),
+            },
+            "timing_note": None,
+        })
+
+    all5_auto_p = RECEIPTS_DIR / "all5_100k_bico_7layer_best_autoK.json"
+    all5_gt_p = RECEIPTS_DIR / "all5_100k_bico_7layer_best_gtK.json"
+    all5_t_p = RECEIPTS_DIR / "all5_100k_l40s_timing.json"
+    if all5_auto_p.exists() and all5_gt_p.exists():
+        aa = load_json(all5_auto_p)["summary_by_dataset"]["partnet"]
+        ag = load_json(all5_gt_p)["summary_by_dataset"]["partnet"]
+        timing = load_json(all5_t_p) if all5_t_p.exists() else None
+        reference_models.append({
+            "id": "hf_all5_100k_bico_7layer",
+            "label": "All-5 100K BiCo 7-Layer (HF epoch 88)",
+            "source": "jhu-ccvl/slot-detr-all5-100k-bico-7layer",
+            "regime": "Multi-dataset (all-5)",
+            "backbone": "Utonia 1386-d (geom-only)",
+            "resolution": "100K train / 10K eval",
+            "layers": 7,
+            "params_total": 85816353,
+            "auto_k": {
+                "unlabeled": round(float(aa["mean_miou_unlabeled"]), 4),
+                "label_aware": round(float(aa["mean_miou_label_aware"]), 4),
+                "label_relaxed": round(float(aa["mean_miou_label_relaxed"]), 4),
+                "count": int(aa["count"]),
+            },
+            "gt_k": {
+                "unlabeled": round(float(ag["mean_miou_unlabeled"]), 4),
+                "label_aware": round(float(ag["mean_miou_label_aware"]), 4),
+                "label_relaxed": round(float(ag["mean_miou_label_relaxed"]), 4),
+                "count": int(ag["count"]),
+            },
+            "timing_note": (
+                f"{timing['mean_ms']:.1f} ms (fuser {timing['fuser_ms']:.1f}, slot {timing['slot_ms']:.1f}), "
+                f"{timing['peak_vram_mb']:.0f} MB on A100 MIG 3g.40gb"
+                if timing
+                else None
+            ),
+            "timing": timing,
+        })
+
     payload = {
         "generated_at": "2026-12-29",
         "dataset": {
@@ -687,6 +755,7 @@ def main() -> None:
             "num_slots": 32,
         },
         "latency_hardware": latency.get("hardware"),
+        "reference_models": reference_models,
         "variants": variants_out,
         "categories": {
             "counts": dict(sorted(category_counts.items())),

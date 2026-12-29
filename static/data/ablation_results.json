@@ -21,6 +21,75 @@
     "num_points": 10000,
     "batch_size": 1
   },
+  "reference_models": [
+    {
+      "id": "paper_cvpr2026_align_parts",
+      "label": "ALIGN-Parts (CVPR Findings 2026 Paper)",
+      "source": "miou_lacosine_report.json / miou_override.json",
+      "regime": "Multi-dataset",
+      "backbone": "DINOv2 (768-d)",
+      "resolution": "10K",
+      "layers": 3,
+      "params_total": 34045577,
+      "auto_k": {
+        "unlabeled": 0.7525,
+        "label_aware": 0.5459,
+        "label_relaxed": 0.7294,
+        "count": 72
+      },
+      "gt_k": {
+        "unlabeled": 0.7569,
+        "label_aware": 0.5586,
+        "label_relaxed": 0.7367,
+        "count": 72
+      },
+      "timing_note": null
+    },
+    {
+      "id": "hf_all5_100k_bico_7layer",
+      "label": "All-5 100K BiCo 7-Layer (HF epoch 88)",
+      "source": "jhu-ccvl/slot-detr-all5-100k-bico-7layer",
+      "regime": "Multi-dataset (all-5)",
+      "backbone": "Utonia 1386-d (geom-only)",
+      "resolution": "100K train / 10K eval",
+      "layers": 7,
+      "params_total": 85816353,
+      "auto_k": {
+        "unlabeled": 0.7568,
+        "label_aware": 0.5646,
+        "label_relaxed": 0.7306,
+        "count": 72
+      },
+      "gt_k": {
+        "unlabeled": 0.7638,
+        "label_aware": 0.5641,
+        "label_relaxed": 0.7357,
+        "count": 72
+      },
+      "timing_note": "54.9 ms (fuser 44.1, slot 10.9), 2534 MB on A100 MIG 3g.40gb",
+      "timing": {
+        "gpu_name": "NVIDIA A100-SXM4-80GB MIG 3g.40gb",
+        "torch_version": "2.5.1+cu124",
+        "dtype": "bfloat16",
+        "warmup_objects": 5,
+        "timed_objects": 20,
+        "num_points": 10000,
+        "batch_size": 1,
+        "mean_ms": 54.933,
+        "median_ms": 54.113,
+        "p95_ms": 58.245,
+        "fuser_ms": 44.065,
+        "slot_ms": 10.868,
+        "peak_vram_mb": 2534.3,
+        "parameters_total": 85816353,
+        "parameters_by_component": {
+          "fuser": 12824780,
+          "slot": 70321665,
+          "projectors": 2669908
+        }
+      }
+    }
+  ],
   "variants": [
     {
       "run_name": "e0_baseline_bico_detr",

@@ -318,6 +318,35 @@
       </div>
 
       <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Post-CVPR Reference Comparison (Paper vs. All-5 100K vs. CATS Ablations)</h2>
+            <p class="lead">Evaluated on the exact same 72 PartNet 10K test objects (24 categories) and synced to the Auto-K / Oracle-K toggle above. Training regimes and semantic backbones are listed explicitly because multi-dataset checkpoints differ from the PartNet-only ablation sweep.</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="booktabs" id="reference-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Training Regime</th>
+                <th>Semantic Backbone</th>
+                <th class="num">Params</th>
+                <th class="num">Unlab mIoU &uarr;</th>
+                <th class="num">Label mIoU &uarr;</th>
+                <th class="num">Relax mIoU &uarr;</th>
+                <th>Timing (Separate Hardware)</th>
+              </tr>
+            </thead>
+            <tbody id="reference-tbody"></tbody>
+          </table>
+        </div>
+        <p style="font-size:12.5px;color:var(--ink-3);margin-top:8px;">
+          All-5 100K checkpoint (<code>jhu-ccvl/slot-detr-all5-100k-bico-7layer</code>, epoch 88 / step 726727) verified with 0 missing and 0 unexpected keys across 85,816,353 parameters after auto-inferring <code>P_global</code> bottleneck <code>hidden_dim=1024</code> in <code>SlotAnnotator</code>. Top Auto-K Label-Aware gains vs. paper: Hat (+0.295), Lamp (+0.192), Clock (+0.188), Bed (+0.179), StorageFurniture (+0.110); largest drops: Dishwasher (&minus;0.309), Scissors (&minus;0.189), Refrigerator (&minus;0.124).
+        </p>
+      </div>
+
+      <div class="section-block">
         <details class="disclosure" id="cat-disclosure">
           <summary>24-Category PartNet Breakdown (Baseline vs. Recommended vs. Full CATS + MLP)</summary>
           <div class="table-scroll" style="margin-top:14px;">
@@ -638,6 +667,13 @@
           </div>
         </div>
         <div class="log-list">
+          <div class="log-entry">
+            <div class="log-date">2026-12-29</div>
+            <div class="log-body">
+              <h3>Evaluated All-5 100K BiCo 7-Layer checkpoint on 72 PartNet test objects <span class="tag tag-modified">Finding</span></h3>
+              <p>Verified exact architecture load of <code>jhu-ccvl/slot-detr-all5-100k-bico-7layer</code> (epoch 88 / step 726727, 85.82M params, 0 missing/unexpected keys) after adding <code>P_global</code> bottleneck <code>hidden_dim=1024</code> auto-inference in <code>rosetta_parts/eval/slot_annotator.py</code>. Extracted geometry-only Utonia features for all 72 objects on Skipjack (<code>ga130</code>, A100 MIG <code>3g.40gb</code>). Beats the CVPR Findings 2026 paper on Auto-K (0.757 vs. 0.753 unlabeled, 0.565 vs. 0.546 label-aware, 0.731 vs. 0.729 relaxed) and Oracle-K unlabeled (0.764 vs. 0.757). Forward timing is 54.9 ms (44.1 ms BiCo = 80%, 2534 MB VRAM on A100 MIG 3g.40gb).</p>
+            </div>
+          </div>
           <div class="log-entry">
             <div class="log-date">2026-12-29</div>
             <div class="log-body">
