@@ -536,51 +536,54 @@
           <article class="roadmap-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <h3 style="margin:0;">Individual Part Articulation</h3>
-              <span class="tag tag-neutral">Planned</span>
+              <span class="tag tag-modified">In progress</span>
             </div>
-            <svg class="roadmap-svg" viewBox="0 0 420 110" aria-label="Partlet representation extended with kinematic joint head">
-              <rect x="14" y="28" width="110" height="54" rx="6" fill="#f1f5f9" stroke="#64748b" />
-              <text x="69" y="51" text-anchor="middle" font-size="11" fill="#0f172a" font-weight="600">Partlet Token s_i</text>
-              <text x="69" y="67" text-anchor="middle" font-size="9.5" fill="#475569">Geom + Sem + Afford.</text>
-              <line x1="130" y1="55" x2="162" y2="55" stroke="#1e4d8c" stroke-width="1.5" />
-              <polygon points="162,51 170,55 162,59" fill="#1e4d8c" />
-              <rect x="176" y="22" width="118" height="66" rx="6" fill="#eef4fb" stroke="#1e4d8c" />
-              <text x="235" y="45" text-anchor="middle" font-size="10.5" fill="#1e4d8c" font-weight="600">Joint Head</text>
-              <text x="235" y="61" text-anchor="middle" font-size="9.5" fill="#475569">Revolute / Prismatic</text>
-              <text x="235" y="75" text-anchor="middle" font-size="9.5" fill="#475569">Axis, origin, limits</text>
-              <line x1="300" y1="55" x2="322" y2="55" stroke="#475569" stroke-width="1.5" />
-              <polygon points="322,51 330,55 322,59" fill="#475569" />
-              <rect x="336" y="28" width="70" height="54" rx="6" fill="#f8fafc" stroke="#94a3b8" />
-              <text x="371" y="52" text-anchor="middle" font-size="10" fill="#0f172a" font-weight="600">Kinematic</text>
-              <text x="371" y="66" text-anchor="middle" font-size="10" fill="#475569">Tree</text>
+            <svg class="roadmap-svg" viewBox="0 0 420 110" aria-label="Partlet representation extended with kinematic head and MuJoCo/SAPIEN force probe">
+              <rect x="10" y="28" width="90" height="54" rx="6" fill="#f1f5f9" stroke="#64748b" />
+              <text x="55" y="51" text-anchor="middle" font-size="10.5" fill="#0f172a" font-weight="600">100K Partlets</text>
+              <text x="55" y="67" text-anchor="middle" font-size="9" fill="#475569">Warm-started</text>
+              <line x1="104" y1="55" x2="128" y2="55" stroke="#1e4d8c" stroke-width="1.5" />
+              <polygon points="128,51 136,55 128,59" fill="#1e4d8c" />
+              <rect x="140" y="20" width="128" height="70" rx="6" fill="#eef4fb" stroke="#1e4d8c" />
+              <text x="204" y="42" text-anchor="middle" font-size="10.5" fill="#1e4d8c" font-weight="600">Kinematic Head</text>
+              <text x="204" y="58" text-anchor="middle" font-size="9" fill="#475569">Pl&#252;cker screw (u, m)</text>
+              <text x="204" y="72" text-anchor="middle" font-size="9" fill="#475569">Limits + Tree E + mass</text>
+              <line x1="272" y1="55" x2="296" y2="55" stroke="#0e9f6e" stroke-width="1.5" />
+              <polygon points="296,51 304,55 296,59" fill="#0e9f6e" />
+              <rect x="308" y="24" width="102" height="62" rx="6" fill="#ecfdf5" stroke="#059669" />
+              <text x="359" y="47" text-anchor="middle" font-size="10" fill="#047857" font-weight="600">MuJoCo + SAPIEN</text>
+              <text x="359" y="62" text-anchor="middle" font-size="9" fill="#047857">URDF force-probe</text>
+              <text x="359" y="75" text-anchor="middle" font-size="9" fill="#047857">consistency check</text>
             </svg>
-            <p>Extend each partlet token beyond geometry, appearance, and affordances to encode articulation state: joint type (fixed, revolute, prismatic), screw axis, pivot origin, and motion limits trained on PartNet-Mobility and GRScenes.</p>
-            <div class="roadmap-meta">Target datasets: PartNet-Mobility, GRScenes</div>
+            <p>Warm-start from 100K partlets and attach a kinematic and physical head predicting joint class, Pl&#252;cker screw axis and moment, motion limits, and parent-child tree, validated by exporting URDF/MJCF into MuJoCo and SAPIEN for directional wrench tests.</p>
+            <div class="roadmap-meta">Data: GRScenes, Sand3D, PhysX-Mobility / PhysXNet (queued); PartNet-Mobility, Artiverse (gated)</div>
           </article>
 
           <article class="roadmap-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <h3 style="margin:0;">Text-Guided Part-Level Editing</h3>
+              <h3 style="margin:0;">Compositional Part-Level Editing</h3>
               <span class="tag tag-neutral">Planned</span>
             </div>
-            <svg class="roadmap-svg" viewBox="0 0 420 110" aria-label="Text-conditioned generative editing of a single partlet latent">
-              <rect x="14" y="28" width="96" height="54" rx="6" fill="#f1f5f9" stroke="#64748b" />
-              <text x="62" y="51" text-anchor="middle" font-size="10.5" fill="#0f172a" font-weight="600">{s_1..s_K}</text>
-              <text x="62" y="67" text-anchor="middle" font-size="9.5" fill="#475569">Select target s_i</text>
-              <line x1="116" y1="55" x2="146" y2="55" stroke="#1e4d8c" stroke-width="1.5" />
+            <svg class="roadmap-svg" viewBox="0 0 420 110" aria-label="Disentangled partlet editing across geometry, appearance, and articulation">
+              <rect x="10" y="22" width="108" height="66" rx="6" fill="#f1f5f9" stroke="#64748b" />
+              <text x="64" y="44" text-anchor="middle" font-size="10.5" fill="#0f172a" font-weight="600">Factorized r_i</text>
+              <text x="64" y="60" text-anchor="middle" font-size="9" fill="#475569">geom | app | kin</text>
+              <text x="64" y="74" text-anchor="middle" font-size="8.5" fill="#64748b">Freeze other slots</text>
+              <line x1="122" y1="55" x2="146" y2="55" stroke="#1e4d8c" stroke-width="1.5" />
               <polygon points="146,51 154,55 146,59" fill="#1e4d8c" />
-              <rect x="160" y="18" width="130" height="74" rx="6" fill="#eef4fb" stroke="#1e4d8c" />
-              <text x="225" y="43" text-anchor="middle" font-size="10.5" fill="#1e4d8c" font-weight="600">Part Latent Gen.</text>
-              <text x="225" y="59" text-anchor="middle" font-size="9.5" fill="#475569">Text prompt cond.</text>
-              <text x="225" y="74" text-anchor="middle" font-size="9.5" fill="#475569">Freeze other slots</text>
-              <line x1="296" y1="55" x2="320" y2="55" stroke="#0e9f6e" stroke-width="1.5" />
-              <polygon points="320,51 328,55 320,59" fill="#0e9f6e" />
-              <rect x="334" y="28" width="72" height="54" rx="6" fill="#ecfdf5" stroke="#059669" />
-              <text x="370" y="51" text-anchor="middle" font-size="10" fill="#047857" font-weight="600">Edited</text>
-              <text x="370" y="66" text-anchor="middle" font-size="10" fill="#047857">3D Object</text>
+              <rect x="158" y="18" width="132" height="74" rx="6" fill="#eef4fb" stroke="#1e4d8c" />
+              <text x="224" y="41" text-anchor="middle" font-size="10" fill="#1e4d8c" font-weight="600">Part-Masked Editor</text>
+              <text x="224" y="57" text-anchor="middle" font-size="9" fill="#475569">Flow / steerable &#916;r_i</text>
+              <text x="224" y="72" text-anchor="middle" font-size="9" fill="#475569">Single or composite</text>
+              <line x1="294" y1="55" x2="318" y2="55" stroke="#0e9f6e" stroke-width="1.5" />
+              <polygon points="318,51 326,55 318,59" fill="#0e9f6e" />
+              <rect x="330" y="22" width="80" height="66" rx="6" fill="#ecfdf5" stroke="#059669" />
+              <text x="370" y="44" text-anchor="middle" font-size="10" fill="#047857" font-weight="600">Mesh + PBR</text>
+              <text x="370" y="59" text-anchor="middle" font-size="10" fill="#047857" font-weight="600">+ URDF</text>
+              <text x="370" y="74" text-anchor="middle" font-size="8.5" fill="#047857">Sim verified</text>
             </svg>
-            <p>Train a generative model over the partlet representation (or its compressed latent space) so a short text prompt can modify the appearance or geometry of a targeted part while leaving untouched parts intact.</p>
-            <div class="roadmap-meta">Prerequisite: Stable 100K partlet latent space</div>
+            <p>Factorize each partlet into geometry, appearance, and kinematics so text prompts edit single or composite axes (for example, switching side-hinged car doors to vertical scissor doors) while preserving untouched parts and axes.</p>
+            <div class="roadmap-meta">Paired data: 3DCoMPaT++ styles, Sand3D diffs, URDF counterfactuals, ShapeTalk, Gemini Pro captions, selective Blender-MCP</div>
           </article>
         </div>
       </div>
@@ -672,6 +675,13 @@
           </div>
         </div>
         <div class="log-list">
+          <div class="log-entry">
+            <div class="log-date">2026-12-29</div>
+            <div class="log-body">
+              <h3>Formalized Phase-2 articulation &amp; editing plan; queued 293.8 GB on Skipjack <span class="tag tag-running">Downloads</span></h3>
+              <p>Pinned 11 Phase-2 assets in <code>scripts/asset_sources.json</code> and launched 8 ungated Slurm CPU download jobs on <code>med</code>: <code>physx-mobility</code> (0.94 GB, job 3747343), <code>shapetalk-benchmark</code> (0.86 GB, 3747344), <code>sand3d-simready</code> (4.68 GB, 3747345), <code>physx-3d-core</code> (16.31 GB, 3747346), <code>sand3d-articraft</code> (8.31 GB, 3747355), <code>sand3d-cad</code> (3.50 GB, 3747357), <code>grscenes</code> (76.62 GB, 3747358), and <code>sand3d-objaverse</code> (182.56 GB, 3747359). Gated repos <code>PartNet-Mobility</code> (3.26 GB) and <code>Artiverse</code> (58.28 GB, v1+v1.1+v1.2) plus <code>PhysXNet-XL</code> (1.95 TB) remain pinned and held pending clearance. Stage 2 adds a warm-started Pl&#252;cker screw/tree head validated in MuJoCo and SAPIEN; Stage 3 factorizes partlets into geometry, appearance, and kinematics trained on hybrid paired edits (3DCoMPaT++ styles, Sand3D parametric diffs, URDF counterfactuals, ShapeTalk, Gemini Pro VLM captions, and selective Blender-MCP deformations).</p>
+            </div>
+          </div>
           <div class="log-entry">
             <div class="log-date">2026-12-29</div>
             <div class="log-body">
