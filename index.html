@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>3D Part Representation Learning — Research Log &amp; Architecture Dashboard</title>
+  <link rel="icon" type="image/png" href="assets/paper/ntp_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="static/css/dashboard.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-top">
+      <h1 class="site-title">3D Part Representation Learning — Research Log &amp; Architecture Dashboard</h1>
+      <p class="authors">
+        <strong>Soumava Paul</strong><sup>*</sup>,
+        <strong>Prakhar Kaushik</strong><sup>*&#8225;</sup>,
+        Ankit Vaidya,
+        Anand Bhattad,
+        Alan Yuille
+        &nbsp;&mdash;&nbsp;
+        CCVL, Johns Hopkins University
+      </p>
+      <div class="meta-line">
+        <span>CVPR Findings 2026 foundation (ALIGN-Parts)</span>
+        <span>Active ablation: CATS vs. Slot-DETR on 10K PartNet</span>
+        <span id="freshness-label" class="mono">Updated 2026-12-29</span>
+      </div>
+      <div class="action-bar">
+        <a class="btn btn-primary" href="https://name-that-part.github.io/" target="_blank" rel="noopener">Paper Website (ALIGN-Parts)</a>
+        <a class="btn" href="https://arxiv.org/abs/2512.18003" target="_blank" rel="noopener">arXiv 2512.18003</a>
+        <a class="btn" href="https://github.com/mvp18/name-that-part" target="_blank" rel="noopener">Code</a>
+        <a class="btn" href="#results" id="jump-results-btn">Jump to Visual Results</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tab-nav-wrap" aria-label="Dashboard sections">
+    <div class="container">
+      <div class="tab-nav" role="tablist">
+        <button class="tab-btn" role="tab" id="tab-architecture" aria-selected="true" data-tab="architecture">Architecture</button>
+        <button class="tab-btn" role="tab" id="tab-results" aria-selected="false" data-tab="results">Results</button>
+        <button class="tab-btn" role="tab" id="tab-preferred" aria-selected="false" data-tab="preferred">Preferred Setup</button>
+        <button class="tab-btn" role="tab" id="tab-roadmap" aria-selected="false" data-tab="roadmap">Roadmap</button>
+        <button class="tab-btn" role="tab" id="tab-paper" aria-selected="false" data-tab="paper">Paper Website</button>
+        <button class="tab-btn" role="tab" id="tab-log" aria-selected="false" data-tab="log">Research Log</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: ARCHITECTURE -->
+    <section class="tab-panel active" id="panel-architecture" role="tabpanel" aria-labelledby="tab-architecture">
+      <div class="summary-strip" id="summary-strip">
+        <div class="summary-cell">
+          <div class="summary-label">Completed 25-epoch runs</div>
+          <div class="summary-value" id="kpi-completed">10 / 13</div>
+          <div class="summary-sub">3 adaptive follow-ups running</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Best unlabeled mIoU (Auto-K)</div>
+          <div class="summary-value" id="kpi-unlab">&mdash;</div>
+          <div class="summary-sub" id="kpi-unlab-sub">Linear + Shared-W + Point MLP</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Best label-aware mIoU (Auto-K)</div>
+          <div class="summary-value" id="kpi-label">&mdash;</div>
+          <div class="summary-sub" id="kpi-label-sub">BiCo + Full CATS + Point MLP</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Parameter reduction (Rec.)</div>
+          <div class="summary-value" id="kpi-params">&minus;66.1%</div>
+          <div class="summary-sub">13.05M vs. 38.46M at 10K</div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Interactive Self-Rewiring Architecture</h2>
+            <p class="lead">Pick a tested run or toggle any individual module below. Removed components disappear and connections re-route automatically to show the exact end-to-end trainable graph, live parameter count, and matched PartNet metrics.</p>
+          </div>
+        </div>
+
+        <div class="control-bar arch-top-bar">
+          <div class="control-group">
+            <label class="control-label" for="arch-variant-select">Preset run</label>
+            <select id="arch-variant-select" class="ui-select"></select>
+          </div>
+          <div class="control-group">
+            <span class="control-label">Scale</span>
+            <div class="seg-group" id="arch-scale-toggle">
+              <button type="button" class="seg-btn active" data-scale="10k">10K (3L, DINOv2)</button>
+              <button type="button" class="seg-btn" data-scale="100k">100K (7L, Utonia)</button>
+            </div>
+          </div>
+          <label class="arch-inline-check" style="margin-left:auto;">
+            <input type="checkbox" id="arch-show-ghosts" />
+            <span>Show dropped footprints</span>
+          </label>
+        </div>
+
+        <div class="switchboard" id="arch-switchboard" aria-label="Architecture module switches">
+          <div class="sw-item">
+            <span class="sw-label">Fusion</span>
+            <div class="seg-group sw-seg" data-field="fusion">
+              <button type="button" class="seg-btn" data-val="bico">BiCoAttn (16-NN)</button>
+              <button type="button" class="seg-btn" data-val="linear">Linear (kNN-free)</button>
+            </div>
+          </div>
+          <div class="sw-item">
+            <span class="sw-label">Partlet Init</span>
+            <div class="seg-group sw-seg" data-field="slot_init">
+              <button type="button" class="seg-btn" data-val="learned">Learned (K=32)</button>
+              <button type="button" class="seg-btn" data-val="fps_voronoi">3D FPS Voronoi</button>
+            </div>
+          </div>
+          <div class="sw-item">
+            <span class="sw-label">Cross-Attn Norm</span>
+            <div class="seg-group sw-seg" data-field="norm">
+              <button type="button" class="seg-btn" data-val="points">Point-Axis</button>
+              <button type="button" class="seg-btn" data-val="slots">Slot-Axis (CATS)</button>
+            </div>
+          </div>
+          <div class="sw-item">
+            <span class="sw-label">Projections</span>
+            <div class="seg-group sw-seg" data-field="proj_mode">
+              <button type="button" class="seg-btn" data-val="separate">Separate Q/K/V</button>
+              <button type="button" class="seg-btn" data-val="shared_w">Shared W</button>
+              <button type="button" class="seg-btn" data-val="none">Weight-Free</button>
+            </div>
+          </div>
+          <div class="sw-item">
+            <span class="sw-label">Slot Blocks</span>
+            <div class="sw-checks">
+              <label class="arch-inline-check"><input type="checkbox" id="sw-slot-sa" /><span>Slot Self-Attn</span></label>
+              <label class="arch-inline-check"><input type="checkbox" id="sw-slot-ffn" /><span>Slot FFN</span></label>
+            </div>
+          </div>
+          <div class="sw-item">
+            <span class="sw-label">Point Feedback</span>
+            <div class="seg-group sw-seg" data-field="pt_feedback">
+              <button type="button" class="seg-btn" data-val="static">Static</button>
+              <button type="button" class="seg-btn" data-val="broadcast">Point Broadcast</button>
+              <button type="button" class="seg-btn" data-val="mlp">Broadcast + 2&times; MLP</button>
+            </div>
+          </div>
+          <div class="sw-item sw-item-wide">
+            <span class="sw-label">Mask Head</span>
+            <div class="seg-group sw-seg" data-field="mask_head_combo">
+              <button type="button" class="seg-btn" data-val="sigmoid">Sigmoid</button>
+              <button type="button" class="seg-btn" data-val="softmax_proj">Softmax (Proj.)</button>
+              <button type="button" class="seg-btn" data-val="softmax_direct">Direct Cosine Softmax</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="match-strip" id="arch-match-strip">
+          <div class="match-left" id="arch-match-title"></div>
+          <div class="match-metrics" id="arch-match-metrics"></div>
+        </div>
+
+        <div class="legend-row" aria-label="Module state legend">
+          <span class="state-legend-item"><span class="state-swatch" style="background:var(--st-frozen-bg);border-color:var(--st-frozen-bd);"></span>Frozen encoder</span>
+          <span class="state-legend-item"><span class="state-swatch" style="background:var(--st-unchanged-bg);border-color:var(--st-unchanged-bd);"></span>Baseline / kept</span>
+          <span class="state-legend-item"><span class="state-swatch" style="background:var(--st-modified-bg);border-color:var(--st-modified-bd);"></span>Modified vs. baseline</span>
+          <span class="state-legend-item"><span class="state-swatch" style="background:var(--st-added-bg);border-color:var(--st-added-bd);"></span>Added CATS block</span>
+          <span class="state-legend-item"><span class="state-swatch" style="background:var(--surface);border-color:rgba(15,23,42,0.28);border-style:dashed;"></span>Dropped (ghost toggle)</span>
+        </div>
+
+        <div class="arch-stage arch-svg-stage">
+          <div class="arch-svg-scroll">
+            <svg id="arch-svg" class="arch-svg" viewBox="0 0 1160 404" role="img" aria-label="Self-rewiring dual-stream ALIGN-Parts architecture graph"></svg>
+          </div>
+          <div class="inspector-strip" id="arch-inspector">
+            <div>
+              <strong id="insp-title">Select a module above</strong>
+              <p id="insp-desc">Click any node in the graph to inspect its tensor shapes, equations, and exact parameter count at the selected scale.</p>
+            </div>
+            <div class="mono tabular" id="insp-params" style="color:var(--ink-2);font-size:13px;"></div>
+          </div>
+        </div>
+
+        <div class="delta-grid">
+          <div class="delta-card">
+            <h4>Removed vs. Baseline</h4>
+            <ul class="delta-list" id="delta-removed"></ul>
+          </div>
+          <div class="delta-card">
+            <h4>Added or Modified</h4>
+            <ul class="delta-list" id="delta-added"></ul>
+          </div>
+          <div class="delta-card">
+            <h4>Logic &amp; Formulation</h4>
+            <p id="delta-logic" style="margin:0;font-size:13.5px;color:var(--ink-2);"></p>
+            <div class="eq-box" id="delta-eq"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>RATS vs. CATS vs. 3D PartNet Adaptations</h2>
+            <p class="lead">Grounded in the lab note <code>RATS-CATS/main.tex</code> (Yuille, Sept 2026). Two adaptations were required so raw 2D CATS math trains stably on 3D objects with 100&times; part-size imbalance.</p>
+          </div>
+        </div>
+        <div class="math-grid" id="math-compare-grid">
+          <div class="math-card">
+            <h3>Original RATS / Legacy Slot-DETR</h3>
+            <div class="eq-box" data-tex="A_{ip} = \frac{e^{(W_q s_i)\cdot(W_k x_p)/\sqrt{d}}}{\sum_{p'} e^{(W_q s_i)\cdot(W_k x_{p'})/\sqrt{d}}}, \quad \sum_p A_{ip}=1"></div>
+            <p>Normalizes over <strong>patches/points</strong> per register, producing a spatial footprint where rows are not comparable across partlets. Uses distinct <code>W_q, W_k, W_v</code> and keeps point features static.</p>
+          </div>
+          <div class="math-card">
+            <h3>CATS (Context Attention Transformers)</h3>
+            <div class="eq-box" data-tex="S_{pi} = \frac{e^{(W x_p)\cdot(W s_i)}}{\sum_{j} e^{(W x_p)\cdot(W s_j)}}, \quad x_p^{1} = x_p^0 + \sum_i S^1_{pi} r^1_i"></div>
+            <p>Normalizes over <strong>registers/partlets</strong> per point so each point divides unit assignment mass across parts. Shares <code>W_q = W_k = W_v = W</code> (distance measure) and broadcasts updated registers back to points.</p>
+          </div>
+          <div class="math-card">
+            <h3>Required 3D Adaptations</h3>
+            <div class="eq-box" data-tex="\tilde{r}_i = \frac{\sum_p S_{pi}\, v_p}{\sum_p S_{pi} + \epsilon}, \quad \text{scale } \kappa = e^{\log\kappa}\;(\kappa_0=10)"></div>
+            <p><strong>Area-normalized M-step</strong> prevents large parts (tabletops, frames) from dominating small ones (handles, knobs). <strong>Learnable vMF concentration &kappa;</strong> avoids flat softmax leakage across 32 slots.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RESULTS -->
+    <section class="tab-panel" id="panel-results" role="tabpanel" aria-labelledby="tab-results">
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>PartNet 10K Visual Comparisons</h2>
+            <p class="lead">Headless Blender 4.0 Cycles renders on pure white with soft ground-plane contact shadows. Predicted clusters are matched to ground-truth semantic parts via Hungarian IoU assignment so matching parts share identical colors across models.</p>
+          </div>
+        </div>
+
+        <div class="gallery-controls">
+          <div class="gallery-row-top">
+            <div class="control-group">
+              <span class="control-label">Object</span>
+              <div class="seg-group" id="gallery-object-tabs"></div>
+            </div>
+            <div class="preset-row" id="gallery-preset-btns">
+              <button class="chip-btn active" data-preset="trio">Key Trio</button>
+              <button class="chip-btn" data-preset="norm">Normalization &amp; Update</button>
+              <button class="chip-btn" data-preset="compact">Parameter Reduction</button>
+              <button class="chip-btn" data-preset="all">All Completed (10)</button>
+            </div>
+          </div>
+          <div class="toggle-checks" id="gallery-variant-checks"></div>
+        </div>
+
+        <div class="gallery-legend" id="gallery-legend"></div>
+        <div class="render-grid" id="gallery-grid"></div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Accuracy vs. Parameter Count (Pareto Frontier)</h2>
+            <p class="lead">All 10 completed 25-epoch runs evaluated on the 72-object PartNet 10K test manifest (24 categories). Hover any square point for exact metrics and latency.</p>
+          </div>
+          <div class="control-group">
+            <div class="seg-group" id="chart-metric-toggle">
+              <button class="seg-btn active" data-metric="unlabeled">Unlabeled mIoU</button>
+              <button class="seg-btn" data-metric="label_aware">Label-Aware mIoU</button>
+              <button class="seg-btn" data-metric="label_relaxed">Relaxed mIoU</button>
+            </div>
+            <div class="seg-group" id="chart-eval-toggle">
+              <button class="seg-btn active" data-eval="auto_k">Auto-K</button>
+              <button class="seg-btn" data-eval="gt_k">Oracle-K</button>
+            </div>
+            <label style="font-size:12.5px;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="chart-include-outlier" /> Include FPS Init outlier</label>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <svg id="pareto-chart" class="chart-svg" viewBox="0 0 920 360" role="img" aria-label="Pareto frontier of mIoU versus total parameter count"></svg>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Full Quantitative Table</h2>
+            <p class="lead">Exact numbers pulled from <code>compute_miou.py</code> JSON receipts. Single-GPU inference timing measured on RTX 6000 Ada (bf16, batch size 1, 20 timed objects after 5 warmup).</p>
+          </div>
+          <div class="seg-group" id="table-eval-toggle">
+            <button class="seg-btn active" data-eval="auto_k">Auto-K (Predicted K)</button>
+            <button class="seg-btn" data-eval="gt_k">Oracle-K (GT K)</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="booktabs" id="results-table">
+            <thead>
+              <tr>
+                <th>Configuration</th>
+                <th class="num">Params</th>
+                <th class="num">&Delta; vs. Base</th>
+                <th class="num">Unlab mIoU &uarr;</th>
+                <th class="num">Label mIoU &uarr;</th>
+                <th class="num">Relax mIoU &uarr;</th>
+                <th class="num">Infer (ms) &darr;</th>
+                <th class="num">Peak VRAM (MB) &darr;</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+        <p style="font-size:12.5px;color:var(--ink-3);margin-top:8px;">
+          Underlined value marks the best completed run; bold marks second-best. Latency hardware: <span id="latency-hw-note" class="mono">RTX 6000 Ada (bf16)</span>. Running jobs show live epoch progress from Slurm logs and omit uncomputed metrics (&mdash;).
+        </p>
+      </div>
+
+      <div class="section-block">
+        <details class="disclosure" id="cat-disclosure">
+          <summary>24-Category PartNet Breakdown (Baseline vs. Recommended vs. Full CATS + MLP)</summary>
+          <div class="table-scroll" style="margin-top:14px;">
+            <table class="booktabs" id="category-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th class="num">n</th>
+                  <th class="num">Baseline Unlab</th>
+                  <th class="num">Linear+MLP Unlab</th>
+                  <th class="num">Full CATS Unlab</th>
+                  <th class="num">Baseline Label</th>
+                  <th class="num">Linear+MLP Label</th>
+                  <th class="num">Full CATS Label</th>
+                </tr>
+              </thead>
+              <tbody id="category-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- TAB 3: PREFERRED SETUP -->
+    <section class="tab-panel" id="panel-preferred" role="tabpanel" aria-labelledby="tab-preferred">
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Preferred Architecture Going Forward</h2>
+            <p class="lead">Two operating points emerge from the 10K PartNet sweep. Final selection for 100K scaling awaits the three follow-up runs currently finishing on Slurm (adding slot self-attention, pairing BiCo with Shared-W, and testing weight-free cosine with Point MLP).</p>
+          </div>
+        </div>
+
+        <div class="blueprint-grid">
+          <div class="blueprint-card is-primary">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <h3 style="margin:0;">Default Pareto Blueprint</h3>
+              <span class="tag tag-recommended">Recommended</span>
+            </div>
+            <p style="margin:6px 0 0;font-size:13.5px;color:var(--ink-2);">Linear Modal Fusion + Shared-W Slot-Axis Softmax + Point Broadcast + 2&times; Point MLP + Sigmoid Mask Head.</p>
+            <div class="blueprint-kv">
+              <div>
+                <div class="kv-label">10K (3L)</div>
+                <div class="kv-val">13.05M</div>
+              </div>
+              <div>
+                <div class="kv-label">100K (7L)</div>
+                <div class="kv-val">25.98M</div>
+              </div>
+              <div>
+                <div class="kv-label">vs. 100K Ref</div>
+                <div class="kv-val delta-pos">&minus;69.7%</div>
+              </div>
+            </div>
+            <p style="margin:0;font-size:13.5px;color:var(--ink-2);">Best unlabeled (<strong>0.784</strong>, +0.023 vs. Baseline) and relaxed mIoU (<strong>0.762</strong>, +0.013), eliminating the 16-NN BiCo graph bottleneck at fusion time and dropping training VRAM to 4.5 GiB on 10K PartNet.</p>
+          </div>
+
+          <div class="blueprint-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <h3 style="margin:0;">Max Label-Aware Blueprint</h3>
+              <span class="tag tag-neutral">Accuracy ceiling</span>
+            </div>
+            <p style="margin:6px 0 0;font-size:13.5px;color:var(--ink-2);">BiCo Fusion + Separate Q/K/V Slot-Axis Softmax + Point Broadcast + 2&times; Point MLP + Slot SA/FFN + Sigmoid Head.</p>
+            <div class="blueprint-kv">
+              <div>
+                <div class="kv-label">10K (3L)</div>
+                <div class="kv-val">45.56M</div>
+              </div>
+              <div>
+                <div class="kv-label">100K (7L)</div>
+                <div class="kv-val">98.50M</div>
+              </div>
+              <div>
+                <div class="kv-label">vs. 100K Ref</div>
+                <div class="kv-val delta-neg">+14.8%</div>
+              </div>
+            </div>
+            <p style="margin:0;font-size:13.5px;color:var(--ink-2);">Achieves highest strict label-aware mIoU (<strong>0.600</strong> Auto-K, <strong>0.595</strong> Oracle-K). Candidate ceiling if the pending follow-up combining Linear + Shared-W + Point MLP + Slot SA does not close the +0.014 label gap.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>100K Parameter Budget Breakdown</h2>
+            <p class="lead">Exact analytical counts verified against logged PyTorch builds (PartField 448-d + Utonia 1386-d, MPNet 768-d, global projector hidden 1024, K = 32 slots).</p>
+          </div>
+        </div>
+
+        <div class="legend-row">
+          <span class="state-legend-item"><span class="state-swatch seg-fuser"></span>Fusion module</span>
+          <span class="state-legend-item"><span class="state-swatch seg-slot"></span>Partlet decoder</span>
+          <span class="state-legend-item"><span class="state-swatch seg-proj"></span>Text / global projectors</span>
+        </div>
+
+        <div class="stack-bar-list" id="budget-bars"></div>
+
+        <div class="table-scroll" style="margin-top:24px;">
+          <table class="booktabs" id="budget-table">
+            <thead>
+              <tr>
+                <th>100K Configuration</th>
+                <th class="num">Layers</th>
+                <th class="num">Fused Dim</th>
+                <th class="num">Fuser</th>
+                <th class="num">Decoder</th>
+                <th class="num">Projectors</th>
+                <th class="num">Total Params</th>
+                <th class="num">&Delta; vs. 7L Ref</th>
+              </tr>
+            </thead>
+            <tbody id="budget-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ROADMAP -->
+    <section class="tab-panel" id="panel-roadmap" role="tabpanel" aria-labelledby="tab-roadmap">
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>What We Are Building Next</h2>
+            <p class="lead">Four planned extensions built on top of the CVPR Findings 2026 ALIGN-Parts representation and the simplified CATS-style decoder.</p>
+          </div>
+        </div>
+
+        <div class="roadmap-grid">
+          <article class="roadmap-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <h3 style="margin:0;">100K Scaling &amp; Expanded Data Mix</h3>
+              <span class="tag tag-modified">In progress</span>
+            </div>
+            <svg class="roadmap-svg" viewBox="0 0 420 110" aria-label="10K to 100K scaling schematic">
+              <rect x="14" y="26" width="90" height="58" rx="6" fill="#f1f5f9" stroke="#94a3b8" />
+              <text x="59" y="52" text-anchor="middle" font-size="11" fill="#0f172a" font-weight="600">10K points</text>
+              <text x="59" y="68" text-anchor="middle" font-size="10" fill="#475569">PartNet / CoMPaT</text>
+              <line x1="112" y1="55" x2="148" y2="55" stroke="#1e4d8c" stroke-width="1.5" />
+              <polygon points="148,51 156,55 148,59" fill="#1e4d8c" />
+              <rect x="162" y="18" width="118" height="74" rx="6" fill="#eef4fb" stroke="#1e4d8c" />
+              <text x="221" y="48" text-anchor="middle" font-size="11" fill="#1e4d8c" font-weight="600">100K points</text>
+              <text x="221" y="64" text-anchor="middle" font-size="10" fill="#475569">Utonia 1386-d</text>
+              <text x="221" y="79" text-anchor="middle" font-size="10" fill="#475569">PartField 448-d</text>
+              <line x1="288" y1="55" x2="314" y2="55" stroke="#0e9f6e" stroke-width="1.5" />
+              <polygon points="314,51 322,55 314,59" fill="#0e9f6e" />
+              <rect x="328" y="26" width="78" height="58" rx="6" fill="#ecfdf5" stroke="#059669" />
+              <text x="367" y="47" text-anchor="middle" font-size="10" fill="#047857" font-weight="600">PartNeXt</text>
+              <text x="367" y="61" text-anchor="middle" font-size="9.5" fill="#047857">PartVerse-XL</text>
+              <text x="367" y="75" text-anchor="middle" font-size="9.5" fill="#047857">PartInstruct</text>
+            </svg>
+            <p>Scale point density 10&times; from 10K to 100K using Utonia semantic features alongside PartField geometry, expanding training and evaluation across PartNeXt, PartVerse-XL, and PartInstruct while preserving <code>3dcompatv2_test</code> strictly held out.</p>
+            <div class="roadmap-meta">Status: Feature extraction &amp; simplified 7L decoder sizing ready</div>
+          </article>
+
+          <article class="roadmap-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <h3 style="margin:0;">Mesh-Connectivity BiCo Fusion</h3>
+              <span class="tag tag-neutral">Planned</span>
+            </div>
+            <svg class="roadmap-svg" viewBox="0 0 420 110" aria-label="Euclidean kNN versus geodesic mesh graph">
+              <rect x="14" y="16" width="175" height="78" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="4 3" />
+              <text x="101" y="34" text-anchor="middle" font-size="10.5" fill="#b91c1c" font-weight="600">Euclidean 16-NN (Current)</text>
+              <line x1="58" y1="68" x2="144" y2="68" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3 2" />
+              <circle cx="58" cy="68" r="5" fill="#475569" />
+              <circle cx="144" cy="68" r="5" fill="#475569" />
+              <text x="101" y="84" text-anchor="middle" font-size="9.5" fill="#b91c1c">Bleeds across thin gaps</text>
+              <line x1="196" y1="55" x2="220" y2="55" stroke="#475569" stroke-width="1.5" />
+              <polygon points="220,51 228,55 220,59" fill="#475569" />
+              <rect x="234" y="16" width="172" height="78" rx="6" fill="#ecfdf5" stroke="#059669" />
+              <text x="320" y="34" text-anchor="middle" font-size="10.5" fill="#047857" font-weight="600">Mesh Graph (Planned)</text>
+              <polyline points="274,70 296,50 320,46 344,50 366,70" fill="none" stroke="#059669" stroke-width="1.6" />
+              <circle cx="274" cy="70" r="4" fill="#047857" />
+              <circle cx="320" cy="46" r="4" fill="#047857" />
+              <circle cx="366" cy="70" r="4" fill="#047857" />
+              <text x="320" y="84" text-anchor="middle" font-size="9.5" fill="#047857">Follows surface topology</text>
+            </svg>
+            <p>When BiCo local attention is kept, replace Euclidean 16-NN neighborhoods (which connect across narrow gaps such as chair slats or closed cabinet doors) with geodesic/face-adjacency neighborhoods computed from mesh connectivity.</p>
+            <div class="roadmap-meta">Gate: Compare against Linear Fusion + Shared-W after pending BiCo follow-up</div>
+          </article>
+
+          <article class="roadmap-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <h3 style="margin:0;">Individual Part Articulation</h3>
+              <span class="tag tag-neutral">Planned</span>
+            </div>
+            <svg class="roadmap-svg" viewBox="0 0 420 110" aria-label="Partlet representation extended with kinematic joint head">
+              <rect x="14" y="28" width="110" height="54" rx="6" fill="#f1f5f9" stroke="#64748b" />
+              <text x="69" y="51" text-anchor="middle" font-size="11" fill="#0f172a" font-weight="600">Partlet Token s_i</text>
+              <text x="69" y="67" text-anchor="middle" font-size="9.5" fill="#475569">Geom + Sem + Afford.</text>
+              <line x1="130" y1="55" x2="162" y2="55" stroke="#1e4d8c" stroke-width="1.5" />
+              <polygon points="162,51 170,55 162,59" fill="#1e4d8c" />
+              <rect x="176" y="22" width="118" height="66" rx="6" fill="#eef4fb" stroke="#1e4d8c" />
+              <text x="235" y="45" text-anchor="middle" font-size="10.5" fill="#1e4d8c" font-weight="600">Joint Head</text>
+              <text x="235" y="61" text-anchor="middle" font-size="9.5" fill="#475569">Revolute / Prismatic</text>
+              <text x="235" y="75" text-anchor="middle" font-size="9.5" fill="#475569">Axis, origin, limits</text>
+              <line x1="300" y1="55" x2="322" y2="55" stroke="#475569" stroke-width="1.5" />
+              <polygon points="322,51 330,55 322,59" fill="#475569" />
+              <rect x="336" y="28" width="70" height="54" rx="6" fill="#f8fafc" stroke="#94a3b8" />
+              <text x="371" y="52" text-anchor="middle" font-size="10" fill="#0f172a" font-weight="600">Kinematic</text>
+              <text x="371" y="66" text-anchor="middle" font-size="10" fill="#475569">Tree</text>
+            </svg>
+            <p>Extend each partlet token beyond geometry, appearance, and affordances to encode articulation state: joint type (fixed, revolute, prismatic), screw axis, pivot origin, and motion limits trained on PartNet-Mobility and GRScenes.</p>
+            <div class="roadmap-meta">Target datasets: PartNet-Mobility, GRScenes</div>
+          </article>
+
+          <article class="roadmap-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <h3 style="margin:0;">Text-Guided Part-Level Editing</h3>
+              <span class="tag tag-neutral">Planned</span>
+            </div>
+            <svg class="roadmap-svg" viewBox="0 0 420 110" aria-label="Text-conditioned generative editing of a single partlet latent">
+              <rect x="14" y="28" width="96" height="54" rx="6" fill="#f1f5f9" stroke="#64748b" />
+              <text x="62" y="51" text-anchor="middle" font-size="10.5" fill="#0f172a" font-weight="600">{s_1..s_K}</text>
+              <text x="62" y="67" text-anchor="middle" font-size="9.5" fill="#475569">Select target s_i</text>
+              <line x1="116" y1="55" x2="146" y2="55" stroke="#1e4d8c" stroke-width="1.5" />
+              <polygon points="146,51 154,55 146,59" fill="#1e4d8c" />
+              <rect x="160" y="18" width="130" height="74" rx="6" fill="#eef4fb" stroke="#1e4d8c" />
+              <text x="225" y="43" text-anchor="middle" font-size="10.5" fill="#1e4d8c" font-weight="600">Part Latent Gen.</text>
+              <text x="225" y="59" text-anchor="middle" font-size="9.5" fill="#475569">Text prompt cond.</text>
+              <text x="225" y="74" text-anchor="middle" font-size="9.5" fill="#475569">Freeze other slots</text>
+              <line x1="296" y1="55" x2="320" y2="55" stroke="#0e9f6e" stroke-width="1.5" />
+              <polygon points="320,51 328,55 320,59" fill="#0e9f6e" />
+              <rect x="334" y="28" width="72" height="54" rx="6" fill="#ecfdf5" stroke="#059669" />
+              <text x="370" y="51" text-anchor="middle" font-size="10" fill="#047857" font-weight="600">Edited</text>
+              <text x="370" y="66" text-anchor="middle" font-size="10" fill="#047857">3D Object</text>
+            </svg>
+            <p>Train a generative model over the partlet representation (or its compressed latent space) so a short text prompt can modify the appearance or geometry of a targeted part while leaving untouched parts intact.</p>
+            <div class="roadmap-meta">Prerequisite: Stable 100K partlet latent space</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PAPER WEBSITE -->
+    <section class="tab-panel" id="panel-paper" role="tabpanel" aria-labelledby="tab-paper">
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Paper Website (ALIGN-Parts, CVPR Findings 2026)</h2>
+            <p class="lead">Compact reference linking back to the published baseline paper. Full qualitative galleries, videos, and supplementary material remain on the original project site.</p>
+          </div>
+          <a class="btn btn-primary" href="https://name-that-part.github.io/" target="_blank" rel="noopener">Open name-that-part.github.io</a>
+        </div>
+
+        <img src="assets/paper/ntp_pipeline.png" alt="ALIGN-Parts CVPR Findings 2026 original pipeline diagram" class="paper-fig" />
+        <p style="font-size:12.5px;color:var(--ink-3);margin-top:8px;">Original ALIGN-Parts architecture figure (<code>arXiv:2512.18003</code>). See the <a href="#architecture" class="inline-tab-link" data-tab="architecture">Architecture</a> tab for the interactive decomposable version tracking every change in the current study.</p>
+      </div>
+
+      <div class="section-block">
+        <h3>What Changed From Paper v1 to Ongoing v2</h3>
+        <div class="table-scroll">
+          <table class="booktabs">
+            <thead>
+              <tr>
+                <th>Axis</th>
+                <th>ALIGN-Parts v1 (CVPR Findings 2026)</th>
+                <th>Ongoing Research Direction (v2)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Point resolution</td>
+                <td>10K points per shape</td>
+                <td>100K points per shape (10&times; density)</td>
+              </tr>
+              <tr>
+                <td>Semantic backbone</td>
+                <td>DINOv2 (768-d) in 10K benchmark</td>
+                <td>Utonia (1386-d) + PartField (448-d)</td>
+              </tr>
+              <tr>
+                <td>Fusion &amp; decoder</td>
+                <td>16-NN BiCo + Slot-DETR (point-axis norm, static points)</td>
+                <td>Slot-axis vMF norm + point broadcast + Shared-W / Linear ablation</td>
+              </tr>
+              <tr>
+                <td>Dataset mix</td>
+                <td>PartNet, 3DCoMPaT++, Find3D</td>
+                <td>Adding PartNeXt, PartVerse-XL, PartInstruct</td>
+              </tr>
+              <tr>
+                <td>Neighborhood graph</td>
+                <td>Euclidean 16-NN</td>
+                <td>Mesh-connectivity neighborhoods (when using BiCo)</td>
+              </tr>
+              <tr>
+                <td>Capabilities</td>
+                <td>Geometry, appearance, part affordance</td>
+                <td>Adding part articulation &amp; text-guided part-level editing</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h3>BibTeX</h3>
+        <div class="bib-box">
+          <button class="copy-btn" id="copy-bibtex-btn" type="button">Copy BibTeX</button>
+          <pre id="bibtex-code">@article{paul2025name,
+  title={Name That Part: 3D Part Segmentation and Naming},
+  author={Paul, Soumava and Kaushik, Prakhar and Vaidya, Ankit and Bhattad, Anand and Yuille, Alan},
+  journal={arXiv preprint arXiv:2512.18003},
+  year={2025}
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: RESEARCH LOG -->
+    <section class="tab-panel" id="panel-log" role="tabpanel" aria-labelledby="tab-log">
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Research Log</h2>
+            <p class="lead">Reverse-chronological record of completed experiments, verified findings, bug fixes, and active cluster jobs.</p>
+          </div>
+        </div>
+        <div class="log-list">
+          <div class="log-entry">
+            <div class="log-date">2026-12-29</div>
+            <div class="log-body">
+              <h3>Published initial research dashboard &amp; Blender 10K gallery <span class="tag tag-recommended">Updated</span></h3>
+              <p>Built this dashboard with all 10 completed 25-epoch PartNet ablations, headless Blender 4.0 Cycles studio renders across 6 diverse objects (GT-aligned colors), single-GPU RTX 6000 Ada latency benchmarks, and exact 10K/100K parameter budgets. Three follow-up jobs (<code>e9a</code>, <code>e9b</code>, <code>e9c</code>) continue on <code>ccvl31</code>.</p>
+            </div>
+          </div>
+          <div class="log-entry">
+            <div class="log-date">2026-12-28</div>
+            <div class="log-body">
+              <h3>All 10 PartNet 10K ablations completed &amp; evaluated <span class="tag tag-modified">Finding</span></h3>
+              <p>Confirmed advisor's slot-axis normalization hypothesis inside the decoder only (+0.013 unlabeled vs. Baseline at identical capacity), whereas moving softmax to the final mask head hurts sharply (&minus;0.068 label-aware vs. Point Broadcast). Linear Fusion + Shared-W + 2&times; Point MLP (13.05M, &minus;66.1%) reached the best unlabeled (0.784) and relaxed (0.762) mIoU; BiCo + Full CATS + Point MLP (45.56M) reached the best strict label-aware mIoU (0.600). FPS Voronoi init failed (0.420 / 0.065).</p>
+            </div>
+          </div>
+          <div class="log-entry">
+            <div class="log-date">2026-12-28</div>
+            <div class="log-body">
+              <h3>Launched 3 adaptive follow-up runs on ccvl31 <span class="tag tag-running">Running</span></h3>
+              <p>Queued <code>e9a_linear_cats_sharedW_mlp_selfattn</code> (20.14M, job 284269), <code>e9b_bico_cats_sharedW_mlp</code> (18.97M, job 284270), and <code>e9c_linear_cats_weightfree_mlp</code> (11.28M, job 284295) to isolate whether slot self-attention, BiCo fusion, or removing W entirely improves the Pareto frontier.</p>
+            </div>
+          </div>
+          <div class="log-entry">
+            <div class="log-date">2026-12-27</div>
+            <div class="log-body">
+              <h3>Fixed eval fusion_mode mismatch &amp; zero-bias sigmoid collapse <span class="tag tag-removed">Bug Fix</span></h3>
+              <p>Corrected <code>eval_slot.py</code> and <code>eval_slot_batch_list.py</code>, which read <code>model.fusion_mode</code> instead of <code>fusion.mode</code>, and updated <code>SlotAnnotator</code> to forward text/global projector dimensions. Also switched weight-free CATS from zero-bias sigmoid to softmax mask head after initial sigmoid logits stalled at 0.5 across all 32 slots.</p>
+            </div>
+          </div>
+          <div class="log-entry">
+            <div class="log-date">2026-12-27</div>
+            <div class="log-body">
+              <h3>Synced branch exp/cats-partlet-ablations &amp; ran pytest <span class="tag tag-neutral">Completed</span></h3>
+              <p>Implemented opt-in <code>SlotCompetitionLayer</code> and <code>LinearModalFusion</code> (commit <code>c344cda</code>), synced to <code>slurm-tunnel</code>, verified 31/33 unit tests on <code>ccvl31</code> (2 pre-existing unrelated failures in <code>test_dense_fusion.py</code>), and verified 0 missing files on the 72-object PartNet test manifest.</p>
+            </div>
+          </div>
+          <div class="log-entry">
+            <div class="log-date">2026-10-21</div>
+            <div class="log-body">
+              <h3>Re-established PartNet 10K data &amp; RATS-CATS comparison baseline <span class="tag tag-neutral">Completed</span></h3>
+              <p>Documented the mathematical mismatch between 3D Slot-DETR (patch/point-axis softmax, static point features) and 2D CATS (<code>RATS-CATS/main.tex</code>: register-axis softmax, shared W, point broadcast). Identified two 3D adaptations: area-normalized M-step and learnable vMF concentration &kappa;.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>CCVL, Johns Hopkins University &mdash; Rosetta Parts / ALIGN-Parts Research Log</span>
+      <span>Metrics verified from <code>output/cats_ablation/metrics/</code> receipts</span>
+    </div>
+  </footer>
+
+  <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
+  <script src="static/js/dashboard.js"></script>
+</body>
+</html>
