@@ -156,11 +156,11 @@
           "slot": 29564929,
           "projectors": 2035840
         },
-        "mean_ms": 16.377,
-        "median_ms": 16.333,
-        "p95_ms": 16.686,
-        "fuser_ms": 13.085,
-        "slot_ms": 3.291,
+        "mean_ms": 16.092,
+        "median_ms": 16.078,
+        "p95_ms": 16.197,
+        "fuser_ms": 12.923,
+        "slot_ms": 3.169,
         "peak_vram_mb": 1732.5,
         "train_log": "e0_baseline_bico_detr-278750.out",
         "train_sec_per_epoch": 2604.0,
@@ -234,11 +234,11 @@
           "slot": 29564953,
           "projectors": 2035840
         },
-        "mean_ms": 17.25,
-        "median_ms": 17.149,
-        "p95_ms": 17.58,
-        "fuser_ms": 13.043,
-        "slot_ms": 4.207,
+        "mean_ms": 16.86,
+        "median_ms": 16.811,
+        "p95_ms": 17.066,
+        "fuser_ms": 12.922,
+        "slot_ms": 3.937,
         "peak_vram_mb": 1732.7,
         "train_log": "e1_bico_cats_slotnorm-278751.out",
         "train_sec_per_epoch": 2731.0,
@@ -311,11 +311,11 @@
           "slot": 29574196,
           "projectors": 2035840
         },
-        "mean_ms": 18.083,
-        "median_ms": 18.043,
-        "p95_ms": 18.241,
-        "fuser_ms": 12.991,
-        "slot_ms": 5.092,
+        "mean_ms": 18.015,
+        "median_ms": 17.988,
+        "p95_ms": 18.198,
+        "fuser_ms": 12.955,
+        "slot_ms": 5.06,
         "peak_vram_mb": 1731.9,
         "train_log": "e2a_bico_cats_ptupd-278752.out",
         "train_sec_per_epoch": 2731.5,
@@ -389,11 +389,11 @@
           "slot": 36663604,
           "projectors": 2035840
         },
-        "mean_ms": 19.118,
-        "median_ms": 19.012,
-        "p95_ms": 19.695,
-        "fuser_ms": 13.102,
-        "slot_ms": 6.016,
+        "mean_ms": 18.776,
+        "median_ms": 18.753,
+        "p95_ms": 18.932,
+        "fuser_ms": 13.011,
+        "slot_ms": 5.765,
         "peak_vram_mb": 1758.1,
         "train_log": "e2b_bico_cats_ptupd_mlp-279001.out",
         "train_sec_per_epoch": 4523.5,
@@ -466,11 +466,11 @@
           "slot": 29574196,
           "projectors": 2035840
         },
-        "mean_ms": 18.327,
-        "median_ms": 18.225,
-        "p95_ms": 18.915,
-        "fuser_ms": 13.044,
-        "slot_ms": 5.283,
+        "mean_ms": 18.06,
+        "median_ms": 18.045,
+        "p95_ms": 18.176,
+        "fuser_ms": 13.017,
+        "slot_ms": 5.043,
         "peak_vram_mb": 1732.6,
         "train_log": "e3_bico_cats_softmax_head-279002.out",
         "train_sec_per_epoch": 3331.0,
@@ -543,11 +543,11 @@
           "slot": 29549620,
           "projectors": 2035840
         },
-        "mean_ms": 21.873,
-        "median_ms": 21.918,
-        "p95_ms": 22.311,
-        "fuser_ms": 13.014,
-        "slot_ms": 8.859,
+        "mean_ms": 21.263,
+        "median_ms": 21.214,
+        "p95_ms": 21.426,
+        "fuser_ms": 12.964,
+        "slot_ms": 8.3,
         "peak_vram_mb": 1731.0,
         "train_log": "e4_bico_cats_fps_init-278834.out",
         "train_sec_per_epoch": 4524.5,
@@ -623,11 +623,11 @@
           "slot": 2988298,
           "projectors": 2035840
         },
-        "mean_ms": 16.311,
-        "median_ms": 16.309,
-        "p95_ms": 16.601,
-        "fuser_ms": 13.111,
-        "slot_ms": 3.2,
+        "mean_ms": 15.952,
+        "median_ms": 15.949,
+        "p95_ms": 16.019,
+        "fuser_ms": 12.994,
+        "slot_ms": 2.958,
         "peak_vram_mb": 1629.9,
         "train_log": "e5_bico_cats_sharedW-278753.out",
         "train_sec_per_epoch": 3595.5,
@@ -703,11 +703,11 @@
           "slot": 2988298,
           "projectors": 2035840
         },
-        "mean_ms": 3.603,
-        "median_ms": 3.288,
-        "p95_ms": 3.38,
-        "fuser_ms": 0.411,
-        "slot_ms": 3.191,
+        "mean_ms": 3.308,
+        "median_ms": 3.305,
+        "p95_ms": 3.342,
+        "fuser_ms": 0.401,
+        "slot_ms": 2.907,
         "peak_vram_mb": 270.8,
         "train_log": "e6_linear_cats_sharedW-278754.out",
         "train_sec_per_epoch": 3597.0,
@@ -787,11 +787,11 @@
           "slot": 10077706,
           "projectors": 2035840
         },
-        "mean_ms": 4.014,
-        "median_ms": 3.994,
-        "p95_ms": 4.104,
-        "fuser_ms": 0.4,
-        "slot_ms": 3.614,
+        "mean_ms": 3.921,
+        "median_ms": 3.912,
+        "p95_ms": 3.934,
+        "fuser_ms": 0.38,
+        "slot_ms": 3.541,
         "peak_vram_mb": 369.7,
         "train_log": "e7_linear_cats_sharedW_mlp-278805.out",
         "train_sec_per_epoch": 1964.0,
@@ -867,11 +867,11 @@
           "slot": 37643,
           "projectors": 2035840
         },
-        "mean_ms": 2.816,
-        "median_ms": 2.779,
-        "p95_ms": 2.928,
-        "fuser_ms": 0.411,
-        "slot_ms": 2.405,
+        "mean_ms": 2.733,
+        "median_ms": 2.732,
+        "p95_ms": 2.752,
+        "fuser_ms": 0.396,
+        "slot_ms": 2.337,
         "peak_vram_mb": 242.0,
         "train_log": "e8_linear_cats_weightfree-278833.out",
         "train_sec_per_epoch": 4546.0,
@@ -946,11 +946,11 @@
           "slot": 17169418,
           "projectors": 2035840
         },
-        "mean_ms": 5.086,
-        "median_ms": 5.044,
-        "p95_ms": 5.203,
-        "fuser_ms": 0.412,
-        "slot_ms": 4.674,
+        "mean_ms": 5.0,
+        "median_ms": 4.966,
+        "p95_ms": 5.187,
+        "fuser_ms": 0.408,
+        "slot_ms": 4.592,
         "peak_vram_mb": 412.9,
         "train_log": "e9a_linear_cats_sharedW_mlp_selfattn-284269.out",
         "train_sec_per_epoch": 3796.0,
@@ -1024,11 +1024,11 @@
           "slot": 10077706,
           "projectors": 2035840
         },
-        "mean_ms": 17.088,
-        "median_ms": 16.893,
-        "p95_ms": 17.56,
-        "fuser_ms": 13.2,
-        "slot_ms": 3.888,
+        "mean_ms": 16.648,
+        "median_ms": 16.636,
+        "p95_ms": 16.825,
+        "fuser_ms": 13.003,
+        "slot_ms": 3.646,
         "peak_vram_mb": 1658.4,
         "train_log": "e9b_bico_cats_sharedW_mlp-284270.out",
         "train_sec_per_epoch": 3800.0,
@@ -1042,8 +1042,8 @@
       "code": "E9c",
       "label": "Linear + Weight-Free + Point MLP",
       "short_label": "Weight-Free + MLP",
-      "group": "Follow-Up (Running)",
-      "status": "running",
+      "group": "Follow-Up",
+      "status": "completed",
       "fusion": "linear",
       "norm": "slots",
       "proj_mode": "none",
@@ -1080,17 +1080,40 @@
       "added_items": [
         "Pairs pure weight-free cosine assignment with 2x Point MLP and sigmoid mask head"
       ],
-      "logic_summary": "Tests whether the attention projection matrix W can be removed completely once the nonlinear Point MLP and sigmoid mask head are present (11.28M = -70.7% vs. Baseline). Currently training on Slurm.",
+      "logic_summary": "Removes all Q/K/V/shared attention projection matrices completely (11.28M = -70.7%, 3.41 ms, 345 MB) while keeping the nonlinear Point MLP and sigmoid mask head. Beats legacy 38.46M Baseline on Auto-K unlabeled (0.766 vs. 0.761) and lifts Weight-Free E8 by +0.068 unlab / +0.084 label-aware.",
       "equation_note": "S_{pi} = \\operatorname{softmax}_i(\\kappa\\,\\hat{x}_p \\cdot \\hat{s}_i), \\quad x_p^{\\ell+1} = \\operatorname{MLP}(\\operatorname{Norm}(x_p^{\\ell} + \\alpha S^{(1)} s^{\\ell+1}))",
       "delta_params_pct": -70.7,
-      "auto_k": null,
-      "gt_k": null,
-      "latency": null,
-      "running_info": {
-        "job_id": "284295",
-        "node": "ccvl31",
-        "progress": "Epoch 24 / 25",
-        "last_loss": 0.4647
+      "auto_k": {
+        "unlabeled": 0.7665,
+        "label_aware": 0.5647,
+        "label_relaxed": 0.7463,
+        "count": 72
+      },
+      "gt_k": {
+        "unlabeled": 0.7504,
+        "label_aware": 0.5487,
+        "label_relaxed": 0.7295,
+        "count": 72
+      },
+      "latency": {
+        "fusion_mode": "linear",
+        "parameters_total": 11281162,
+        "parameters_by_component": {
+          "fuser": 937088,
+          "slot": 8308234,
+          "projectors": 2035840
+        },
+        "mean_ms": 3.414,
+        "median_ms": 3.416,
+        "p95_ms": 3.436,
+        "fuser_ms": 0.403,
+        "slot_ms": 3.012,
+        "peak_vram_mb": 344.9,
+        "train_log": "e9c_linear_cats_weightfree_mlp-284295.out",
+        "train_sec_per_epoch": 3813.5,
+        "train_peak_vram_gib": 4.67,
+        "final_epoch": 24,
+        "final_epoch_loss": 0.4585
       }
     }
   ],
@@ -1182,6 +1205,11 @@
           "unlabeled": 0.8971,
           "label_aware": 0.8971,
           "label_relaxed": 0.8971
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.8789,
+          "label_aware": 0.8789,
+          "label_relaxed": 0.8789
         }
       },
       "Bed": {
@@ -1244,6 +1272,11 @@
           "unlabeled": 0.5678,
           "label_aware": 0.4018,
           "label_relaxed": 0.5605
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.5497,
+          "label_aware": 0.301,
+          "label_relaxed": 0.5155
         }
       },
       "Bottle": {
@@ -1306,6 +1339,11 @@
           "unlabeled": 0.8845,
           "label_aware": 0.8845,
           "label_relaxed": 0.8845
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.8246,
+          "label_aware": 0.7244,
+          "label_relaxed": 0.7727
         }
       },
       "Bowl": {
@@ -1368,6 +1406,11 @@
           "unlabeled": 0.8841,
           "label_aware": 0.8841,
           "label_relaxed": 0.8841
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.8816,
+          "label_aware": 0.8816,
+          "label_relaxed": 0.8816
         }
       },
       "Chair": {
@@ -1430,6 +1473,11 @@
           "unlabeled": 0.7342,
           "label_aware": 0.6811,
           "label_relaxed": 0.7224
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.7039,
+          "label_aware": 0.637,
+          "label_relaxed": 0.6825
         }
       },
       "Clock": {
@@ -1492,6 +1540,11 @@
           "unlabeled": 0.7457,
           "label_aware": 0.4029,
           "label_relaxed": 0.7457
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.704,
+          "label_aware": 0.3615,
+          "label_relaxed": 0.704
         }
       },
       "Dishwasher": {
@@ -1554,6 +1607,11 @@
           "unlabeled": 0.9313,
           "label_aware": 0.9313,
           "label_relaxed": 0.9313
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.9287,
+          "label_aware": 0.9287,
+          "label_relaxed": 0.9287
         }
       },
       "Display": {
@@ -1616,6 +1674,11 @@
           "unlabeled": 0.9146,
           "label_aware": 0.9146,
           "label_relaxed": 0.9146
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.923,
+          "label_aware": 0.923,
+          "label_relaxed": 0.923
         }
       },
       "Door": {
@@ -1678,6 +1741,11 @@
           "unlabeled": 0.6471,
           "label_aware": 0.599,
           "label_relaxed": 0.6375
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.6889,
+          "label_aware": 0.6235,
+          "label_relaxed": 0.6761
         }
       },
       "Earphone": {
@@ -1740,6 +1808,11 @@
           "unlabeled": 0.4417,
           "label_aware": 0.3875,
           "label_relaxed": 0.4151
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.364,
+          "label_aware": 0.3224,
+          "label_relaxed": 0.3521
         }
       },
       "Faucet": {
@@ -1802,6 +1875,11 @@
           "unlabeled": 0.8303,
           "label_aware": 0.4009,
           "label_relaxed": 0.8303
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.8133,
+          "label_aware": 0.3885,
+          "label_relaxed": 0.8133
         }
       },
       "Hat": {
@@ -1864,6 +1942,11 @@
           "unlabeled": 0.8313,
           "label_aware": 0.705,
           "label_relaxed": 0.7874
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.8518,
+          "label_aware": 0.2613,
+          "label_relaxed": 0.6848
         }
       },
       "Keyboard": {
@@ -1926,6 +2009,11 @@
           "unlabeled": 0.7094,
           "label_aware": 0.2803,
           "label_relaxed": 0.6171
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.6885,
+          "label_aware": 0.3026,
+          "label_relaxed": 0.6153
         }
       },
       "Knife": {
@@ -1988,6 +2076,11 @@
           "unlabeled": 0.7639,
           "label_aware": 0.7639,
           "label_relaxed": 0.7639
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.7421,
+          "label_aware": 0.7421,
+          "label_relaxed": 0.7421
         }
       },
       "Lamp": {
@@ -2050,6 +2143,11 @@
           "unlabeled": 0.9331,
           "label_aware": 0.5549,
           "label_relaxed": 0.9331
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.9386,
+          "label_aware": 0.4565,
+          "label_relaxed": 0.9159
         }
       },
       "Laptop": {
@@ -2112,6 +2210,11 @@
           "unlabeled": 0.8484,
           "label_aware": 0.6251,
           "label_relaxed": 0.8484
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.8468,
+          "label_aware": 0.626,
+          "label_relaxed": 0.8468
         }
       },
       "Microwave": {
@@ -2174,6 +2277,11 @@
           "unlabeled": 0.8066,
           "label_aware": 0.4594,
           "label_relaxed": 0.8066
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.7896,
+          "label_aware": 0.4549,
+          "label_relaxed": 0.7896
         }
       },
       "Mug": {
@@ -2236,6 +2344,11 @@
           "unlabeled": 0.9665,
           "label_aware": 0.4686,
           "label_relaxed": 0.9665
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.9695,
+          "label_aware": 0.4715,
+          "label_relaxed": 0.9695
         }
       },
       "Refrigerator": {
@@ -2298,6 +2411,11 @@
           "unlabeled": 0.5912,
           "label_aware": 0.5764,
           "label_relaxed": 0.5853
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.6392,
+          "label_aware": 0.6392,
+          "label_relaxed": 0.6392
         }
       },
       "Scissors": {
@@ -2360,6 +2478,11 @@
           "unlabeled": 0.6882,
           "label_aware": 0.6882,
           "label_relaxed": 0.6882
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.7369,
+          "label_aware": 0.72,
+          "label_relaxed": 0.7324
         }
       },
       "StorageFurniture": {
@@ -2422,6 +2545,11 @@
           "unlabeled": 0.8142,
           "label_aware": 0.7442,
           "label_relaxed": 0.8037
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.7948,
+          "label_aware": 0.6644,
+          "label_relaxed": 0.762
         }
       },
       "Table": {
@@ -2484,6 +2612,11 @@
           "unlabeled": 0.5838,
           "label_aware": 0.4834,
           "label_relaxed": 0.5487
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.6569,
+          "label_aware": 0.5819,
+          "label_relaxed": 0.629
         }
       },
       "TrashCan": {
@@ -2546,6 +2679,11 @@
           "unlabeled": 0.6244,
           "label_aware": 0.5141,
           "label_relaxed": 0.59
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.5736,
+          "label_aware": 0.5073,
+          "label_relaxed": 0.549
         }
       },
       "Vase": {
@@ -2608,6 +2746,11 @@
           "unlabeled": 0.8999,
           "label_aware": 0.1524,
           "label_relaxed": 0.8999
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.9062,
+          "label_aware": 0.1544,
+          "label_relaxed": 0.9062
         }
       }
     },
@@ -2672,6 +2815,11 @@
           "unlabeled": 0.8971,
           "label_aware": 0.8971,
           "label_relaxed": 0.8971
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.8789,
+          "label_aware": 0.8789,
+          "label_relaxed": 0.8789
         }
       },
       "Bed": {
@@ -2734,6 +2882,11 @@
           "unlabeled": 0.5713,
           "label_aware": 0.4017,
           "label_relaxed": 0.564
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.4761,
+          "label_aware": 0.2322,
+          "label_relaxed": 0.4312
         }
       },
       "Bottle": {
@@ -2796,6 +2949,11 @@
           "unlabeled": 0.7956,
           "label_aware": 0.7697,
           "label_relaxed": 0.786
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.7214,
+          "label_aware": 0.6789,
+          "label_relaxed": 0.7048
         }
       },
       "Bowl": {
@@ -2858,6 +3016,11 @@
           "unlabeled": 0.8841,
           "label_aware": 0.8841,
           "label_relaxed": 0.8841
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.8782,
+          "label_aware": 0.8782,
+          "label_relaxed": 0.8782
         }
       },
       "Chair": {
@@ -2920,6 +3083,11 @@
           "unlabeled": 0.7331,
           "label_aware": 0.6802,
           "label_relaxed": 0.7214
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.7175,
+          "label_aware": 0.6496,
+          "label_relaxed": 0.6959
         }
       },
       "Clock": {
@@ -2982,6 +3150,11 @@
           "unlabeled": 0.7454,
           "label_aware": 0.4029,
           "label_relaxed": 0.7454
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.7038,
+          "label_aware": 0.3615,
+          "label_relaxed": 0.7038
         }
       },
       "Dishwasher": {
@@ -3044,6 +3217,11 @@
           "unlabeled": 0.8338,
           "label_aware": 0.8116,
           "label_relaxed": 0.8253
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.9286,
+          "label_aware": 0.9286,
+          "label_relaxed": 0.9286
         }
       },
       "Display": {
@@ -3106,6 +3284,11 @@
           "unlabeled": 0.9264,
           "label_aware": 0.9264,
           "label_relaxed": 0.9264
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.9275,
+          "label_aware": 0.9275,
+          "label_relaxed": 0.9275
         }
       },
       "Door": {
@@ -3168,6 +3351,11 @@
           "unlabeled": 0.6471,
           "label_aware": 0.599,
           "label_relaxed": 0.6375
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.6889,
+          "label_aware": 0.6235,
+          "label_relaxed": 0.6761
         }
       },
       "Earphone": {
@@ -3230,6 +3418,11 @@
           "unlabeled": 0.3949,
           "label_aware": 0.3893,
           "label_relaxed": 0.3928
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.3846,
+          "label_aware": 0.3221,
+          "label_relaxed": 0.3685
         }
       },
       "Faucet": {
@@ -3292,6 +3485,11 @@
           "unlabeled": 0.8332,
           "label_aware": 0.4004,
           "label_relaxed": 0.8332
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.8022,
+          "label_aware": 0.3588,
+          "label_relaxed": 0.7962
         }
       },
       "Hat": {
@@ -3354,6 +3552,11 @@
           "unlabeled": 0.8313,
           "label_aware": 0.705,
           "label_relaxed": 0.7874
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.8518,
+          "label_aware": 0.2613,
+          "label_relaxed": 0.6848
         }
       },
       "Keyboard": {
@@ -3416,6 +3619,11 @@
           "unlabeled": 0.7094,
           "label_aware": 0.2803,
           "label_relaxed": 0.6171
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.6885,
+          "label_aware": 0.3026,
+          "label_relaxed": 0.6153
         }
       },
       "Knife": {
@@ -3478,6 +3686,11 @@
           "unlabeled": 0.6895,
           "label_aware": 0.608,
           "label_relaxed": 0.6528
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.7015,
+          "label_aware": 0.6586,
+          "label_relaxed": 0.6822
         }
       },
       "Lamp": {
@@ -3540,6 +3753,11 @@
           "unlabeled": 0.8988,
           "label_aware": 0.5231,
           "label_relaxed": 0.8988
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.9098,
+          "label_aware": 0.4345,
+          "label_relaxed": 0.8871
         }
       },
       "Laptop": {
@@ -3602,6 +3820,11 @@
           "unlabeled": 0.8484,
           "label_aware": 0.6251,
           "label_relaxed": 0.8484
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.8468,
+          "label_aware": 0.626,
+          "label_relaxed": 0.8468
         }
       },
       "Microwave": {
@@ -3664,6 +3887,11 @@
           "unlabeled": 0.804,
           "label_aware": 0.4568,
           "label_relaxed": 0.804
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.7412,
+          "label_aware": 0.453,
+          "label_relaxed": 0.7394
         }
       },
       "Mug": {
@@ -3726,6 +3954,11 @@
           "unlabeled": 0.9665,
           "label_aware": 0.4686,
           "label_relaxed": 0.9665
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.9695,
+          "label_aware": 0.4715,
+          "label_relaxed": 0.9695
         }
       },
       "Refrigerator": {
@@ -3788,6 +4021,11 @@
           "unlabeled": 0.5697,
           "label_aware": 0.554,
           "label_relaxed": 0.5634
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.5881,
+          "label_aware": 0.5879,
+          "label_relaxed": 0.588
         }
       },
       "Scissors": {
@@ -3850,6 +4088,11 @@
           "unlabeled": 0.688,
           "label_aware": 0.688,
           "label_relaxed": 0.688
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.7436,
+          "label_aware": 0.7436,
+          "label_relaxed": 0.7436
         }
       },
       "StorageFurniture": {
@@ -3912,6 +4155,11 @@
           "unlabeled": 0.8085,
           "label_aware": 0.7617,
           "label_relaxed": 0.8077
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.761,
+          "label_aware": 0.645,
+          "label_relaxed": 0.7351
         }
       },
       "Table": {
@@ -3974,6 +4222,11 @@
           "unlabeled": 0.6471,
           "label_aware": 0.5469,
           "label_relaxed": 0.612
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.6199,
+          "label_aware": 0.5195,
+          "label_relaxed": 0.5779
         }
       },
       "TrashCan": {
@@ -4036,6 +4289,11 @@
           "unlabeled": 0.6212,
           "label_aware": 0.511,
           "label_relaxed": 0.5868
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.5744,
+          "label_aware": 0.4716,
+          "label_relaxed": 0.5427
         }
       },
       "Vase": {
@@ -4098,6 +4356,11 @@
           "unlabeled": 0.9029,
           "label_aware": 0.1524,
           "label_relaxed": 0.9029
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "unlabeled": 0.9053,
+          "label_aware": 0.1544,
+          "label_relaxed": 0.9053
         }
       }
     }

@@ -23,7 +23,8 @@
     "e7_linear_cats_sharedW_mlp",
     "e8_linear_cats_weightfree",
     "e9a_linear_cats_sharedW_mlp_selfattn",
-    "e9b_bico_cats_sharedW_mlp"
+    "e9b_bico_cats_sharedW_mlp",
+    "e9c_linear_cats_weightfree_mlp"
   ],
   "objects": [
     {
@@ -378,6 +379,35 @@
           "miou_unlabeled": 0.4947,
           "miou_label_aware": 0.1935,
           "miou_label_relaxed": 0.3894
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "file": "Table_30741_e9c_linear_cats_weightfree_mlp.png",
+          "num_parts": 4,
+          "legend": [
+            {
+              "label": "board",
+              "hex": "#0e9f6e",
+              "count": 4412
+            },
+            {
+              "label": "bottom_panel",
+              "hex": "#d97757",
+              "count": 1845
+            },
+            {
+              "label": "vertical_side_panel",
+              "hex": "#2563eb",
+              "count": 3739
+            },
+            {
+              "label": "leg",
+              "hex": "#d99b26",
+              "count": 4
+            }
+          ],
+          "miou_unlabeled": 0.6611,
+          "miou_label_aware": 0.4785,
+          "miou_label_relaxed": 0.5974
         }
       }
     },
@@ -793,6 +823,35 @@
           "miou_unlabeled": 0.9076,
           "miou_label_aware": 0.9076,
           "miou_label_relaxed": 0.9076
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "file": "Dishwasher_12422_e9c_linear_cats_weightfree_mlp.png",
+          "num_parts": 4,
+          "legend": [
+            {
+              "label": "frame",
+              "hex": "#2563eb",
+              "count": 6678
+            },
+            {
+              "label": "surface",
+              "hex": "#d97757",
+              "count": 1704
+            },
+            {
+              "label": "handle",
+              "hex": "#d99b26",
+              "count": 4
+            },
+            {
+              "label": "door_frame",
+              "hex": "#0e9f6e",
+              "count": 1614
+            }
+          ],
+          "miou_unlabeled": 0.9412,
+          "miou_label_aware": 0.9412,
+          "miou_label_relaxed": 0.9412
         }
       }
     },
@@ -1333,6 +1392,40 @@
           "miou_unlabeled": 0.6467,
           "miou_label_aware": 0.5981,
           "miou_label_relaxed": 0.6467
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "file": "Bed_10139_e9c_linear_cats_weightfree_mlp.png",
+          "num_parts": 5,
+          "legend": [
+            {
+              "label": "pillow",
+              "hex": "#d99b26",
+              "count": 556
+            },
+            {
+              "label": "bed_mattress",
+              "hex": "#2563eb",
+              "count": 4983
+            },
+            {
+              "label": "blanket",
+              "hex": "#0e9f6e",
+              "count": 459
+            },
+            {
+              "label": "bed_side_surface_panel",
+              "hex": "#0891b2",
+              "count": 91
+            },
+            {
+              "label": "frame_horizontal_hard_surface",
+              "hex": "#7c3aed",
+              "count": 3601
+            }
+          ],
+          "miou_unlabeled": 0.6126,
+          "miou_label_aware": 0.4203,
+          "miou_label_relaxed": 0.5432
         }
       }
     },
@@ -1908,6 +2001,55 @@
           "miou_unlabeled": 0.6608,
           "miou_label_aware": 0.5759,
           "miou_label_relaxed": 0.6448
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "file": "Chair_39931_e9c_linear_cats_weightfree_mlp.png",
+          "num_parts": 8,
+          "legend": [
+            {
+              "label": "bar_stretcher",
+              "hex": "#d99b26",
+              "count": 579
+            },
+            {
+              "label": "back_single_surface",
+              "hex": "#0e9f6e",
+              "count": 1715
+            },
+            {
+              "label": "seat_single_surface",
+              "hex": "#d97757",
+              "count": 2494
+            },
+            {
+              "label": "seat_support",
+              "hex": "#e11d48",
+              "count": 3
+            },
+            {
+              "label": "backrest_connector",
+              "hex": "#7c3aed",
+              "count": 450
+            },
+            {
+              "label": "back_frame_vertical_rod",
+              "hex": "#475569",
+              "count": 729
+            },
+            {
+              "label": "arm_near_vertical_bar",
+              "hex": "#2563eb",
+              "count": 1
+            },
+            {
+              "label": "seat_frame_bar",
+              "hex": "#2563eb",
+              "count": 1210
+            }
+          ],
+          "miou_unlabeled": 0.6425,
+          "miou_label_aware": 0.5134,
+          "miou_label_relaxed": 0.5972
         }
       },
       "input_raw_file": "Chair_39931_input_raw.png"
@@ -2354,6 +2496,40 @@
           "miou_unlabeled": 0.7998,
           "miou_label_aware": 0.3638,
           "miou_label_relaxed": 0.7998
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "file": "Faucet_1016_e9c_linear_cats_weightfree_mlp.png",
+          "num_parts": 5,
+          "legend": [
+            {
+              "label": "faucet_spout",
+              "hex": "#2563eb",
+              "count": 6708
+            },
+            {
+              "label": "vertical_support",
+              "hex": "#7c3aed",
+              "count": 1353
+            },
+            {
+              "label": "surface_base",
+              "hex": "#0e9f6e",
+              "count": 836
+            },
+            {
+              "label": "faucet_lever",
+              "hex": "#d97757",
+              "count": 798
+            },
+            {
+              "label": "horizontal_support",
+              "hex": "#d99b26",
+              "count": 305
+            }
+          ],
+          "miou_unlabeled": 0.7328,
+          "miou_label_aware": 0.3211,
+          "miou_label_relaxed": 0.7328
         }
       }
     },
@@ -2909,6 +3085,35 @@
           "miou_unlabeled": 0.4843,
           "miou_label_aware": 0.4447,
           "miou_label_relaxed": 0.4687
+        },
+        "e9c_linear_cats_weightfree_mlp": {
+          "file": "Refrigerator_10437_e9c_linear_cats_weightfree_mlp.png",
+          "num_parts": 4,
+          "legend": [
+            {
+              "label": "frame",
+              "hex": "#2563eb",
+              "count": 6766
+            },
+            {
+              "label": "shelf",
+              "hex": "#d97757",
+              "count": 671
+            },
+            {
+              "label": "foot",
+              "hex": "#0891b2",
+              "count": 19
+            },
+            {
+              "label": "door_frame",
+              "hex": "#7c3aed",
+              "count": 2193
+            }
+          ],
+          "miou_unlabeled": 0.5267,
+          "miou_label_aware": 0.5267,
+          "miou_label_relaxed": 0.5267
         }
       }
     }

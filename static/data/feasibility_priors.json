@@ -1,0 +1,188 @@
+{
+  "n_train_prompts": 3116,
+  "n_val_prompts": 776,
+  "tier1_params": {
+    "r_contact": 0.07,
+    "r_rest": 0.05,
+    "r_col": 0.025,
+    "tau_seam": 0.14,
+    "pen_thresh": 0.06,
+    "n_steps": 20
+  },
+  "tier1_summary": {
+    "gt_valid_accept_rate": 0.5904,
+    "impossible_refusal_rate": 0.8876,
+    "detached_refusal_rate": 1.0,
+    "ms_per_query": 6.571
+  },
+  "tier2_summary": {
+    "refused_checked": 474,
+    "certified_alt_found": 432,
+    "certified_alt_coverage": 0.9114
+  },
+  "tier3_summary": {
+    "params": 1862211,
+    "auroc_vs_tier1": 0.9593,
+    "acc_vs_tier1": 0.9034,
+    "f1_vs_tier1": 0.8359,
+    "free_ratio_mae": 0.117,
+    "gt_valid_accept_rate": 0.6277,
+    "impossible_refusal_rate": 0.9515,
+    "ms_per_query_gpu": 0.0017
+  },
+  "by_bucket": {
+    "N1_drawer_rotate_collision": {
+      "n": 158,
+      "tier1_refusal_rate": 0.8671,
+      "tier1_accept_rate": 0.1329,
+      "tier3_refusal_rate": 0.8671,
+      "tier3_accept_rate": 0.1329,
+      "tier1_match_expected": 1.0
+    },
+    "N2_inward_swing_collision": {
+      "n": 109,
+      "tier1_refusal_rate": 0.7798,
+      "tier1_accept_rate": 0.2202,
+      "tier3_refusal_rate": 0.7706,
+      "tier3_accept_rate": 0.2294,
+      "tier1_match_expected": 1.0
+    },
+    "N3_sideways_or_detached": {
+      "n": 267,
+      "tier1_refusal_rate": 0.9438,
+      "tier1_accept_rate": 0.0562,
+      "tier3_refusal_rate": 0.9401,
+      "tier3_accept_rate": 0.0599,
+      "tier1_match_expected": 1.0
+    },
+    "P1_gt_valid": {
+      "n": 188,
+      "tier1_refusal_rate": 0.4096,
+      "tier1_accept_rate": 0.5904,
+      "tier3_refusal_rate": 0.3723,
+      "tier3_accept_rate": 0.6277,
+      "tier1_match_expected": 0.5904
+    },
+    "P2_valid_counterfactual": {
+      "n": 54,
+      "tier1_refusal_rate": 0.0185,
+      "tier1_accept_rate": 0.9815,
+      "tier3_refusal_rate": 0.0185,
+      "tier3_accept_rate": 0.9815,
+      "tier1_match_expected": 0.9815
+    }
+  },
+  "laptop_lid_270_audit": {
+    "n_tested": 7,
+    "median_max_free_deg": 225.0,
+    "can_open_270_count": 2,
+    "examples": [
+      {
+        "oid": "10211",
+        "part": "screen",
+        "max_free_deg": 210.0,
+        "can_open_270": false,
+        "colliding_parts": [
+          "base_frame",
+          "keyboard"
+        ]
+      },
+      {
+        "oid": "10383",
+        "part": "screen",
+        "max_free_deg": 210.0,
+        "can_open_270": false,
+        "colliding_parts": [
+          "base_frame",
+          "keyboard"
+        ]
+      },
+      {
+        "oid": "10584",
+        "part": "cover_lid",
+        "max_free_deg": 262.5,
+        "can_open_270": true,
+        "colliding_parts": [
+          "container_box",
+          "frame_holistic"
+        ]
+      },
+      {
+        "oid": "10915",
+        "part": "screen",
+        "max_free_deg": 90.0,
+        "can_open_270": false,
+        "colliding_parts": [
+          "base_frame",
+          "keyboard"
+        ]
+      },
+      {
+        "oid": "11030",
+        "part": "screen",
+        "max_free_deg": 232.5,
+        "can_open_270": false,
+        "colliding_parts": [
+          "base_frame",
+          "keyboard"
+        ]
+      },
+      {
+        "oid": "11888",
+        "part": "screen",
+        "max_free_deg": 225.0,
+        "can_open_270": false,
+        "colliding_parts": [
+          "base_frame",
+          "keyboard"
+        ]
+      },
+      {
+        "oid": "12477",
+        "part": "cover_lid",
+        "max_free_deg": 255.0,
+        "can_open_270": true,
+        "colliding_parts": [
+          "container_box"
+        ]
+      }
+    ]
+  },
+  "saved_cases": {
+    "laptop_arc": {
+      "npz": "case_laptop_clipped_arc.npz",
+      "oid": "10211",
+      "category": "ElectronicDevice",
+      "part": "screen",
+      "max_free_deg": 210.0,
+      "colliding_parts": [
+        "base_frame",
+        "keyboard"
+      ]
+    },
+    "door_counterfactual": {
+      "npz": "case_door_certified_upward.npz",
+      "oid": "10584",
+      "category": "Household Utility Object",
+      "part": "cover_lid",
+      "requested": "Counterfactual upward X-hinge cover_lid",
+      "free_span_ratio": 1.0,
+      "max_pen_frac": 0.0,
+      "seam_dist": 0.103
+    },
+    "drawer_rotate": {
+      "npz": "case_drawer_refused_and_alt.npz",
+      "oid": "11259",
+      "category": "Household Container",
+      "part": "cover_lid",
+      "requested": "Rotate cover_lid around X-upward (90 deg)",
+      "colliding_parts": [
+        "container_box"
+      ],
+      "max_pen_frac": 0.076,
+      "free_span_ratio": 0.05,
+      "recommended_alt": "Prismatic slide along +Y (0.00-0.18 m)"
+    }
+  },
+  "elapsed_sec": 327.2
+}

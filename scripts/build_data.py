@@ -452,8 +452,8 @@ VARIANT_SPECS: List[Dict[str, Any]] = [
         "code": "E9c",
         "label": "Linear + Weight-Free + Point MLP",
         "short_label": "Weight-Free + MLP",
-        "group": "Follow-Up (Running)",
-        "status": "running",
+        "group": "Follow-Up",
+        "status": "completed",
         "fusion": "linear",
         "norm": "slots",
         "proj_mode": "none",
@@ -480,7 +480,7 @@ VARIANT_SPECS: List[Dict[str, Any]] = [
         },
         "removed_items": ["Removed BiCo fuser", "Removed all Q/K/V/shared attention projection matrices", "Removed slot SA and slot FFN"],
         "added_items": ["Pairs pure weight-free cosine assignment with 2x Point MLP and sigmoid mask head"],
-        "logic_summary": "Tests whether the attention projection matrix W can be removed completely once the nonlinear Point MLP and sigmoid mask head are present (11.28M = -70.7% vs. Baseline). Currently training on Slurm.",
+        "logic_summary": "Removes all Q/K/V/shared attention projection matrices completely (11.28M = -70.7%, 3.41 ms, 345 MB) while keeping the nonlinear Point MLP and sigmoid mask head. Beats legacy 38.46M Baseline on Auto-K unlabeled (0.766 vs. 0.761) and lifts Weight-Free E8 by +0.068 unlab / +0.084 label-aware.",
         "equation_note": "S_{pi} = \\operatorname{softmax}_i(\\kappa\\,\\hat{x}_p \\cdot \\hat{s}_i), \\quad x_p^{\\ell+1} = \\operatorname{MLP}(\\operatorname{Norm}(x_p^{\\ell} + \\alpha S^{(1)} s^{\\ell+1}))",
     },
 ]
@@ -601,9 +601,7 @@ PARAM_BUDGET_100K = [
 ]
 
 # Active Slurm status notes (updated dynamically when re-running build_data.py)
-RUNNING_STATUS = {
-    "e9c_linear_cats_weightfree_mlp": {"job_id": "284295", "node": "ccvl31", "progress": "Epoch 24 / 25", "last_loss": 0.4647},
-}
+RUNNING_STATUS = {}
 
 
 def load_json(path: Path) -> Dict[str, Any]:

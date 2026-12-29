@@ -1,0 +1,1136 @@
+{
+  "backend": "hybrid",
+  "local_model": "Qwen/Qwen2-VL-7B-Instruct",
+  "gemini_model": "gemini-3.5-flash-lite",
+  "gemini_status": {
+    "available": false,
+    "status": "key_unset_on_host",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "n_objects": 32,
+  "metrics": {
+    "json_valid_rate": 1.0,
+    "full_3axis_coverage_rate": 0.9688,
+    "movable_acc": 0.875,
+    "revolute_f1": 0.3333,
+    "prismatic_f1": 0.6897,
+    "avg_latency_sec": 6.75,
+    "hybrid_escalation_count": 22,
+    "hybrid_escalation_rate": 0.6875
+  },
+  "batch_export": {
+    "jsonl_path": "output/phase2_overnight/captions/gemini_batch_escalated.jsonl",
+    "n_escalated_requests": 22
+  },
+  "scaling_estimates_20k": {
+    "local_1x_6000ada_hours": 37.51,
+    "local_4x_6000ada_hours": 9.38,
+    "gemini_batch_all_20k_usd": 6.95,
+    "gemini_batch_hybrid_escalated_usd": 4.78
+  },
+  "captions": [
+    {
+      "object_id": "8919",
+      "category": "Architectural Component",
+      "grid_png": "8919_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": false,
+      "latency_sec": 6.49,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_revolute"
+      ],
+      "caption": {
+        "category": "Architectural Component",
+        "summary": "A segmented 3D object with distinct parts color-coded for analysis.",
+        "geometry": "The object has a rectangular shape with a surface board and an outside frame.",
+        "appearance": "The surface board is blue, and the outside frame is red.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "outside_frame",
+            "joint_type": "fixed",
+            "motion": "cannot move",
+            "plausible_edit": "cannot edit the joint type to revolute or prismatic",
+            "implausible_edit": "cannot edit the joint type to fixed"
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Cannot edit the geometry of the object.",
+          "appearance": "Cannot change the color of the surface board or outside frame.",
+          "articulation": "Cannot edit the joint type of the outside frame."
+        }
+      }
+    },
+    {
+      "object_id": "8877",
+      "category": "Architectural Structure",
+      "grid_png": "8877_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": false,
+      "latency_sec": 4.27,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missing_articulation",
+        "movable_mismatch"
+      ],
+      "caption": {
+        "category": "Architectural Structure",
+        "summary": "A segmented 3D object resembling an arch, with blue and red parts.",
+        "geometry": "The object has a curved shape with a central arch and two vertical supports. The proportions suggest a symmetrical design.",
+        "appearance": "The object is composed of small, blue and red cubes, giving it a pixelated appearance. The surface is smooth with no visible texture.",
+        "has_movable_parts": false,
+        "articulation": [],
+        "edit_instructions": {
+          "geometry": "No specific geometric edits are needed.",
+          "appearance": "No specific color edits are needed.",
+          "articulation": "No specific articulation edits are needed."
+        }
+      }
+    },
+    {
+      "object_id": "12738",
+      "category": "ComputerPeripheral",
+      "grid_png": "12738_grid.png",
+      "gt_has_revolute": false,
+      "gt_has_prismatic": true,
+      "latency_sec": 6.66,
+      "json_valid": true,
+      "escalate_to_gemini": false,
+      "escalation_reasons": [],
+      "caption": {
+        "category": "ComputerPeripheral",
+        "summary": "A 3D model of a computer keyboard with distinct orange and blue parts.",
+        "geometry": "The keyboard has a rectangular shape with a longer body and a shorter top. The orange parts form the keys, and the blue parts form the frame.",
+        "appearance": "The orange parts are matte and represent the keys, while the blue parts are glossy and represent the frame.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "keys",
+            "joint_type": "prismatic",
+            "motion": "The keys can move up and down.",
+            "plausible_edit": "Adding a hinge to the keys to allow them to move up and down.",
+            "implausible_edit": "Adding a revolute joint to the keys to allow them to rotate."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Remove the blue frame and replace it with a transparent material.",
+          "appearance": "Change the orange keys to a metallic material with a reflective surface.",
+          "articulation": "Add a revolute joint to the keys to allow them to rotate."
+        }
+      }
+    },
+    {
+      "object_id": "3519",
+      "category": "Container",
+      "grid_png": "3519_grid.png",
+      "gt_has_revolute": false,
+      "gt_has_prismatic": true,
+      "latency_sec": 6.29,
+      "json_valid": true,
+      "escalate_to_gemini": false,
+      "escalation_reasons": [],
+      "caption": {
+        "category": "Container",
+        "summary": "A segmented 3D object with distinct parts color-coded, showing various views.",
+        "geometry": "The object has a cylindrical body, a handle, a lid, and a neck. The body is the largest part, followed by the handle and lid, and the neck is the smallest.",
+        "appearance": "The body is blue, the handle is orange, the lid is green, and the neck is purple.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "handle",
+            "joint_type": "prismatic",
+            "motion": "The handle can slide up and down the neck",
+            "plausible_edit": "The handle can be moved up and down the neck",
+            "implausible_edit": "The handle cannot be moved horizontally"
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "The handle can be extended or shortened",
+          "appearance": "The handle color can be changed",
+          "articulation": "The handle can be made to rotate around the neck"
+        }
+      }
+    },
+    {
+      "object_id": "10889",
+      "category": "Cutting Tool",
+      "grid_png": "10889_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": false,
+      "latency_sec": 7.17,
+      "json_valid": true,
+      "escalate_to_gemini": false,
+      "escalation_reasons": [],
+      "caption": {
+        "category": "Cutting Tool",
+        "summary": "A pair of scissors with segmented parts in blue and orange.",
+        "geometry": "The scissors have a symmetrical shape with two blades and two handles.",
+        "appearance": "The blades are blue with a green screw, and the handles are orange with a green screw.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "blades",
+            "joint_type": "revolute",
+            "motion": "rotate around the screw",
+            "plausible_edit": "rotate the blades around the screw",
+            "implausible_edit": "attach the blades to the handles without a screw"
+          },
+          {
+            "part": "handles",
+            "joint_type": "fixed",
+            "motion": "no motion",
+            "plausible_edit": "remove the screw to allow the handles to move",
+            "implausible_edit": "attach the blades to the handles without a screw"
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Remove the green screw to allow the blades to move.",
+          "appearance": "Change the color of the screw to match the handles.",
+          "articulation": "Remove the fixed joint between the handles and the blades."
+        }
+      }
+    },
+    {
+      "object_id": "10211",
+      "category": "ElectronicDevice",
+      "grid_png": "10211_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": false,
+      "latency_sec": 6.33,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_revolute"
+      ],
+      "caption": {
+        "category": "ElectronicDevice",
+        "summary": "A 3D model of a laptop with distinct parts color-coded.",
+        "geometry": "The laptop has a rectangular base frame, a keyboard, a screen, and a screen frame. The base frame and keyboard are blue, the screen is green, and the screen frame is purple.",
+        "appearance": "The parts are made of a matte material with a slight sheen.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "keyboard",
+            "joint_type": "prismatic",
+            "motion": "The keyboard can be lifted up and down.",
+            "plausible_edit": "The keyboard can be raised and lowered.",
+            "implausible_edit": "The keyboard cannot be moved independently of the base frame."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "The keyboard can be resized or repositioned.",
+          "appearance": "The keyboard can be changed to a different color or material.",
+          "articulation": "The keyboard can be made to move independently of the base frame."
+        }
+      }
+    },
+    {
+      "object_id": "33457",
+      "category": "Furniture",
+      "grid_png": "33457_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": true,
+      "latency_sec": 7.13,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_revolute"
+      ],
+      "caption": {
+        "category": "Furniture",
+        "summary": "A segmented 3D model of a desk with distinct parts color-coded.",
+        "geometry": "The desk has a rectangular shape with a cabinet, drawers, and legs. The board is the largest part, followed by the cabinet and drawers.",
+        "appearance": "The desk is color-coded with back_panel in blue, board in orange, bottom_panel in purple, cabinet_door_surface in green, drawer_back in yellow, drawer_bottom in red, drawer_front in blue, drawer_side in green, handle in purple, and leg in orange.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "drawer_front",
+            "joint_type": "prismatic",
+            "motion": "slides in and out",
+            "plausible_edit": "The drawer_front can be moved along the drawer_side",
+            "implausible_edit": "The drawer_front cannot be rotated"
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Increase the size of the drawer_back to make it more spacious",
+          "appearance": "Change the color of the drawer_side to match the drawer_front",
+          "articulation": "Add a revolute joint to the handle to allow rotation"
+        }
+      }
+    },
+    {
+      "object_id": "10620",
+      "category": "Home Appliance",
+      "grid_png": "10620_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": false,
+      "latency_sec": 6.58,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_revolute"
+      ],
+      "caption": {
+        "category": "Home Appliance",
+        "summary": "A segmented 3D object resembling a refrigerator with a door and frame.",
+        "geometry": "The object has a rectangular shape with a door in the front, a frame surrounding the door, and a handle on the door.",
+        "appearance": "The door is blue, the frame is green, and the handle is red.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "handle",
+            "joint_type": "prismatic",
+            "motion": "The handle can slide up and down on the door.",
+            "plausible_edit": "The handle can be moved up and down without affecting the structure.",
+            "implausible_edit": "The handle cannot be removed or detached from the door."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "The door can be resized or reshaped to fit different dimensions.",
+          "appearance": "The color of the door, frame, and handle can be changed to match different aesthetics.",
+          "articulation": "The handle can be moved up and down to adjust its position on the door."
+        }
+      }
+    },
+    {
+      "object_id": "11259",
+      "category": "Household Container",
+      "grid_png": "11259_grid.png",
+      "gt_has_revolute": false,
+      "gt_has_prismatic": true,
+      "latency_sec": 6.69,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_prismatic"
+      ],
+      "caption": {
+        "category": "Household Container",
+        "summary": "A segmented 3D household container with a bottom, box, and cover lid, color-coded for parts.",
+        "geometry": "The container has a wide, flat bottom, a box-shaped central part, and a lid that covers the top.",
+        "appearance": "The container is composed of three parts: the bottom (blue), the box (orange), and the lid (green).",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "cover_lid",
+            "joint_type": "fixed",
+            "motion": "The lid is fixed to the container and does not move.",
+            "plausible_edit": "The lid can be removed and replaced.",
+            "implausible_edit": "The lid cannot be detached from the container."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "The container could be resized or reshaped to fit different storage needs.",
+          "appearance": "The color of the parts could be changed to match a specific design aesthetic.",
+          "articulation": "The lid could be made adjustable to allow for different levels of closure."
+        }
+      }
+    },
+    {
+      "object_id": "12231",
+      "category": "Household Object",
+      "grid_png": "12231_grid.png",
+      "gt_has_revolute": false,
+      "gt_has_prismatic": true,
+      "latency_sec": 7.29,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_prismatic"
+      ],
+      "caption": {
+        "category": "Household Object",
+        "summary": "A segmented 3D object with color-coded parts representing a container with a lid.",
+        "geometry": "The object has a rectangular shape with a lid on top, a bottom, and a frame. The proportions suggest it is a medium-sized container.",
+        "appearance": "The container bottom is purple, the container box is yellow, the cover lid is green, and the frame is blue. The surface appears smooth and uniform.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "cover_lid",
+            "joint_type": "revolute",
+            "motion": "The lid can rotate around the frame bottom.",
+            "plausible_edit": "The lid can be moved to open or close the container.",
+            "implausible_edit": "The lid cannot be removed from the container."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Adjust the size of the container bottom, box, and frame to change the container's capacity.",
+          "appearance": "Change the color of the parts to differentiate the container from other objects.",
+          "articulation": "Modify the joint type of the lid to allow for more complex movements, such as sliding or rotating around a different axis."
+        }
+      }
+    },
+    {
+      "object_id": "10584",
+      "category": "Household Utility Object",
+      "grid_png": "10584_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": false,
+      "latency_sec": 6.42,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_revolute"
+      ],
+      "caption": {
+        "category": "Container",
+        "summary": "A segmented 3D container with a cover lid, frame, and bottom.",
+        "geometry": "The container has a cylindrical shape with a slightly wider base and a cover lid on top. The frame is visible around the container.",
+        "appearance": "The container is color-coded with a green cover lid, a blue and purple bottom, and a mix of yellow, orange, and red for the main body.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "cover_lid",
+            "joint_type": "fixed",
+            "motion": "cannot move",
+            "plausible_edit": "removing the cover lid to open the container",
+            "implausible_edit": "physically impossible to move the cover lid"
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Remove the cover lid to open the container.",
+          "appearance": "Change the color of the bottom to a single color.",
+          "articulation": "Add a revolute joint to the cover lid to allow it to open and close."
+        }
+      }
+    },
+    {
+      "object_id": "14563",
+      "category": "Lighting Device",
+      "grid_png": "14563_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": false,
+      "latency_sec": 7.5,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_revolute"
+      ],
+      "caption": {
+        "category": "Lighting Device",
+        "summary": "A 3D model of a lighting device with a lamp base, lamp shade, and light bulb.",
+        "geometry": "The lamp base is cylindrical and slightly larger than the lamp shade, which is conical. The light bulb is smaller and located inside the lamp shade.",
+        "appearance": "The lamp base and lamp shade are blue, while the light bulb is green.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "lamp shade",
+            "joint_type": "fixed",
+            "motion": "The lamp shade is fixed to the lamp base and cannot move independently.",
+            "plausible_edit": "The lamp shade can be made adjustable to change the angle of light emission.",
+            "implausible_edit": "The lamp shade cannot be made to rotate independently of the lamp base."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "The lamp base could be made taller or shorter, and the lamp shade could be made wider or narrower.",
+          "appearance": "The lamp base and lamp shade could be made of different materials or colors, and the light bulb could be changed to a different color or type.",
+          "articulation": "The lamp shade could be made adjustable to change the angle of light emission."
+        }
+      }
+    },
+    {
+      "object_id": "13491",
+      "category": "Lighting Fixture",
+      "grid_png": "13491_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": false,
+      "latency_sec": 6.26,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_revolute"
+      ],
+      "caption": {
+        "category": "Lighting Fixture",
+        "summary": "A lighting fixture with a lamp base, lamp shade, cord, and light bulb, shown in four views.",
+        "geometry": "The fixture has a spherical lamp base with a central light bulb, a cylindrical cord connecting the base to the lamp shade, and a lamp shade on top.",
+        "appearance": "The lamp base is purple, the light bulb is yellow, the cord is blue and orange, and the lamp shade is green.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "lamp shade",
+            "joint_type": "fixed",
+            "motion": "cannot move",
+            "plausible_edit": "Cannot edit the lamp shade to move.",
+            "implausible_edit": "Cannot edit the lamp shade to move."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Cannot edit the geometry of the lamp shade.",
+          "appearance": "Cannot edit the color of the lamp shade.",
+          "articulation": "Cannot edit the articulation of the lamp shade."
+        }
+      }
+    },
+    {
+      "object_id": "153",
+      "category": "Plumbing Fixture",
+      "grid_png": "153_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": false,
+      "latency_sec": 6.6,
+      "json_valid": true,
+      "escalate_to_gemini": false,
+      "escalation_reasons": [],
+      "caption": {
+        "category": "Plumbing Fixture",
+        "summary": "A segmented 3D object resembling a faucet, with a blue handle, a green body, and an orange tube.",
+        "geometry": "The object has a vertical support, a tube, and a handle. The handle is attached to the tube and the vertical support.",
+        "appearance": "The object is composed of small, colored particles. The handle is blue, the body is green, and the tube is orange.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "handle",
+            "joint_type": "revolute",
+            "motion": "rotates around the vertical support",
+            "plausible_edit": "The handle can be rotated around the vertical support.",
+            "implausible_edit": "The handle cannot be moved independently of the vertical support."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "The handle can be moved independently of the vertical support.",
+          "appearance": "The handle can be changed to a different color or material.",
+          "articulation": "The handle can be made to rotate around the vertical support."
+        }
+      }
+    },
+    {
+      "object_id": "41510",
+      "category": "Storage Furniture",
+      "grid_png": "41510_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": true,
+      "latency_sec": 6.24,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_revolute"
+      ],
+      "caption": {
+        "category": "Storage Furniture",
+        "summary": "A segmented 3D object resembling a cabinet with various parts color-coded.",
+        "geometry": "The object has a cubic shape with a central compartment and multiple side panels.",
+        "appearance": "The object features different colors for various parts, such as blue for the top panel, red for the base, and green for the drawer front.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "drawer_front",
+            "joint_type": "prismatic",
+            "motion": "slides horizontally",
+            "plausible_edit": "The drawer front can be moved horizontally to open and close the drawer.",
+            "implausible_edit": "The drawer front cannot be moved vertically or rotated."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Adjust the size and position of the drawer front to fit the drawer.",
+          "appearance": "Change the color of the drawer front to match the drawer's color scheme.",
+          "articulation": "Modify the joint type to allow horizontal sliding motion."
+        }
+      }
+    },
+    {
+      "object_id": "6568",
+      "category": "Timekeeping Device",
+      "grid_png": "6568_grid.png",
+      "gt_has_revolute": false,
+      "gt_has_prismatic": false,
+      "latency_sec": 7.28,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "movable_mismatch"
+      ],
+      "caption": {
+        "category": "Timekeeping Device",
+        "summary": "A segmented 3D object resembling a timekeeping device with a frame and surface parts.",
+        "geometry": "The object has an oval shape with a thicker frame and a thinner surface, resembling a clock face.",
+        "appearance": "The frame is blue, and the surface is orange, with a smooth surface texture.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "frame",
+            "joint_type": "fixed",
+            "motion": "cannot move",
+            "plausible_edit": "The frame cannot be edited to move as it is fixed.",
+            "implausible_edit": "Physically impossible to edit the frame to move."
+          },
+          {
+            "part": "surface",
+            "joint_type": "fixed",
+            "motion": "cannot move",
+            "plausible_edit": "The surface cannot be edited to move as it is fixed.",
+            "implausible_edit": "Physically impossible to edit the surface to move."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Cannot edit the geometry as it is fixed.",
+          "appearance": "Cannot edit the appearance as it is fixed.",
+          "articulation": "Cannot edit the articulation as it is fixed."
+        }
+      }
+    },
+    {
+      "object_id": "6638",
+      "category": "WallClock",
+      "grid_png": "6638_grid.png",
+      "gt_has_revolute": false,
+      "gt_has_prismatic": false,
+      "latency_sec": 6.95,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "movable_mismatch"
+      ],
+      "caption": {
+        "category": "Decorative Object",
+        "summary": "A 3D object resembling a flower or a starburst with blue segments and a central core.",
+        "geometry": "The object has a central core with multiple segments radiating outward, each segment consisting of a series of blue dots.",
+        "appearance": "The segments are blue dots, and the central core is also blue with a matte finish.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "Segments",
+            "joint_type": "prismatic",
+            "motion": "The segments can move independently of each other, allowing the object to change shape.",
+            "plausible_edit": "Changing the length of the segments to vary the object's size.",
+            "implausible_edit": "Changing the segments to be rigidly connected, as they are currently free to move."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Increase or decrease the number of segments to change the object's complexity.",
+          "appearance": "Change the color of the segments or the central core to alter the object's visual appearance.",
+          "articulation": "Make the segments rigidly connected to prevent them from moving independently."
+        }
+      }
+    },
+    {
+      "object_id": "12477",
+      "category": "Waste Container",
+      "grid_png": "12477_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": false,
+      "latency_sec": 6.13,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_revolute"
+      ],
+      "caption": {
+        "category": "Waste Container",
+        "summary": "A segmented 3D waste container with distinct parts color-coded.",
+        "geometry": "The container has a bottom, box, and lid, with each part occupying a specific section of the container.",
+        "appearance": "The container is composed of three parts: a blue bottom, a green box, and a red lid, with each part having a matte finish.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "cover_lid",
+            "joint_type": "fixed",
+            "motion": "The lid is fixed and does not move.",
+            "plausible_edit": "The lid can be removed or replaced.",
+            "implausible_edit": "The lid cannot be removed or replaced."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "The container could be resized or repositioned.",
+          "appearance": "The color and material of the container parts could be changed.",
+          "articulation": "The lid could be made movable or fixed."
+        }
+      }
+    },
+    {
+      "object_id": "9032",
+      "category": "Architectural Component",
+      "grid_png": "9032_grid.png",
+      "gt_has_revolute": false,
+      "gt_has_prismatic": true,
+      "latency_sec": 7.49,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_prismatic"
+      ],
+      "caption": {
+        "category": "Architectural Component",
+        "summary": "A segmented 3D object resembling a door with distinct parts color-coded.",
+        "geometry": "The object has a rectangular frame with two vertical panels and a horizontal panel, forming a door shape.",
+        "appearance": "The outside frame is blue, the surface boards are orange, and the panels are transparent.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "outside_frame",
+            "joint_type": "fixed",
+            "motion": "cannot move",
+            "plausible_edit": "cannot edit the joint type to revolute or prismatic",
+            "implausible_edit": "cannot edit the joint type to fixed"
+          },
+          {
+            "part": "surface_board",
+            "joint_type": "fixed",
+            "motion": "cannot move",
+            "plausible_edit": "cannot edit the joint type to revolute or prismatic",
+            "implausible_edit": "cannot edit the joint type to fixed"
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Cannot edit the geometry due to the fixed joint type.",
+          "appearance": "Cannot edit the appearance due to the fixed joint type.",
+          "articulation": "Cannot edit the articulation due to the fixed joint type."
+        }
+      }
+    },
+    {
+      "object_id": "12836",
+      "category": "ComputerPeripheral",
+      "grid_png": "12836_grid.png",
+      "gt_has_revolute": false,
+      "gt_has_prismatic": true,
+      "latency_sec": 5.52,
+      "json_valid": true,
+      "escalate_to_gemini": false,
+      "escalation_reasons": [],
+      "caption": {
+        "category": "ComputerPeripheral",
+        "summary": "A 3D model of a computer keyboard with segmented parts.",
+        "geometry": "The keyboard has a rectangular shape with a blue base and orange keys.",
+        "appearance": "The keyboard has a matte finish with blue and orange parts.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "keys",
+            "joint_type": "prismatic",
+            "motion": "The keys can be lifted or lowered.",
+            "plausible_edit": "Adding a hinge to the keys to allow lifting.",
+            "implausible_edit": "Attaching the keys to a rotating mechanism."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Remove the blue base and replace it with a transparent material.",
+          "appearance": "Change the orange keys to a metallic finish.",
+          "articulation": "Add a hinge to the keys to allow lifting."
+        }
+      }
+    },
+    {
+      "object_id": "4204",
+      "category": "Container",
+      "grid_png": "4204_grid.png",
+      "gt_has_revolute": false,
+      "gt_has_prismatic": true,
+      "latency_sec": 7.11,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_prismatic"
+      ],
+      "caption": {
+        "category": "Container",
+        "summary": "A 3D container with a lid, segmented into distinct parts.",
+        "geometry": "The container has a cylindrical shape with a wider base and a narrower top, resembling a bottle. The lid is a flat, circular piece that fits snugly on top of the container.",
+        "appearance": "The container is transparent with a blue color for the main body and a red color for the lid. The lid has a slightly darker shade of red compared to the container.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "Lid",
+            "joint_type": "fixed",
+            "motion": "The lid is fixed to the container and cannot be moved independently.",
+            "plausible_edit": "The lid can be removed and replaced.",
+            "implausible_edit": "The lid cannot be detached from the container."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "The container could be resized to a different shape or size.",
+          "appearance": "The colors of the container and lid could be changed to different shades or materials.",
+          "articulation": "The lid could be made to open and close, allowing for a more interactive design."
+        }
+      }
+    },
+    {
+      "object_id": "10893",
+      "category": "Cutting Tool",
+      "grid_png": "10893_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": false,
+      "latency_sec": 9.11,
+      "json_valid": true,
+      "escalate_to_gemini": false,
+      "escalation_reasons": [],
+      "caption": {
+        "category": "Cutting Tool",
+        "summary": "A segmented 3D model of a pair of scissors with color-coded parts.",
+        "geometry": "The scissors have a blue blade and handle, with orange segments representing the screw.",
+        "appearance": "The blade and handle are blue, the screw is orange, and the surface appears smooth.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "blade",
+            "joint_type": "fixed",
+            "motion": "cannot move independently",
+            "plausible_edit": "cannot edit blade to move independently",
+            "implausible_edit": "cannot edit blade to move independently"
+          },
+          {
+            "part": "handle",
+            "joint_type": "fixed",
+            "motion": "cannot move independently",
+            "plausible_edit": "cannot edit handle to move independently",
+            "implausible_edit": "cannot edit handle to move independently"
+          },
+          {
+            "part": "screw",
+            "joint_type": "revolute",
+            "motion": "rotates around the axis",
+            "plausible_edit": "can edit screw to rotate around the axis",
+            "implausible_edit": "cannot edit screw to move in a way that would cause the scissors to open or close"
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Can edit the segments to change the shape of the scissors.",
+          "appearance": "Can change the color and material of the segments.",
+          "articulation": "Can edit the screw to allow it to rotate, enabling the scissors to open and close."
+        }
+      }
+    },
+    {
+      "object_id": "10383",
+      "category": "ElectronicDevice",
+      "grid_png": "10383_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": false,
+      "latency_sec": 6.69,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_revolute"
+      ],
+      "caption": {
+        "category": "ElectronicDevice",
+        "summary": "A 3D model of a laptop with distinct parts color-coded.",
+        "geometry": "The laptop has a rectangular base frame, a keyboard, a screen, and a screen frame. The screen and keyboard are positioned on the base frame.",
+        "appearance": "The base frame is blue, the keyboard is orange, the screen is green, and the screen frame is purple.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "keyboard",
+            "joint_type": "prismatic",
+            "motion": "The keyboard can slide up and down on the base frame.",
+            "plausible_edit": "The keyboard can be moved up and down along the prismatic joint.",
+            "implausible_edit": "The keyboard cannot be rotated or tilted."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "The keyboard can be moved up and down along the prismatic joint.",
+          "appearance": "The keyboard color can be changed to a different shade of orange.",
+          "articulation": "The keyboard can be made to slide up and down on the base frame."
+        }
+      }
+    },
+    {
+      "object_id": "33810",
+      "category": "Furniture",
+      "grid_png": "33810_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": true,
+      "latency_sec": 6.21,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_revolute"
+      ],
+      "caption": {
+        "category": "furniture",
+        "summary": "A segmented 3D model of a desk with distinct parts color-coded.",
+        "geometry": "The desk has a rectangular shape with a back panel, board, bottom panel, cabinet doors, drawers, and feet.",
+        "appearance": "The desk features a mix of colors including red, blue, green, and purple, representing different parts.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "drawer",
+            "joint_type": "prismatic",
+            "motion": "slides horizontally",
+            "plausible_edit": "Adding a handle to the drawer front for easier opening",
+            "implausible_edit": "Removing the drawer side, as it is essential for the drawer to function"
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Remove the drawer side to make the drawer movable",
+          "appearance": "Change the color of the drawer front to match the rest of the desk",
+          "articulation": "Add a handle to the drawer front for easier opening"
+        }
+      }
+    },
+    {
+      "object_id": "12085",
+      "category": "Home Appliance",
+      "grid_png": "12085_grid.png",
+      "gt_has_revolute": false,
+      "gt_has_prismatic": true,
+      "latency_sec": 6.84,
+      "json_valid": true,
+      "escalate_to_gemini": false,
+      "escalation_reasons": [],
+      "caption": {
+        "category": "Home Appliance",
+        "summary": "A segmented 3D object resembling a home appliance with a blue frame, red dots, and a green handle.",
+        "geometry": "The object has a cubic shape with a slightly protruding front section. The frame is blue, the dots are red, and the handle is green.",
+        "appearance": "The frame is blue with a matte finish, the dots are red with a glossy finish, and the handle is green with a matte finish.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "handle",
+            "joint_type": "prismatic",
+            "motion": "The handle can slide up and down along the frame",
+            "plausible_edit": "The handle can be moved up and down without affecting the structure",
+            "implausible_edit": "The handle cannot be detached from the frame"
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "The object could be resized to fit different spaces",
+          "appearance": "The colors and finishes could be changed to match different aesthetics",
+          "articulation": "The handle could be made more flexible to allow for easier movement"
+        }
+      }
+    },
+    {
+      "object_id": "1986",
+      "category": "Plumbing Fixture",
+      "grid_png": "1986_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": false,
+      "latency_sec": 6.45,
+      "json_valid": true,
+      "escalate_to_gemini": false,
+      "escalation_reasons": [],
+      "caption": {
+        "category": "Plumbing Fixture",
+        "summary": "A 3D model of a faucet with distinct parts color-coded.",
+        "geometry": "The faucet has a horizontal support, a surface base, a switch, a tube, and a vertical support.",
+        "appearance": "The horizontal support is yellow, the surface base is orange, the switch is blue, the tube is purple, and the vertical support is green.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "switch",
+            "joint_type": "revolute",
+            "motion": "The switch can rotate around the vertical support.",
+            "plausible_edit": "The switch can be moved to different positions.",
+            "implausible_edit": "The switch cannot be moved to a position where it is not aligned with the tube."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Adjust the position of the switch to change the flow of water.",
+          "appearance": "Change the color of the switch to a different color.",
+          "articulation": "Allow the switch to rotate freely around the vertical support."
+        }
+      }
+    },
+    {
+      "object_id": "45332",
+      "category": "Storage Furniture",
+      "grid_png": "45332_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": true,
+      "latency_sec": 7.59,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_revolute"
+      ],
+      "caption": {
+        "category": "Storage Furniture",
+        "summary": "A segmented 3D object with distinct parts color-coded for analysis.",
+        "geometry": "The object has a rectangular shape with a back panel, base side panels, bottom panel, cabinet door surface, drawer back, drawer bottom, drawer front, drawer side, frame horizontal bar, and frame vertical bar.",
+        "appearance": "The parts are color-coded: back_panel (blue), base_side_panel (yellow), bottom_panel (orange), cabinet_door_surface (purple), drawer_back (red), drawer_bottom (green), drawer_front (cyan), drawer_side (magenta), frame_horizontal_bar (blue), frame_vertical_bar (yellow).",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "drawer_front",
+            "joint_type": "prismatic",
+            "motion": "slides horizontally",
+            "plausible_edit": "The drawer front can be moved horizontally along the drawer side.",
+            "implausible_edit": "The drawer front cannot be moved vertically or rotated."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Adjust the position of the drawer_front along the drawer_side.",
+          "appearance": "Change the color of the drawer_front to a different color.",
+          "articulation": "Allow the drawer_front to slide horizontally along the drawer_side."
+        }
+      }
+    },
+    {
+      "object_id": "6953",
+      "category": "Timekeeping Device",
+      "grid_png": "6953_grid.png",
+      "gt_has_revolute": false,
+      "gt_has_prismatic": false,
+      "latency_sec": 6.18,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "movable_mismatch"
+      ],
+      "caption": {
+        "category": "Timekeeping Device",
+        "summary": "A segmented 3D object resembling a timekeeping device with a central red core and blue outer shell.",
+        "geometry": "The object has a roughly spherical shape with a central core and an outer shell.",
+        "appearance": "The central core is red, and the outer shell is blue. The surface appears to be smooth.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "Surface",
+            "joint_type": "fixed",
+            "motion": "The surface remains stationary relative to the core.",
+            "plausible_edit": "Changing the surface's material to a different color or texture.",
+            "implausible_edit": "Physically impossible to change the surface's shape or add a moving part."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "No specific geometric edits are needed.",
+          "appearance": "Change the color of the surface to a different color or add a texture.",
+          "articulation": "No physically plausible articulation edits are needed."
+        }
+      }
+    },
+    {
+      "object_id": "12902",
+      "category": "ComputerPeripheral",
+      "grid_png": "12902_grid.png",
+      "gt_has_revolute": false,
+      "gt_has_prismatic": true,
+      "latency_sec": 6.91,
+      "json_valid": true,
+      "escalate_to_gemini": false,
+      "escalation_reasons": [],
+      "caption": {
+        "category": "ComputerPeripheral",
+        "summary": "A 3D model of a computer keyboard with segmented parts.",
+        "geometry": "The keyboard has a rectangular shape with a flat top surface. The keys are arranged in a grid pattern.",
+        "appearance": "The keyboard is composed of two main colors: blue and orange. The blue parts are the frame and the orange parts are the keys.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "keys",
+            "joint_type": "prismatic",
+            "motion": "The keys can move up and down.",
+            "plausible_edit": "Adding a hinge to the keys to allow them to move up and down.",
+            "implausible_edit": "Attaching the keys to the frame with a revolute joint, as this would prevent them from moving up and down."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Remove the grid pattern and replace it with a solid surface.",
+          "appearance": "Change the color of the keys to a more uniform shade of orange.",
+          "articulation": "Remove the prismatic joint and replace it with a fixed joint to prevent the keys from moving."
+        }
+      }
+    },
+    {
+      "object_id": "10894",
+      "category": "Cutting Tool",
+      "grid_png": "10894_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": false,
+      "latency_sec": 8.61,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_revolute"
+      ],
+      "caption": {
+        "category": "Cutting Tool",
+        "summary": "A segmented 3D object resembling a pair of scissors with color-coded parts.",
+        "geometry": "The object has a symmetrical shape with two blades and two handles.",
+        "appearance": "The blades are blue and the handles are orange.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "Blades",
+            "joint_type": "fixed",
+            "motion": "The blades are fixed to the handles and cannot move relative to each other.",
+            "plausible_edit": "Changing the joint type to revolute would allow the blades to rotate.",
+            "implausible_edit": "Changing the joint type to prismatic would make the object look like a pair of pliers."
+          },
+          {
+            "part": "Handles",
+            "joint_type": "fixed",
+            "motion": "The handles are fixed to the blades and cannot move relative to each other.",
+            "plausible_edit": "Changing the joint type to revolute would allow the handles to rotate.",
+            "implausible_edit": "Changing the joint type to prismatic would make the object look like a pair of pliers."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "To edit the geometry, change the shape of the blades or handles.",
+          "appearance": "To edit the appearance, change the color of the blades or handles.",
+          "articulation": "To edit the articulation, change the joint type from fixed to revolute."
+        }
+      }
+    },
+    {
+      "object_id": "10915",
+      "category": "ElectronicDevice",
+      "grid_png": "10915_grid.png",
+      "gt_has_revolute": true,
+      "gt_has_prismatic": false,
+      "latency_sec": 5.75,
+      "json_valid": true,
+      "escalate_to_gemini": true,
+      "escalation_reasons": [
+        "missed_revolute"
+      ],
+      "caption": {
+        "category": "ElectronicDevice",
+        "summary": "A 3D model of a laptop with distinct parts color-coded.",
+        "geometry": "The laptop has a rectangular base frame, a screen frame, a keyboard, and a screen.",
+        "appearance": "The base frame is orange, the screen frame is green, the keyboard is blue, and the screen is purple.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "keyboard",
+            "joint_type": "prismatic",
+            "motion": "The keyboard can slide up and down.",
+            "plausible_edit": "The keyboard can be extended or retracted.",
+            "implausible_edit": "The keyboard cannot be rotated or tilted."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Increase the size of the keyboard.",
+          "appearance": "Change the color of the keyboard to a different shade of blue.",
+          "articulation": "Allow the keyboard to rotate."
+        }
+      }
+    },
+    {
+      "object_id": "20555",
+      "category": "Furniture",
+      "grid_png": "20555_grid.png",
+      "gt_has_revolute": false,
+      "gt_has_prismatic": true,
+      "latency_sec": 7.34,
+      "json_valid": true,
+      "escalate_to_gemini": false,
+      "escalation_reasons": [],
+      "caption": {
+        "category": "Furniture",
+        "summary": "A segmented 3D object with distinct parts color-coded, showing a table-like structure with a top panel, legs, and drawers.",
+        "geometry": "The object has a rectangular top panel, four legs, and two drawers. The proportions suggest a standard table structure.",
+        "appearance": "The top panel is green, the legs are blue, the drawers are orange, and the drawer sides are purple. The surface appears smooth and uniform.",
+        "has_movable_parts": true,
+        "articulation": [
+          {
+            "part": "drawer",
+            "joint_type": "prismatic",
+            "motion": "The drawer can slide in and out along the drawer side.",
+            "plausible_edit": "Adding a handle to the drawer front for easier access.",
+            "implausible_edit": "Attaching a wheel to the drawer side for rolling motion, as it would not be physically possible for a drawer to roll."
+          }
+        ],
+        "edit_instructions": {
+          "geometry": "Remove the drawer back and add a drawer front with a handle.",
+          "appearance": "Change the drawer color to a neutral tone and add a texture to simulate wood grain.",
+          "articulation": "Add a handle to the drawer front for easier access."
+        }
+      }
+    }
+  ]
+}

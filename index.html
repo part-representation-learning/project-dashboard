@@ -60,8 +60,8 @@
       <div class="summary-strip" id="summary-strip">
         <div class="summary-cell">
           <div class="summary-label">Completed 25-epoch runs</div>
-          <div class="summary-value" id="kpi-completed">12 / 13</div>
-          <div class="summary-sub">1 follow-up (E9c) running</div>
+          <div class="summary-value" id="kpi-completed">13 / 13</div>
+          <div class="summary-sub">All 13 PartNet 10K ablations complete</div>
         </div>
         <div class="summary-cell">
           <div class="summary-label">Best unlabeled mIoU (Auto-K)</div>
@@ -256,7 +256,7 @@
               <button class="chip-btn active" data-preset="trio">Key Trio</button>
               <button class="chip-btn" data-preset="norm">Normalization &amp; Update</button>
               <button class="chip-btn" data-preset="compact">Parameter Reduction</button>
-              <button class="chip-btn" data-preset="all">All Completed (12)</button>
+              <button class="chip-btn" data-preset="all">All Completed (13)</button>
             </div>
           </div>
           <div class="toggle-checks" id="gallery-variant-checks"></div>
@@ -383,17 +383,17 @@
         <div class="section-head">
           <div>
             <h2>Preferred Architecture Going Forward</h2>
-            <p class="lead">Two operating points emerge from the 10K PartNet sweep. Final selection for 100K scaling awaits the three follow-up runs currently finishing on Slurm (adding slot self-attention, pairing BiCo with Shared-W, and testing weight-free cosine with Point MLP).</p>
+            <p class="lead">All 13 PartNet 10K ablations are complete. Two primary operating points emerge for 100K scaling: kNN-free Linear + Shared-W (<code>E7</code> / <code>E9a</code>) and BiCo + Shared-W (<code>E9b</code>), alongside weight-free <code>E9c</code> as a compact baseline.</p>
           </div>
         </div>
 
         <div class="blueprint-grid">
           <div class="blueprint-card is-primary">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <h3 style="margin:0;">Default Pareto Blueprint</h3>
+              <h3 style="margin:0;">Default Pareto Blueprint (E7 / E9a)</h3>
               <span class="tag tag-recommended">Recommended</span>
             </div>
-            <p style="margin:6px 0 0;font-size:13.5px;color:var(--ink-2);">Linear Modal Fusion + Shared-W Slot-Axis Softmax + Point Broadcast + 2&times; Point MLP + Sigmoid Mask Head.</p>
+            <p style="margin:6px 0 0;font-size:13.5px;color:var(--ink-2);">Linear Modal Fusion + Shared-W Slot-Axis Softmax + Point Broadcast + 2&times; Point MLP + Sigmoid Mask Head (add Slot SA for <code>E9a</code>).</p>
             <div class="blueprint-kv">
               <div>
                 <div class="kv-label">10K (3L)</div>
@@ -408,30 +408,30 @@
                 <div class="kv-val delta-pos">&minus;69.7%</div>
               </div>
             </div>
-            <p style="margin:0;font-size:13.5px;color:var(--ink-2);">Best unlabeled (<strong>0.784</strong>, +0.023 vs. Baseline) and relaxed mIoU (<strong>0.762</strong>, +0.013), eliminating the 16-NN BiCo graph bottleneck at fusion time and dropping training VRAM to 4.5 GiB on 10K PartNet.</p>
+            <p style="margin:0;font-size:13.5px;color:var(--ink-2);"><code>E7</code> leads unlabeled (<strong>0.784</strong>, +0.023 vs. <code>E0</code>) and relaxed mIoU (<strong>0.762</strong>) in <strong>3.92 ms</strong> / <strong>369.7 MB</strong>. Restoring Slot SA (<code>E9a</code>, 20.14M, &minus;47.6%; 42.53M at 100K 7L) reaches 0.773 / 0.596 / 0.759 Auto-K and leads GT-K unlabeled (<strong>0.774</strong>) and relaxed (<strong>0.758</strong>) in <strong>5.00 ms</strong> / 412.9 MB. Weight-free <code>E9c</code> (11.28M, &minus;70.7%, <strong>3.41 ms</strong> / 344.9 MB) also beats <code>E0</code> on Auto-K unlabeled (0.766 vs. 0.761).</p>
           </div>
 
           <div class="blueprint-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <h3 style="margin:0;">Max Label-Aware Blueprint</h3>
+              <h3 style="margin:0;">Max Label-Aware Blueprint (E9b)</h3>
               <span class="tag tag-neutral">Accuracy ceiling</span>
             </div>
-            <p style="margin:6px 0 0;font-size:13.5px;color:var(--ink-2);">BiCo Fusion + Separate Q/K/V Slot-Axis Softmax + Point Broadcast + 2&times; Point MLP + Slot SA/FFN + Sigmoid Head.</p>
+            <p style="margin:6px 0 0;font-size:13.5px;color:var(--ink-2);">BiCo Fusion + Shared-W Slot-Axis Softmax + Point Broadcast + 2&times; Point MLP + Sigmoid Mask Head.</p>
             <div class="blueprint-kv">
               <div>
                 <div class="kv-label">10K (3L)</div>
-                <div class="kv-val">45.56M</div>
+                <div class="kv-val">18.97M</div>
               </div>
               <div>
                 <div class="kv-label">100K (7L)</div>
-                <div class="kv-val">98.50M</div>
+                <div class="kv-val">36.47M</div>
               </div>
               <div>
                 <div class="kv-label">vs. 100K Ref</div>
-                <div class="kv-val delta-neg">+14.8%</div>
+                <div class="kv-val delta-pos">&minus;57.5%</div>
               </div>
             </div>
-            <p style="margin:0;font-size:13.5px;color:var(--ink-2);">Achieves highest strict label-aware mIoU (<strong>0.600</strong> Auto-K, <strong>0.595</strong> Oracle-K). Candidate ceiling if the pending follow-up combining Linear + Shared-W + Point MLP + Slot SA does not close the +0.014 label gap.</p>
+            <p style="margin:0;font-size:13.5px;color:var(--ink-2);">Replaces <code>E2b</code> (45.56M) as the strict label-aware ceiling: ties #1 Auto-K label-aware (<strong>0.600</strong>) while beating <code>E2b</code> on unlabeled (0.772 vs. 0.768) and relaxed (0.761 vs. 0.757) at <strong>2.4&times; fewer parameters</strong> (16.65 ms, 1658.4 MB due to BiCo 16-NN).</p>
           </div>
         </div>
       </div>
@@ -1128,6 +1128,236 @@
         <p class="p2-sub">Target partlet highlighted in terracotta; untouched body/parts stay strictly frozen (<code>0.0000</code> drift). For door edits, green arrow marks source hinge and red arrow marks <code>G3</code> edited hinge.</p>
         <div class="p2-gallery-grid" id="p2-edit-gallery"></div>
       </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Physical Priors &amp; Impossible-Edit Refusal (3 Tiers)</h2>
+            <p class="lead">Proposed articulation edits pass through a fast learned filter, an analytical swept-collision and seam verifier, and a refusal gate that returns colliding part names plus certified alternatives. Evaluated on 776 held-out prompts (3,116 train prompts).</p>
+          </div>
+        </div>
+
+        <div class="tier-funnel-wrap">
+          <svg class="tier-funnel-svg" viewBox="0 0 900 132" role="img" aria-label="Three-tier physical feasibility funnel: Tier 3 learned filter, Tier 1 analytical sweep, Tier 2 refusal and certified alternatives">
+            <rect x="8" y="14" width="268" height="104" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+            <text x="24" y="38" font-size="11.5" font-weight="600" fill="#0f172a">Tier 3: PartletFeasibilityHead</text>
+            <text x="24" y="57" font-size="11" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">1.86M params | 0.0017 ms/query GPU</text>
+            <text x="24" y="77" font-size="11" fill="#475569">AUROC 0.9593 | Acc 90.3% | F1 0.836</text>
+            <text x="24" y="96" font-size="11" fill="#475569">95.2% refusal | free-ratio MAE 0.117</text>
+
+            <line x1="276" y1="66" x2="310" y2="66" stroke="#64748b" stroke-width="1.5" />
+            <polygon points="310,61 319,66 310,71" fill="#64748b" />
+
+            <rect x="320" y="14" width="268" height="104" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+            <text x="336" y="38" font-size="11.5" font-weight="600" fill="#0f172a">Tier 1: Swept-Collision &amp; Seam</text>
+            <text x="336" y="57" font-size="11" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">20 poses | 6.57 ms/query (r_col 2.5 cm)</text>
+            <text x="336" y="77" font-size="11" fill="#475569">pen_thresh 6% | tau_seam 14 cm</text>
+            <text x="336" y="96" font-size="11" fill="#475569">88.8% refusal | 100.0% detached catch</text>
+
+            <line x1="588" y1="66" x2="622" y2="66" stroke="#64748b" stroke-width="1.5" />
+            <polygon points="622,61 631,66 622,71" fill="#64748b" />
+
+            <rect x="632" y="14" width="260" height="104" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+            <text x="648" y="38" font-size="11.5" font-weight="600" fill="#0f172a">Tier 2: Refusal &amp; Certified Alts</text>
+            <text x="648" y="57" font-size="11" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Best-of-N projection + fallback</text>
+            <text x="648" y="77" font-size="11" fill="#475569">432 / 474 refused edits recovered</text>
+            <text x="648" y="96" font-size="11" fill="#0f172a" font-weight="600">91.1% certified alternative coverage</text>
+          </svg>
+        </div>
+
+        <h3 style="margin-top:20px;">Validation Breakdown by Prompt Bucket (n = 776)</h3>
+        <div class="table-scroll">
+          <table class="booktabs">
+            <thead>
+              <tr>
+                <th>Prompt bucket</th>
+                <th class="num">n</th>
+                <th>Expected</th>
+                <th class="num">Tier 1 refusal</th>
+                <th class="num">Tier 1 accept</th>
+                <th class="num">Tier 3 refusal</th>
+                <th class="num">Tier 3 accept</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>N1_drawer_rotate_collision</code></td>
+                <td class="num">158</td>
+                <td>Refuse</td>
+                <td class="num">86.7%</td>
+                <td class="num">13.3%</td>
+                <td class="num">86.7%</td>
+                <td class="num">13.3%</td>
+              </tr>
+              <tr>
+                <td><code>N2_inward_swing_collision</code></td>
+                <td class="num">109</td>
+                <td>Refuse</td>
+                <td class="num">78.0%</td>
+                <td class="num">22.0%</td>
+                <td class="num">77.1%</td>
+                <td class="num">22.9%</td>
+              </tr>
+              <tr>
+                <td><code>N3_sideways_or_detached</code></td>
+                <td class="num">267</td>
+                <td>Refuse</td>
+                <td class="num">94.4%</td>
+                <td class="num">5.6%</td>
+                <td class="num">94.0%</td>
+                <td class="num">6.0%</td>
+              </tr>
+              <tr>
+                <td><code>P1_gt_valid</code></td>
+                <td class="num">188</td>
+                <td>Accept</td>
+                <td class="num">41.0%</td>
+                <td class="num">59.0%</td>
+                <td class="num">37.2%</td>
+                <td class="num">62.8%</td>
+              </tr>
+              <tr>
+                <td><code>P2_valid_counterfactual</code></td>
+                <td class="num">54</td>
+                <td>Accept</td>
+                <td class="num">1.9%</td>
+                <td class="num">98.2%</td>
+                <td class="num">1.9%</td>
+                <td class="num">98.2%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="p2-note">Caveat on <code>P1_gt_valid</code> acceptance (59.0% Tier 1 / 62.8% Tier 3): train-set diagnostics show ground-truth revolute joints clear cleanly (63.9% feasible, 0.0% hard collision), whereas parallel sliding prismatic drawers trigger 72.4% false collision refusal because raw surface point clouds brush within the <code>2.5 cm</code> contact radius of cabinet walls. Replacing the point-cloud proxy with watertight mesh SDFs is the planned production fix for Tier 1.</p>
+
+        <h3 style="margin-top:20px;">Laptop &amp; Lid 270&deg; Clearance Audit (n = 7, median 225.0&deg;)</h3>
+        <div class="table-scroll">
+          <table class="booktabs">
+            <thead>
+              <tr>
+                <th>Object ID</th>
+                <th>Moving part</th>
+                <th class="num">Max free angle</th>
+                <th>Clears 270&deg;</th>
+                <th>Colliding parts</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>10915</code></td><td><code>screen</code></td><td class="num">90.0&deg;</td><td>No</td><td><code>base_frame, keyboard</code></td></tr>
+              <tr><td><code>10211</code></td><td><code>screen</code></td><td class="num">210.0&deg;</td><td>No</td><td><code>base_frame, keyboard</code></td></tr>
+              <tr><td><code>10383</code></td><td><code>screen</code></td><td class="num">210.0&deg;</td><td>No</td><td><code>base_frame, keyboard</code></td></tr>
+              <tr><td><code>11888</code></td><td><code>screen</code></td><td class="num">225.0&deg;</td><td>No</td><td><code>base_frame, keyboard</code></td></tr>
+              <tr><td><code>11030</code></td><td><code>screen</code></td><td class="num">232.5&deg;</td><td>No</td><td><code>base_frame, keyboard</code></td></tr>
+              <tr><td><code>12477</code></td><td><code>cover_lid</code></td><td class="num">255.0&deg;</td><td>Yes</td><td><code>container_box</code></td></tr>
+              <tr><td><code>10584</code></td><td><code>cover_lid</code></td><td class="num">262.5&deg;</td><td>Yes</td><td><code>container_box, frame_holistic</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top:20px;">Tier 1 &amp; Tier 2 Case Studies (Blender 4.0 Cycles)</h3>
+        <div class="joint-primer-grid">
+          <article class="joint-card">
+            <figure class="joint-fig">
+              <img src="assets/renders/phase2/feas_drawer_refused_alt.png" alt="Container lid 11259 refused X-rotation and certified prismatic +Y lift" loading="lazy" />
+            </figure>
+            <div class="joint-meta">
+              <div class="joint-title-row">
+                <h3>Container lid 11259</h3>
+                <span class="tag tag-neutral">Refused &rarr; Alt</span>
+              </div>
+              <div class="joint-tuple">Household Container | <code>cover_lid</code></div>
+              <p class="joint-caption">Refused X-rotation (90&deg;): 7.6% penetration into <code>container_box</code> (free span 0.05). Certified alternative: prismatic <code>+Y</code> lift (0.00&ndash;0.18 m).</p>
+            </div>
+          </article>
+          <article class="joint-card">
+            <figure class="joint-fig">
+              <img src="assets/renders/phase2/feas_laptop_clipped.png" alt="Laptop 10211 screen hinge clipped at 210 degrees" loading="lazy" />
+            </figure>
+            <div class="joint-meta">
+              <div class="joint-title-row">
+                <h3>Laptop 10211</h3>
+                <span class="tag tag-neutral">Clipped</span>
+              </div>
+              <div class="joint-tuple">ElectronicDevice | <code>screen</code></div>
+              <p class="joint-caption">Sweep clips at 210.0&deg; against <code>base_frame</code> and <code>keyboard</code>. Cannot satisfy a 270&deg; convertible-hinge edit without modifying chassis geometry.</p>
+            </div>
+          </article>
+          <article class="joint-card">
+            <figure class="joint-fig">
+              <img src="assets/renders/phase2/feas_door_certified.png" alt="Container lid 10584 certified upward X-hinge" loading="lazy" />
+            </figure>
+            <div class="joint-meta">
+              <div class="joint-title-row">
+                <h3>Container lid 10584</h3>
+                <span class="tag tag-recommended">Certified</span>
+              </div>
+              <div class="joint-tuple">Household Utility Object | <code>cover_lid</code></div>
+              <p class="joint-caption">Counterfactual upward X-hinge passes Tier 1 with <code>free_span_ratio = 1.0</code>, 0.0% penetration, and <code>seam_dist = 0.103</code>.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Hybrid VLM Captioning Pilot (Qwen2-VL-7B + Gemini Batch Ready)</h2>
+            <p class="lead">Four-view Blender 4.0 Cycles contact sheets run through local <code>Qwen/Qwen2-VL-7B-Instruct</code> on 32 diverse validation objects across 18 categories, escalating low-confidence articulation cases to a Gemini Batch API JSONL queue.</p>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="booktabs">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th class="num">Measured value</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>JSON valid rate</td><td class="num">100.0%</td><td>32 / 32 parsed cleanly</td></tr>
+              <tr><td>Full 3-axis coverage</td><td class="num">96.9%</td><td>31 / 32 cover geometry, appearance, and articulation</td></tr>
+              <tr><td>Movable-object accuracy</td><td class="num">87.5%</td><td>Binary movable vs. static agreement</td></tr>
+              <tr><td>Prismatic F1</td><td class="num">0.690</td><td>Exact <code>0.6897</code> across 32 objects</td></tr>
+              <tr><td>Revolute F1</td><td class="num">0.333</td><td>Exact <code>0.3333</code>; primary driver of Gemini escalation</td></tr>
+              <tr><td>Local latency (bf16)</td><td class="num">6.75 s / obj</td><td>20K est.: 37.5 h (1&times; RTX 6000 Ada) or 9.4 h (4&times;)</td></tr>
+              <tr><td>Hybrid escalation rate</td><td class="num">68.8%</td><td>22 / 32 queued in <code>gemini_batch_escalated.jsonl</code></td></tr>
+              <tr><td>Gemini 3.5 Flash-Lite Batch (20K est.)</td><td class="num">$4.78 / $6.95</td><td>Escalated 68.8% / all 20K objects (50% Batch discount)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="p2-note">Why hybrid escalation matters: local 7B captures structure and prismatic drawers reliably (100% valid JSON, 0.690 prismatic F1) but frequently misses revolute hinges or labels laptop keyboards as prismatic (0.333 revolute F1). Live Gemini API status: probing <code>GEMINI_API_KEY</code> returned <code>HTTP 402: prepayment credits depleted</code> across <code>gemini-2.5-flash-lite</code>, <code>gemini-3.1-flash-lite</code>, <code>gemini-3.5-flash-lite</code>, and <code>gemini-3.8-flash</code>. The 22-request Batch JSONL is exported and ready to submit once AI Studio credits are topped up.</p>
+
+        <div class="two-diagram-grid" style="margin-top:16px;">
+          <div class="diagram-card">
+            <h4>Laptop 10211 &mdash; 4-view contact sheet</h4>
+            <img class="caption-img" src="assets/renders/phase2/10211_grid.png" alt="Laptop 10211 four-view segmented point cloud contact sheet" loading="lazy" />
+            <div class="caption-meta-line">
+              <span class="tag tag-neutral">Escalated: missed_revolute</span>
+              <span class="mono" style="font-size:11.5px;color:var(--ink-3);">6.33 s</span>
+            </div>
+            <pre class="caption-json-box">category: "ElectronicDevice"
+gt: has_revolute=true, has_prismatic=false
+pred: part="keyboard", joint="prismatic"
+geometry: "rectangular base frame, keyboard, screen, screen frame"
+note: missed screen revolute hinge</pre>
+          </div>
+          <div class="diagram-card">
+            <h4>Storage cabinet 41510 &mdash; 4-view contact sheet</h4>
+            <img class="caption-img" src="assets/renders/phase2/41510_grid.png" alt="Storage cabinet 41510 four-view segmented point cloud contact sheet" loading="lazy" />
+            <div class="caption-meta-line">
+              <span class="tag tag-neutral">Escalated: missed_revolute</span>
+              <span class="mono" style="font-size:11.5px;color:var(--ink-3);">6.24 s</span>
+            </div>
+            <pre class="caption-json-box">category: "Storage Furniture"
+gt: has_revolute=true, has_prismatic=true
+pred: part="drawer_front", joint="prismatic" ("slides horizontally")
+geometry: "cubic shape with central compartment and side panels"
+note: caught drawer slide, missed door hinge</pre>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 4: ROADMAP -->
@@ -1190,7 +1420,7 @@
               <text x="320" y="84" text-anchor="middle" font-size="9.5" fill="#047857">Follows surface topology</text>
             </svg>
             <p>When BiCo local attention is kept, replace Euclidean 16-NN neighborhoods (which connect across narrow gaps such as chair slats or closed cabinet doors) with geodesic/face-adjacency neighborhoods computed from mesh connectivity.</p>
-            <div class="roadmap-meta">Gate: Compare against Linear Fusion + Shared-W after pending BiCo follow-up</div>
+            <div class="roadmap-meta">Verified: E9b (BiCo + Shared-W, 18.97M) ties #1 Auto-K label-aware (0.600) at 2.4&times; fewer params than E2b; mesh-graph neighborhoods target BiCo's 13.0 ms kNN cost</div>
           </article>
 
           <article class="roadmap-card">
@@ -1335,6 +1565,13 @@
           </div>
         </div>
         <div class="log-list">
+          <div class="log-entry">
+            <div class="log-date">2026-12-29</div>
+            <div class="log-body">
+              <h3>Completed 13/13 CATS ablations (E9c), 3-Tier Feasibility Engine &amp; Hybrid Captioning Pilot <span class="tag tag-recommended">Completed</span></h3>
+              <p>Final ablation <code>e9c_linear_cats_weightfree_mlp</code> (11.28M, &minus;70.7% vs. <code>E0</code>, job 284295) finished epoch 25/25 with Auto-K <strong>0.766 / 0.565 / 0.746</strong> (GT-K 0.750 / 0.549 / 0.729) in <strong>3.41 ms</strong> / <strong>344.9 MB</strong>, beating legacy <code>E0</code> (38.46M) on Auto-K unlabeled without any <code>W</code> projection. Completed all 13/13 runs and updated matched RTX 6000 Ada timings and 6 new Blender 4.0 Cycles gallery renders. On <a href="#generative" class="inline-tab-link" data-tab="generative">Generative Editing (Stage 3)</a>, added the 3-tier physical feasibility engine (776 val prompts: Tier 1 <code>88.8%</code> refusal at <code>6.57 ms</code>, Tier 2 <code>91.1%</code> certified alternative coverage = 432/474, Tier 3 <code>PartletFeasibilityHead</code> <code>AUROC 0.9593</code> and <code>95.2%</code> refusal at <code>0.0017 ms/query</code> GPU; noting <code>72.4%</code> false collision on raw point-cloud sliding drawers motivating watertight mesh SDFs) plus the 32-object hybrid VLM captioning pilot (<code>Qwen2-VL-7B-Instruct</code>: <code>100.0%</code> JSON valid, <code>96.9%</code> 3-axis coverage, <code>87.5%</code> movable acc, <code>0.690</code> prismatic F1, <code>0.333</code> revolute F1, <code>68.8%</code> escalation; 20K Gemini 3.5 Flash-Lite Batch est. <code>$4.78</code> escalated / <code>$6.95</code> full, paused on <code>HTTP 402</code> depleted credits).</p>
+            </div>
+          </div>
           <div class="log-entry">
             <div class="log-date">2026-12-29</div>
             <div class="log-body">
