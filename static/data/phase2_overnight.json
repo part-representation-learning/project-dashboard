@@ -536,7 +536,7 @@
       "exp_id": "g3_flow_part_masked_editor",
       "mode": "masked_edit_flow",
       "params": 16502674,
-      "elapsed_sec": 1.9,
+      "elapsed_sec": 2.2,
       "metrics": {
         "n_eval_pairs": 256,
         "n_art_pairs": 60,
@@ -563,6 +563,60 @@
         "geo_pose_mae": 3.7379614652987885e-10,
         "art_edit_axis_err_deg": 16.949911472888882,
         "geo_edit_3d_cd_l2": 2.5955394278298627e-08
+      }
+    },
+    {
+      "exp_id": "g5a_factorized_vae_b01",
+      "mode": "factorized_vae",
+      "params": 16117930,
+      "elapsed_sec": 252.2,
+      "metrics": {
+        "one_nna": 0.734375,
+        "cov": 0.4296875,
+        "mmd": 2.622962474822998,
+        "part_count_w1": 0.0,
+        "contact_rate_gen": 0.85546875,
+        "contact_rate_real": 0.99609375,
+        "sampling_ms_per_obj": 0.02204161137342453,
+        "val_loss": 0.07065672427415848,
+        "beta": 0.1,
+        "recon_mse": 0.032820633880380576,
+        "decoded_3d_cd_l2_sample": 0.13014008972095326,
+        "recon_3d_cd_l2": 0.020324030534538906,
+        "untouched_part_drift": 0.11390245698567014,
+        "untouched_axis_drift": 0.13806885744270403,
+        "geo_pose_mae": 0.13108740992159867,
+        "art_edit_axis_err_deg": 51.62365295270441,
+        "geo_edit_3d_cd_l2": 0.049530612595845014,
+        "n_eval_pairs": 256,
+        "n_art_pairs": 60
+      }
+    },
+    {
+      "exp_id": "g5b_factorized_vae_b10",
+      "mode": "factorized_vae",
+      "params": 16117930,
+      "elapsed_sec": 254.8,
+      "metrics": {
+        "one_nna": 0.6875,
+        "cov": 0.44921875,
+        "mmd": 2.315807342529297,
+        "part_count_w1": 0.0,
+        "contact_rate_gen": 0.90625,
+        "contact_rate_real": 0.99609375,
+        "sampling_ms_per_obj": 0.022063031792640686,
+        "val_loss": 0.18573302030563354,
+        "beta": 1.0,
+        "recon_mse": 0.07662531082456969,
+        "decoded_3d_cd_l2_sample": 0.09202882954559755,
+        "recon_3d_cd_l2": 0.0330235745277605,
+        "untouched_part_drift": 0.16530188368051313,
+        "untouched_axis_drift": 0.17282120026357006,
+        "geo_pose_mae": 0.17238791510272694,
+        "art_edit_axis_err_deg": 57.575275450067366,
+        "geo_edit_3d_cd_l2": 0.058035012290929444,
+        "n_eval_pairs": 256,
+        "n_art_pairs": 60
       }
     }
   ],
@@ -909,6 +963,54 @@
         ],
         "attr": "door_hinge_side_flip",
         "object_id": "10797",
+        "role": "pred"
+      },
+      {
+        "name": "edit_2_10797_base_depth_src",
+        "npz": "edit_2_10797_base_depth_src.npz",
+        "num_parts": 3,
+        "z_offset": 1.0826500844955445,
+        "radius": 0.018,
+        "highlight_idx": 0,
+        "arrows": [],
+        "attr": "base_depth",
+        "object_id": "10797",
+        "role": "src"
+      },
+      {
+        "name": "edit_2_10797_base_depth_pred",
+        "npz": "edit_2_10797_base_depth_pred.npz",
+        "num_parts": 3,
+        "z_offset": 1.0826500844955445,
+        "radius": 0.018,
+        "highlight_idx": 0,
+        "arrows": [],
+        "attr": "base_depth",
+        "object_id": "10797",
+        "role": "pred"
+      },
+      {
+        "name": "edit_3_10915_leg_thickness_src",
+        "npz": "edit_3_10915_leg_thickness_src.npz",
+        "num_parts": 4,
+        "z_offset": 0.6490872097015381,
+        "radius": 0.018,
+        "highlight_idx": 0,
+        "arrows": [],
+        "attr": "leg_thickness",
+        "object_id": "10915",
+        "role": "src"
+      },
+      {
+        "name": "edit_3_10915_leg_thickness_pred",
+        "npz": "edit_3_10915_leg_thickness_pred.npz",
+        "num_parts": 4,
+        "z_offset": 0.6490872097015381,
+        "radius": 0.018,
+        "highlight_idx": 0,
+        "arrows": [],
+        "attr": "leg_thickness",
+        "object_id": "10915",
         "role": "pred"
       }
     ],

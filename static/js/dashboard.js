@@ -58,7 +58,7 @@
     ],
   };
 
-  const VALID_TABS = new Set(["architecture", "results", "phase2", "preferred", "roadmap", "paper", "log"]);
+  const VALID_TABS = new Set(["architecture", "results", "articulation", "generative", "preferred", "roadmap", "paper", "log"]);
 
   function fmtM(n) {
     return (n / 1e6).toFixed(2) + "M";
@@ -97,7 +97,8 @@
   }
 
   function setTab(tabName, updateHash) {
-    const next = VALID_TABS.has(tabName) ? tabName : "architecture";
+    const mapped = tabName === "phase2" ? "articulation" : tabName;
+    const next = VALID_TABS.has(mapped) ? mapped : "architecture";
     STATE.tab = next;
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       const active = btn.dataset.tab === next;
@@ -1634,7 +1635,8 @@
 
     window.addEventListener("hashchange", () => {
       const h = location.hash.replace(/^#/, "");
-      if (VALID_TABS.has(h)) setTab(h, false);
+      const mapped = h === "phase2" ? "articulation" : h;
+      if (VALID_TABS.has(mapped)) setTab(mapped, false);
     });
   }
 
@@ -1706,6 +1708,8 @@
     const genBody = document.getElementById("p2-gen-tbody");
     if (genBody) {
       const rows = [
+        ["g5a_factorized_vae_b01", "G5a", "Factorized \u03b2-VAE (\u03b2=0.1)"],
+        ["g5b_factorized_vae_b10", "G5b", "Factorized \u03b2-VAE (\u03b2=1.0)"],
         ["g0_ddpm_unfactorized", "G0", "DDPM (T=250, posterior clip)"],
         ["g1_flow_unfactorized", "G1", "Rectified Flow (50 steps)"],
         ["g2_flow_factorized", "G2", "Factorized Flow + decorr."],
@@ -1715,6 +1719,7 @@
         if (!r) return "";
         const m = r.metrics || {};
         const hi = id === "g2_flow_factorized";
+        const reconTxt = typeof m.recon_3d_cd_l2 === "number" ? m.recon_3d_cd_l2.toFixed(3) : "\u2014";
         return `<tr class="${hi ? "row-highlight" : ""}">
           <td><strong>${tag}</strong></td>
           <td>${label}</td>
@@ -1724,6 +1729,7 @@
           <td class="num tabular">${m.mmd.toFixed(3)}</td>
           <td class="num tabular">${(m.contact_rate_gen * 100).toFixed(1)}%</td>
           <td class="num tabular">${hi ? "<strong>" + m.decoded_3d_cd_l2_sample.toFixed(3) + "</strong>" : m.decoded_3d_cd_l2_sample.toFixed(3)}</td>
+          <td class="num tabular">${reconTxt}</td>
           <td class="num tabular">${m.sampling_ms_per_obj.toFixed(2)}</td>
         </tr>`;
       }).join("");
@@ -1731,21 +1737,22 @@
 
     const editBody = document.getElementById("p2-edit-tbody");
     if (editBody) {
+      const g5a = genMap["g5a_factorized_vae_b01"];
       const g3 = genMap["g3_flow_part_masked_editor"];
       const g4 = genMap["g4_steerable_partlet_sliders"];
       const out = [];
-      if (g3) {
-        const m = g3.metrics;
-        out.push(`<tr class="row-highlight">
-          <td><strong>G3</strong></td>
-          <td>Part-Masked Edit Flow</td>
-          <td class="num tabular">${fmtM(g3.params)}</td>
+      if (g5a && g5a.metrics && typeof g5a.metrics.art_edit_axis_err_deg === "number") {
+        const m = g5a.metrics;
+        out.push(`<tr>
+          <td><strong>G5a</strong></td>
+          <td>Factorized \u03b2-VAE (\u03b2=0.1, latent MLP)</td>
+          <td class="num tabular">${fmtM(g5a.params)}</td>
           <td class="num tabular">${m.untouched_part_drift.toFixed(4)}</td>
           <td class="num tabular">${m.untouched_axis_drift.toFixed(4)}</td>
           <td class="num tabular">${m.geo_pose_mae.toFixed(4)}</td>
-          <td class="num tabular"><strong>${m.art_edit_axis_err_deg.toFixed(2)}&deg;</strong></td>
+          <td class="num tabular">${m.art_edit_axis_err_deg.toFixed(2)}&deg;</td>
           <td class="num tabular">${m.geo_edit_3d_cd_l2.toFixed(4)}</td>
-          <td class="num tabular">Inpaint CD ${m.part_inpaint_3d_cd_l2.toFixed(4)}</td>
+          <td class="num tabular">Unclamped decoder</td>
         </tr>`);
       }
       if (g4) {
@@ -1760,6 +1767,20 @@
           <td class="num tabular">${m.art_edit_axis_err_deg.toFixed(2)}&deg;</td>
           <td class="num tabular">${m.geo_edit_3d_cd_l2.toExponential(2)}</td>
           <td class="num tabular">&rho; = ${m.slider_monotonicity_spearman.toFixed(3)}</td>
+        </tr>`);
+      }
+      if (g3) {
+        const m = g3.metrics;
+        out.push(`<tr class="row-highlight">
+          <td><strong>G3</strong></td>
+          <td>Part-Masked Edit Flow</td>
+          <td class="num tabular">${fmtM(g3.params)}</td>
+          <td class="num tabular">${m.untouched_part_drift.toFixed(4)}</td>
+          <td class="num tabular">${m.untouched_axis_drift.toFixed(4)}</td>
+          <td class="num tabular">${m.geo_pose_mae.toFixed(4)}</td>
+          <td class="num tabular"><strong>${m.art_edit_axis_err_deg.toFixed(2)}&deg;</strong></td>
+          <td class="num tabular">${m.geo_edit_3d_cd_l2.toFixed(4)}</td>
+          <td class="num tabular">Inpaint CD ${m.part_inpaint_3d_cd_l2.toFixed(4)}</td>
         </tr>`);
       }
       editBody.innerHTML = out.join("");
@@ -1797,15 +1818,154 @@
     if (editGal) {
       editGal.innerHTML = Object.entries(editByPrefix).map(([key, info]) => {
         const title = info.attr.replaceAll("_", " ");
+        const isArt = info.attr.startsWith("door_hinge");
+        const srcCap = isArt ? "Source partlet (green hinge)" : "Source partlet";
+        const predCap = isArt ? "G3 edited (red hinge)" : "G3 edited target";
         return `<article class="p2-pair-card">
           <div class="p2-pair-head"><span style="text-transform:capitalize;">${title}</span><span class="mono">ID ${info.oid}</span></div>
           <div class="p2-pair-imgs">
-            <figure class="p2-fig"><img src="assets/renders/phase2/${info.src}" alt="Source ${key}" loading="lazy" /><figcaption>Source partlet (green hinge)</figcaption></figure>
-            <figure class="p2-fig"><img src="assets/renders/phase2/${info.pred}" alt="Edited ${key}" loading="lazy" /><figcaption>G3 edited (red hinge)</figcaption></figure>
+            <figure class="p2-fig"><img src="assets/renders/phase2/${info.src}" alt="Source ${key}" loading="lazy" /><figcaption>${srcCap}</figcaption></figure>
+            <figure class="p2-fig"><img src="assets/renders/phase2/${info.pred}" alt="Edited ${key}" loading="lazy" /><figcaption>${predCap}</figcaption></figure>
           </div>
         </article>`;
       }).join("");
     }
+  }
+
+  /* ---------------- INTERACTIVE PLUCKER / JOINT SIMULATOR ---------------- */
+  function initJointSimulator() {
+    const svg = document.getElementById("joint-sim-svg");
+    const qSlider = document.getElementById("joint-q-slider");
+    const lamSlider = document.getElementById("joint-lam-slider");
+    const lamRow = document.getElementById("joint-lam-row");
+    const qLabel = document.getElementById("joint-q-label");
+    const qVal = document.getElementById("joint-q-val");
+    const lamVal = document.getElementById("joint-lam-val");
+    const simU = document.getElementById("sim-u");
+    const simP = document.getElementById("sim-p");
+    const simM = document.getElementById("sim-m");
+    const simInv = document.getElementById("sim-inv");
+    if (!svg || !qSlider || !lamSlider) return;
+
+    let mode = "revolute";
+    const fmtVec = (v) => `[${v[0].toFixed(2)}, ${v[1].toFixed(2)}, ${v[2].toFixed(2)}]`;
+
+    function draw() {
+      const q = Number(qSlider.value);
+      const lam = Number(lamSlider.value);
+
+      if (mode === "revolute") {
+        lamRow.style.display = "flex";
+        qLabel.textContent = "Joint angle q";
+        qVal.textContent = `${q}\u00b0`;
+        lamVal.textContent = `${lam >= 0 ? "+" : ""}${lam.toFixed(2)} m`;
+
+        // u = [0, 1, 0], p0 = [0.40, 0, 0.30], p' = [0.40, lam, 0.30]
+        const u = [0, 1, 0];
+        const p = [0.4, lam, 0.3];
+        const m = [
+          p[1] * u[2] - p[2] * u[1],
+          p[2] * u[0] - p[0] * u[2],
+          p[0] * u[1] - p[1] * u[0],
+        ];
+        simU.textContent = fmtVec(u);
+        simP.textContent = fmtVec(p);
+        simM.textContent = fmtVec(m);
+        const dot = Math.abs(m[0] * u[0] + m[1] * u[1] + m[2] * u[2]);
+        simInv.textContent = `m\u00b7u = ${dot.toFixed(3)} (invariant)`;
+
+        // Top-down schematic + side vertical hinge line visual
+        const hx = 225, hy = 152, w = 132;
+        const rad = (q * Math.PI) / 180;
+        const dx = -w * Math.cos(rad);
+        const dy = w * Math.sin(rad);
+        const arcX = hx - 92 * Math.cos(rad);
+        const arcY = hy + 92 * Math.sin(rad);
+        const largeArc = 0;
+
+        // Side hinge line (right panel of SVG)
+        const axX = 445, axY0 = 42, axY1 = 220;
+        const pivY = 131 - lam * 185;
+
+        svg.innerHTML = `
+          <!-- Left: Top-down swing -->
+          <text x="155" y="24" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">Top-down swing (XZ plane)</text>
+          <rect x="93" y="64" width="132" height="88" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-width="1.3" />
+          <text x="159" y="112" text-anchor="middle" font-size="11" fill="#475569">Base cabinet</text>
+          <!-- Ghost closed door -->
+          <line x1="${hx}" y1="${hy}" x2="${hx - w}" y2="${hy}" stroke="#c2410c" stroke-opacity="0.30" stroke-width="8" stroke-linecap="round" />
+          <!-- Arc track -->
+          <path d="M ${hx - 92} ${hy} A 92 92 0 ${largeArc} 0 ${arcX.toFixed(1)} ${arcY.toFixed(1)}" fill="none" stroke="#059669" stroke-width="2" />
+          <!-- Active swung door -->
+          <line x1="${hx}" y1="${hy}" x2="${(hx + dx).toFixed(1)}" y2="${(hy + dy).toFixed(1)}" stroke="#c2410c" stroke-width="9" stroke-linecap="round" />
+          <circle cx="${hx}" cy="${hy}" r="7" fill="#d97706" stroke="#ffffff" stroke-width="1.5" />
+          <text x="${hx + 12}" y="${hy + 4}" font-size="10.5" fill="#92400e" font-family="IBM Plex Mono, monospace">p</text>
+
+          <!-- Divider -->
+          <line x1="352" y1="22" x2="352" y2="246" stroke="rgba(15,23,42,0.10)" stroke-width="1" />
+
+          <!-- Right: Side view hinge pin invariance -->
+          <text x="445" y="24" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">Pivot slide along u</text>
+          <rect x="394" y="64" width="51" height="134" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" />
+          <line x1="${axX}" y1="${axY1}" x2="${axX}" y2="${axY0}" stroke="#059669" stroke-width="3.2" />
+          <polygon points="${axX - 6},${axY0 + 6} ${axX},${axY0 - 6} ${axX + 6},${axY0 + 6}" fill="#059669" />
+          <text x="${axX + 12}" y="${axY0 + 6}" font-size="10.5" font-weight="600" fill="#047857" font-family="IBM Plex Mono, monospace">u</text>
+          <!-- Original p0 marker -->
+          <circle cx="${axX}" cy="131" r="4" fill="#94a3b8" />
+          <text x="${axX - 18}" y="135" text-anchor="end" font-size="9.5" fill="#64748b" font-family="IBM Plex Mono, monospace">p&#8320;</text>
+          <!-- Movable p' marker -->
+          <circle cx="${axX}" cy="${pivY.toFixed(1)}" r="7.5" fill="#d97706" stroke="#ffffff" stroke-width="1.5" />
+          <text x="${axX + 12}" y="${(pivY + 4).toFixed(1)}" font-size="10.5" font-weight="600" fill="#92400e" font-family="IBM Plex Mono, monospace">p&#8242;</text>
+          <text x="445" y="246" text-anchor="middle" font-size="10" fill="#047857" font-family="IBM Plex Mono, monospace">m = [-0.30, 0, 0.40]</text>
+        `;
+      } else {
+        lamRow.style.display = "none";
+        const travel = q / 200; // 0..0.45 m
+        qLabel.textContent = "Linear travel q";
+        qVal.textContent = `${travel.toFixed(2)} m`;
+        const u = [0, 0, 1];
+        simU.textContent = fmtVec(u);
+        simP.textContent = "not required";
+        simM.textContent = "direction only";
+        simInv.textContent = `shift = ${travel.toFixed(2)} m \u00b7 u`;
+
+        const baseX = 110, shiftPx = travel * 280;
+        svg.innerHTML = `
+          <text x="270" y="26" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Side view linear slide (YZ plane)</text>
+          <!-- Cabinet carcass -->
+          <rect x="${baseX}" y="68" width="168" height="132" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-width="1.3" />
+          <text x="${baseX + 84}" y="138" text-anchor="middle" font-size="11" fill="#475569">Base cabinet</text>
+          <!-- Ghost closed drawer -->
+          <rect x="${baseX + 36}" y="84" width="136" height="44" rx="3" fill="rgba(194,65,12,0.12)" stroke="#c2410c" stroke-opacity="0.35" stroke-dasharray="4 3" />
+          <!-- Slide rail -->
+          <line x1="${baseX + 46}" y1="126" x2="${baseX + 172 + shiftPx}" y2="126" stroke="#1e4d8c" stroke-width="4" />
+          <!-- Active drawer -->
+          <rect x="${(baseX + 36 + shiftPx).toFixed(1)}" y="84" width="136" height="44" rx="3" fill="#c2410c" fill-opacity="0.92" stroke="#9a3412" stroke-width="1.2" />
+          <rect x="${(baseX + 172 + shiftPx).toFixed(1)}" y="99" width="10" height="14" rx="2" fill="#334155" />
+          <!-- Unit axis vector u -->
+          <line x1="${(baseX + 194 + shiftPx).toFixed(1)}" y1="106" x2="${(baseX + 252 + shiftPx).toFixed(1)}" y2="106" stroke="#1e4d8c" stroke-width="3" />
+          <polygon points="${(baseX + 250 + shiftPx).toFixed(1)},100 ${(baseX + 262 + shiftPx).toFixed(1)},106 ${(baseX + 250 + shiftPx).toFixed(1)},112" fill="#1e4d8c" />
+          <text x="${(baseX + 267 + shiftPx).toFixed(1)}" y="110" font-size="11" font-weight="600" fill="#1e4d8c" font-family="IBM Plex Mono, monospace">u</text>
+          <!-- Travel bracket -->
+          <line x1="${baseX + 172}" y1="224" x2="${baseX + 172 + 126}" y2="224" stroke="#1e4d8c" stroke-width="1.6" />
+          <line x1="${baseX + 172}" y1="217" x2="${baseX + 172}" y2="231" stroke="#1e4d8c" stroke-width="1.6" />
+          <line x1="${baseX + 172 + 126}" y1="217" x2="${baseX + 172 + 126}" y2="231" stroke="#1e4d8c" stroke-width="1.6" />
+          <text x="${baseX + 172 + 63}" y="246" text-anchor="middle" font-size="10.5" fill="#1e4d8c" font-family="IBM Plex Mono, monospace">q in [0.00, 0.45] m</text>
+        `;
+      }
+    }
+
+    document.querySelectorAll("#joint-sim-mode .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        mode = btn.dataset.mode;
+        document.querySelectorAll("#joint-sim-mode .seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        draw();
+      });
+    });
+    qSlider.addEventListener("input", draw);
+    lamSlider.addEventListener("input", draw);
+    draw();
   }
 
   async function init() {
@@ -1833,10 +1993,12 @@
     renderCategoryTable();
     renderBudget100K();
     renderParetoChart();
+    initJointSimulator();
 
     const initialHash = location.hash.replace(/^#/, "");
-    if (VALID_TABS.has(initialHash)) {
-      setTab(initialHash, false);
+    const mappedHash = initialHash === "phase2" ? "articulation" : initialHash;
+    if (VALID_TABS.has(mappedHash)) {
+      setTab(mappedHash, false);
     }
   }
 

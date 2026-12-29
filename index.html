@@ -44,7 +44,8 @@
       <div class="tab-nav" role="tablist">
         <button class="tab-btn" role="tab" id="tab-architecture" aria-selected="true" data-tab="architecture">Architecture</button>
         <button class="tab-btn" role="tab" id="tab-results" aria-selected="false" data-tab="results">Results</button>
-        <button class="tab-btn" role="tab" id="tab-phase2" aria-selected="false" data-tab="phase2">Phase 2 Pilots</button>
+        <button class="tab-btn" role="tab" id="tab-articulation" aria-selected="false" data-tab="articulation">Articulation (Stage 2)</button>
+        <button class="tab-btn" role="tab" id="tab-generative" aria-selected="false" data-tab="generative">Generative Editing (Stage 3)</button>
         <button class="tab-btn" role="tab" id="tab-preferred" aria-selected="false" data-tab="preferred">Preferred Setup</button>
         <button class="tab-btn" role="tab" id="tab-roadmap" aria-selected="false" data-tab="roadmap">Roadmap</button>
         <button class="tab-btn" role="tab" id="tab-paper" aria-selected="false" data-tab="paper">Paper Website</button>
@@ -471,8 +472,8 @@
       </div>
     </section>
 
-    <!-- TAB 3B: PHASE 2 PILOTS -->
-    <section class="tab-panel" id="panel-phase2" role="tabpanel" aria-labelledby="tab-phase2">
+    <!-- TAB 3B: ARTICULATION (STAGE 2) -->
+    <section class="tab-panel" id="panel-articulation" role="tabpanel" aria-labelledby="tab-articulation">
       <div class="summary-strip">
         <div class="summary-cell">
           <div class="summary-label">Aligned articulation corpus</div>
@@ -480,29 +481,364 @@
           <div class="summary-sub">PartNet &cap; PhysX-Mobility (p50 = 0.018)</div>
         </div>
         <div class="summary-cell">
-          <div class="summary-label">Best geometric axis / PhysX FRC</div>
-          <div class="summary-value tabular" id="p2-kpi-art">13.7&deg; / 0.706</div>
-          <div class="summary-sub">A3 (E7, &minus;3.9&deg;) vs. A4 (E2b, 43.8% pass)</div>
+          <div class="summary-label">Best axis error (A3, E7)</div>
+          <div class="summary-value tabular">13.7&deg;</div>
+          <div class="summary-sub">81.4% within 10&deg;, 96.7% parent acc</div>
         </div>
         <div class="summary-cell">
-          <div class="summary-label">Best 3D set generator (G2)</div>
-          <div class="summary-value tabular" id="p2-kpi-gen">0.094 CD</div>
-          <div class="summary-sub">Factorized Flow (&minus;31.9% vs. DDPM, 2.28&times; faster)</div>
+          <div class="summary-label">Best PhysX FRC (A4, E2b)</div>
+          <div class="summary-value tabular">0.706</div>
+          <div class="summary-sub">43.8% movable pass, 100% rigid fixed</div>
         </div>
         <div class="summary-cell">
-          <div class="summary-label">Nonlinear hinge edit (G3 vs. G4)</div>
-          <div class="summary-value tabular" id="p2-kpi-edit">6.65&deg;</div>
-          <div class="summary-sub">2.55&times; lower error than linear sliders (16.95&deg;)</div>
+          <div class="summary-label">A5 semantic retention</div>
+          <div class="summary-value tabular">+0.009</div>
+          <div class="summary-sub">Strict label mIoU vs. frozen E7 (72 test)</div>
         </div>
       </div>
 
       <div class="section-block">
         <div class="section-head">
           <div>
-            <h2>Track A: Extending Partlets to Joint Articulation</h2>
-            <p class="lead">Controlled ablations over 712 surface-aligned PartNet &cap; PhysX-Mobility objects (567 train / 145 val; 987 valid parts, 345 movable). Test IDs <code>10584</code> and <code>45419</code> are locked in validation. SAPIEN 3.0.1 pure-CPU PhysX probes compare predicted vs. ground-truth URDF motion on 40 held-out movable objects.</p>
+            <h2>What Part Articulation Means in 3D Datasets</h2>
+            <p class="lead">Every URDF part in <code>PhysX-Mobility</code>, <code>PartNet-Mobility</code>, <code>Artiverse</code>, and <code>Sand3D</code> carries a parent link plus one of three joint types specifying how it moves under force.</p>
           </div>
         </div>
+
+        <div class="joint-primer-grid">
+          <article class="joint-card">
+            <figure class="joint-fig">
+              <img src="assets/renders/phase2/explain_fixed.png" alt="3D cabinet with bolted fixed top panel and blocked force arrow" loading="lazy" />
+            </figure>
+            <div class="joint-meta">
+              <div class="joint-title-row">
+                <h3>Fixed</h3>
+                <span class="tag tag-neutral">0 DoF</span>
+              </div>
+              <div class="joint-tuple mono">type = 0 &middot; no axis</div>
+              <p class="joint-caption">Rigidly welded to its parent link. External force moves the whole object together.</p>
+              <div class="joint-examples">Examples: cabinet carcass, chair legs, table frame, door handle relative to door</div>
+            </div>
+          </article>
+
+          <article class="joint-card">
+            <figure class="joint-fig">
+              <img src="assets/renders/phase2/explain_revolute.png" alt="3D cabinet with swinging door, emerald hinge axis u, brass pivot p, and swept arc" loading="lazy" />
+            </figure>
+            <div class="joint-meta">
+              <div class="joint-title-row">
+                <h3>Revolute</h3>
+                <span class="tag tag-added">1 DoF rotation</span>
+              </div>
+              <div class="joint-tuple mono">type = 1 &middot; (u, p, [q_min, q_max])</div>
+              <p class="joint-caption">Rotates around hinge line <code>u</code> passing through pivot <code>p</code> inside angular sweep limits (rad).</p>
+              <div class="joint-examples">Examples: cabinet door, laptop lid, oven door, faucet lever, scissor blades</div>
+            </div>
+          </article>
+
+          <article class="joint-card">
+            <figure class="joint-fig">
+              <img src="assets/renders/phase2/explain_prismatic.png" alt="3D cabinet with pulled-out drawer, cobalt linear rail axis u, and travel bracket" loading="lazy" />
+            </figure>
+            <div class="joint-meta">
+              <div class="joint-title-row">
+                <h3>Prismatic</h3>
+                <span class="tag tag-modified">1 DoF translation</span>
+              </div>
+              <div class="joint-tuple mono">type = 2 &middot; (u, [q_min, q_max])</div>
+              <p class="joint-caption">Translates linearly along slide direction <code>u</code> inside travel bounds (m).</p>
+              <div class="joint-examples">Examples: dresser drawer, sliding door, keyboard tray, printer paper slot</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="explorer-panel">
+          <div class="explorer-head">
+            <div>
+              <h3>Interactive Joint Motion &amp; Pl&uuml;cker Screw Explorer</h3>
+              <p class="explorer-sub">Move the joint state <code>q</code> to animate the part. In Revolute mode, slide pivot <code>p&#8242; = p + &lambda;u</code> along the hinge line to see why Pl&uuml;cker moment <code>m = p&#8242; &times; u</code> stays invariant.</p>
+            </div>
+            <div class="seg-group" id="joint-sim-mode">
+              <button type="button" class="seg-btn active" data-mode="revolute">Revolute (Door)</button>
+              <button type="button" class="seg-btn" data-mode="prismatic">Prismatic (Drawer)</button>
+            </div>
+          </div>
+
+          <div class="explorer-body">
+            <div class="explorer-svg-wrap">
+              <svg id="joint-sim-svg" viewBox="0 0 540 270" role="img" aria-label="Interactive joint motion and Plucker screw invariance diagram"></svg>
+            </div>
+            <div class="explorer-controls">
+              <label class="slider-row">
+                <span class="slider-label-line">
+                  <span id="joint-q-label">Joint angle q</span>
+                  <strong class="mono tabular" id="joint-q-val">40&deg;</strong>
+                </span>
+                <input type="range" id="joint-q-slider" min="0" max="90" step="1" value="40" />
+              </label>
+
+              <label class="slider-row" id="joint-lam-row">
+                <span class="slider-label-line">
+                  <span>Slide pivot &lambda; along axis u</span>
+                  <strong class="mono tabular" id="joint-lam-val">+0.00 m</strong>
+                </span>
+                <input type="range" id="joint-lam-slider" min="-0.35" max="0.35" step="0.01" value="0" />
+              </label>
+
+              <div class="readout-grid" id="joint-sim-readout">
+                <div class="readout-item">
+                  <span class="readout-k">Unit axis u</span>
+                  <span class="readout-v mono tabular" id="sim-u">[0.00, 1.00, 0.00]</span>
+                </div>
+                <div class="readout-item">
+                  <span class="readout-k">Pivot p&#8242; = p + &lambda;u</span>
+                  <span class="readout-v mono tabular" id="sim-p">[0.40, 0.00, 0.30]</span>
+                </div>
+                <div class="readout-item readout-highlight">
+                  <span class="readout-k">Pl&uuml;cker moment m = p&#8242; &times; u</span>
+                  <span class="readout-v mono tabular" id="sim-m">[-0.30, 0.00, 0.40]</span>
+                </div>
+                <div class="readout-item">
+                  <span class="readout-k">Invariance check</span>
+                  <span class="readout-v mono tabular" id="sim-inv">m &middot; u = 0.000 (constant)</span>
+                </div>
+              </div>
+              <p class="explorer-note" data-tex="\mathbf{m}' = (\mathbf{p} + \lambda\mathbf{u})\times\mathbf{u} = \mathbf{p}\times\mathbf{u} + \lambda\underbrace{(\mathbf{u}\times\mathbf{u})}_{0} = \mathbf{m}"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Kinematic Tree &amp; Backbone Initialization</h2>
+            <p class="lead">Left: how partlets connect into a parent-child kinematic tree so attached parts (e.g., handle on door) move together. Right: exact initialization used for every Stage 2 pilot (zero runs trained from scratch).</p>
+          </div>
+        </div>
+
+        <div class="two-diagram-grid">
+          <div class="diagram-card">
+            <h4>Kinematic Tree E (Parent Pointers)</h4>
+            <svg viewBox="0 0 460 225" class="diagram-svg" role="img" aria-label="Cabinet kinematic tree from base to door, handle, and drawer">
+              <!-- edges -->
+              <line x1="230" y1="54" x2="128" y2="118" stroke="#059669" stroke-width="2" />
+              <line x1="230" y1="54" x2="332" y2="118" stroke="#1e4d8c" stroke-width="2" />
+              <line x1="128" y1="156" x2="128" y2="184" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3" />
+              <text x="150" y="84" font-size="10.5" fill="#047857" font-family="IBM Plex Mono, monospace">revolute</text>
+              <text x="275" y="84" font-size="10.5" fill="#1e4d8c" font-family="IBM Plex Mono, monospace">prismatic</text>
+              <text x="138" y="174" font-size="10" fill="#475569" font-family="IBM Plex Mono, monospace">fixed</text>
+
+              <!-- root -->
+              <rect x="158" y="16" width="144" height="38" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.2" />
+              <text x="230" y="34" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Base Carcass</text>
+              <text x="230" y="47" text-anchor="middle" font-size="9.5" fill="#475569" font-family="IBM Plex Mono, monospace">root (parent = -1)</text>
+
+              <!-- door -->
+              <rect x="52" y="118" width="152" height="38" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" />
+              <text x="128" y="136" text-anchor="middle" font-size="12" font-weight="600" fill="#047857">Cabinet Door</text>
+              <text x="128" y="149" text-anchor="middle" font-size="9.5" fill="#047857" font-family="IBM Plex Mono, monospace">par = base, (u, m)</text>
+
+              <!-- drawer -->
+              <rect x="256" y="118" width="152" height="38" rx="6" fill="#eef4fb" stroke="#1e4d8c" stroke-width="1.3" />
+              <text x="332" y="136" text-anchor="middle" font-size="12" font-weight="600" fill="#1e4d8c">Top Drawer</text>
+              <text x="332" y="149" text-anchor="middle" font-size="9.5" fill="#1e4d8c" font-family="IBM Plex Mono, monospace">par = base, u, [0, 0.4]</text>
+
+              <!-- handle -->
+              <rect x="52" y="184" width="152" height="34" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" />
+              <text x="128" y="200" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Door Handle</text>
+              <text x="128" y="212" text-anchor="middle" font-size="9.5" fill="#475569" font-family="IBM Plex Mono, monospace">inherits door swing</text>
+
+              <!-- legend caption -->
+              <text x="332" y="196" text-anchor="middle" font-size="10.5" fill="#475569">Predicted as K&times;K</text>
+              <text x="332" y="210" text-anchor="middle" font-size="10.5" fill="#475569">parent_logits(i &rarr; j)</text>
+            </svg>
+          </div>
+
+          <div class="diagram-card">
+            <h4>Backbone Initialization (Warm-Start, Never From Scratch)</h4>
+            <svg viewBox="0 0 460 225" class="diagram-svg" role="img" aria-label="Frozen backbone warm-start versus joint fine-tuning with semantic anchor">
+              <!-- Lane 1: Frozen -->
+              <text x="14" y="26" font-size="11.5" font-weight="600" fill="#0f172a">A0&ndash;A4, A6: Frozen Warm-Start</text>
+              <rect x="14" y="38" width="146" height="50" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2" />
+              <text x="87" y="59" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">25-ep E7 / E2b / E0</text>
+              <text x="87" y="75" text-anchor="middle" font-size="9.5" fill="#475569" font-family="IBM Plex Mono, monospace">LOCKED (grad off)</text>
+
+              <line x1="164" y1="63" x2="206" y2="63" stroke="#475569" stroke-width="1.6" />
+              <polygon points="206,59 214,63 206,67" fill="#475569" />
+
+              <rect x="218" y="38" width="136" height="50" rx="6" fill="#eef4fb" stroke="#1e4d8c" stroke-width="1.3" />
+              <text x="286" y="59" text-anchor="middle" font-size="11" font-weight="600" fill="#1e4d8c">Articulation Head</text>
+              <text x="286" y="75" text-anchor="middle" font-size="9.5" fill="#1e4d8c" font-family="IBM Plex Mono, monospace">TRAIN (0.66&ndash;5.27M)</text>
+
+              <line x1="358" y1="63" x2="386" y2="63" stroke="#1e4d8c" stroke-width="1.6" />
+              <polygon points="386,59 394,63 386,67" fill="#1e4d8c" />
+              <text x="425" y="59" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">Best Geo</text>
+              <text x="425" y="74" text-anchor="middle" font-size="10" fill="#047857" font-family="IBM Plex Mono, monospace">A3: 13.7&deg;</text>
+
+              <line x1="14" y1="108" x2="446" y2="108" stroke="rgba(15,23,42,0.10)" stroke-width="1" />
+
+              <!-- Lane 2: Joint FT -->
+              <text x="14" y="132" font-size="11.5" font-weight="600" fill="#0f172a">A5: Warm-Start Joint Fine-Tuning</text>
+              <rect x="14" y="144" width="146" height="50" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" />
+              <text x="87" y="165" text-anchor="middle" font-size="11" font-weight="600" fill="#047857">E7 (13.05M init)</text>
+              <text x="87" y="181" text-anchor="middle" font-size="9.5" fill="#047857" font-family="IBM Plex Mono, monospace">UNFROZEN (lr=2e-5)</text>
+
+              <line x1="164" y1="169" x2="206" y2="169" stroke="#059669" stroke-width="1.6" />
+              <polygon points="206,165 214,169 206,173" fill="#059669" />
+
+              <rect x="218" y="144" width="136" height="50" rx="6" fill="#eef4fb" stroke="#1e4d8c" stroke-width="1.3" />
+              <text x="286" y="165" text-anchor="middle" font-size="11" font-weight="600" fill="#1e4d8c">Graph Head 2L</text>
+              <text x="286" y="181" text-anchor="middle" font-size="9.5" fill="#1e4d8c" font-family="IBM Plex Mono, monospace">TRAIN (5.27M)</text>
+
+              <line x1="358" y1="169" x2="386" y2="169" stroke="#059669" stroke-width="1.6" />
+              <polygon points="386,165 394,169 386,173" fill="#059669" />
+              <text x="425" y="165" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">72-test</text>
+              <text x="425" y="180" text-anchor="middle" font-size="10" fill="#047857" font-family="IBM Plex Mono, monospace">+0.9 pp lab.</text>
+
+              <!-- Anchor pill -->
+              <rect x="14" y="201" width="340" height="20" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1" stroke-dasharray="4 2" />
+              <text x="184" y="214" text-anchor="middle" font-size="9.5" fill="#92400e" font-family="IBM Plex Mono, monospace">+ PartNet seg replay + frozen-E7 semantic cosine anchor</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>How Our Model Predicts Articulation (Shapes, Heads &amp; Losses)</h2>
+            <p class="lead">Exact dataflow implemented in <code>rosetta_parts/articulation/heads.py</code> (<code>KinematicGraphArticulationHead</code>, 5.27M params on top of converged <code>E7</code> or <code>E2b</code> partlets).</p>
+          </div>
+        </div>
+
+        <div class="arch-svg-scroll">
+          <svg viewBox="0 0 1120 326" class="diagram-svg" role="img" aria-label="Articulation head pipeline with tensor shapes and loss terms">
+            <!-- Inputs -->
+            <rect x="18" y="34" width="186" height="62" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2" />
+            <text x="111" y="59" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Partlet Tokens S</text>
+            <text x="111" y="78" text-anchor="middle" font-size="10.5" fill="#475569" font-family="IBM Plex Mono, monospace">(B, K, 768)</text>
+
+            <rect x="18" y="114" width="186" height="62" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2" />
+            <text x="111" y="139" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Mask-Pooled Points P&#772;</text>
+            <text x="111" y="158" text-anchor="middle" font-size="10.5" fill="#475569" font-family="IBM Plex Mono, monospace">(B, K, 768)</text>
+
+            <rect x="18" y="194" width="186" height="72" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.2" />
+            <text x="111" y="218" text-anchor="middle" font-size="12" font-weight="600" fill="#92400e">14-d 3D Geom Anchor g</text>
+            <text x="111" y="236" text-anchor="middle" font-size="10" fill="#92400e" font-family="IBM Plex Mono, monospace">&mu;(3), &sigma;(3), min/max(6)</text>
+            <text x="111" y="252" text-anchor="middle" font-size="10" fill="#92400e" font-family="IBM Plex Mono, monospace">log V(1), log A(1) &rarr; (B,K,14)</text>
+
+            <!-- Connectors to concat -->
+            <path d="M 204 65 L 244 65 L 244 145 L 266 145" fill="none" stroke="#475569" stroke-width="1.4" />
+            <line x1="204" y1="145" x2="266" y2="145" stroke="#475569" stroke-width="1.4" />
+            <path d="M 204 230 L 244 230 L 244 145 L 266 145" fill="none" stroke="#d97706" stroke-width="1.4" />
+            <polygon points="266,141 274,145 266,149" fill="#475569" />
+
+            <!-- Concat + Projection -->
+            <rect x="276" y="102" width="150" height="86" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.2" />
+            <text x="351" y="131" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Concat + Proj</text>
+            <text x="351" y="150" text-anchor="middle" font-size="10" fill="#475569" font-family="IBM Plex Mono, monospace">(B, K, 1550)</text>
+            <text x="351" y="168" text-anchor="middle" font-size="10" fill="#475569">LN &rarr; Linear &rarr; GELU</text>
+
+            <line x1="426" y1="145" x2="458" y2="145" stroke="#1e4d8c" stroke-width="1.6" />
+            <polygon points="458,141 466,145 458,149" fill="#1e4d8c" />
+
+            <!-- 2L Kinematic Graph Transformer -->
+            <rect x="468" y="88" width="198" height="114" rx="8" fill="#eef4fb" stroke="#1e4d8c" stroke-width="1.6" />
+            <text x="567" y="118" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e4d8c">2L Kinematic Graph</text>
+            <text x="567" y="136" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e4d8c">Transformer</text>
+            <text x="567" y="158" text-anchor="middle" font-size="10.5" fill="#1e4d8c" font-family="IBM Plex Mono, monospace">H: (B, K, 512), 8 heads</text>
+            <text x="567" y="177" text-anchor="middle" font-size="10" fill="#475569">Cross-partlet reasoning</text>
+            <text x="567" y="191" text-anchor="middle" font-size="10" fill="#475569">masked to active slots</text>
+
+            <!-- Connectors to 5 heads -->
+            <path d="M 666 145 L 704 145 L 704 40 L 728 40" fill="none" stroke="#475569" stroke-width="1.3" />
+            <path d="M 704 94 L 728 94" fill="none" stroke="#059669" stroke-width="1.3" />
+            <path d="M 666 145 L 728 148" fill="none" stroke="#059669" stroke-width="1.3" />
+            <path d="M 704 145 L 704 206 L 728 206" fill="none" stroke="#1e4d8c" stroke-width="1.3" />
+            <path d="M 704 206 L 704 266 L 728 266" fill="none" stroke="#d97706" stroke-width="1.3" />
+
+            <!-- 5 Parallel Heads -->
+            <rect x="730" y="18" width="166" height="44" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+            <text x="813" y="37" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Joint Class (K&times;3)</text>
+            <text x="813" y="52" text-anchor="middle" font-size="9.5" fill="#475569" font-family="IBM Plex Mono, monospace">fixed / rev / pris</text>
+
+            <rect x="730" y="72" width="166" height="44" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.2" />
+            <text x="813" y="91" text-anchor="middle" font-size="11.5" font-weight="600" fill="#047857">Unit Axis u (K&times;3)</text>
+            <text x="813" y="106" text-anchor="middle" font-size="9.5" fill="#047857" font-family="IBM Plex Mono, monospace">L2-normalized S&sup2;</text>
+
+            <rect x="730" y="126" width="166" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.2" />
+            <text x="813" y="146" text-anchor="middle" font-size="11.5" font-weight="600" fill="#047857">Pl&uuml;cker m (K&times;3)</text>
+            <text x="813" y="162" text-anchor="middle" font-size="9.5" fill="#047857" font-family="IBM Plex Mono, monospace">m &perp; u, pivot p = u &times; m</text>
+
+            <rect x="730" y="184" width="166" height="44" rx="6" fill="#eef4fb" stroke="#1e4d8c" stroke-width="1.2" />
+            <text x="813" y="203" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e4d8c">Motion Limits (K&times;2)</text>
+            <text x="813" y="218" text-anchor="middle" font-size="9.5" fill="#1e4d8c" font-family="IBM Plex Mono, monospace">[q_min, q_max]</text>
+
+            <rect x="730" y="242" width="166" height="48" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.2" />
+            <text x="813" y="262" text-anchor="middle" font-size="11.5" font-weight="600" fill="#92400e">Parent Edge (K&times;K)</text>
+            <text x="813" y="278" text-anchor="middle" font-size="9.5" fill="#92400e" font-family="IBM Plex Mono, monospace">MLP([h_i, h_j, &Delta;&mu;, d])</text>
+
+            <!-- Loss Pills (Right column) -->
+            <rect x="910" y="18" width="194" height="44" rx="6" fill="#f8fafc" stroke="rgba(15,23,42,0.12)" />
+            <text x="1007" y="37" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">w=1.0 &middot; L_type</text>
+            <text x="1007" y="52" text-anchor="middle" font-size="9.5" fill="#475569" font-family="IBM Plex Mono, monospace">CE(logits, y_type)</text>
+
+            <rect x="910" y="72" width="194" height="44" rx="6" fill="#f8fafc" stroke="rgba(15,23,42,0.12)" />
+            <text x="1007" y="91" text-anchor="middle" font-size="10.5" font-weight="600" fill="#047857">w=2.0 &middot; L_axis</text>
+            <text x="1007" y="106" text-anchor="middle" font-size="9.5" fill="#475569" font-family="IBM Plex Mono, monospace">1 - |u_pred &middot; u_gt|</text>
+
+            <rect x="910" y="126" width="194" height="48" rx="6" fill="#f8fafc" stroke="rgba(15,23,42,0.12)" />
+            <text x="1007" y="146" text-anchor="middle" font-size="10.5" font-weight="600" fill="#047857">w=2.0 L_m + w=1.0 L_line</text>
+            <text x="1007" y="162" text-anchor="middle" font-size="9.5" fill="#475569" font-family="IBM Plex Mono, monospace">SmoothL1(m) + d_line(l,l&#770;)</text>
+
+            <rect x="910" y="184" width="194" height="44" rx="6" fill="#f8fafc" stroke="rgba(15,23,42,0.12)" />
+            <text x="1007" y="203" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e4d8c">w=0.5 &middot; L_limit</text>
+            <text x="1007" y="218" text-anchor="middle" font-size="9.5" fill="#475569" font-family="IBM Plex Mono, monospace">SmoothL1(|&Delta;q&#770;|, |&Delta;q|)</text>
+
+            <rect x="910" y="242" width="194" height="48" rx="6" fill="#f8fafc" stroke="rgba(15,23,42,0.12)" />
+            <text x="1007" y="262" text-anchor="middle" font-size="10.5" font-weight="600" fill="#92400e">w=0.5 &middot; L_parent</text>
+            <text x="1007" y="278" text-anchor="middle" font-size="9.5" fill="#475569" font-family="IBM Plex Mono, monospace">CE(E_i, parent_idx[i])</text>
+
+            <text x="560" y="314" text-anchor="middle" font-size="10.5" fill="#475569">Note: sign-invariant axis loss handles &plusmn;u equivalence; moment target multiplies by sign(u_pred &middot; u_gt) before SmoothL1.</text>
+          </svg>
+        </div>
+
+        <div class="loss-eq-strip">
+          <span class="eq-pill" data-tex="\mathcal{L}_{\text{art}} = 1.0\,\mathcal{L}_{\text{type}} + 2.0\,\mathcal{L}_{\text{axis}} + 2.0\,\mathcal{L}_{\text{moment}} + 1.0\,\mathcal{L}_{\text{line}} + 0.5\,\mathcal{L}_{\text{limit}} + 0.5\,\mathcal{L}_{\text{parent}}"></span>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>SAPIEN 3.0.1 Physics Verification &amp; Pilot Results (A0&ndash;A6)</h2>
+            <p class="lead">712 aligned PartNet &cap; PhysX-Mobility objects (567 train / 145 val; test IDs <code>10584</code> and <code>45419</code> locked in val). Force-Response Consistency (FRC) verifies predicted URDF motion inside pure-CPU PhysX on 40 held-out movable objects.</p>
+          </div>
+        </div>
+
+        <svg viewBox="0 0 960 96" class="diagram-svg" style="margin-bottom:18px;" role="img" aria-label="SAPIEN 3.0.1 CPU PhysX force-probe protocol">
+          <rect x="10" y="14" width="275" height="68" rx="6" fill="#f8fafc" stroke="rgba(15,23,42,0.14)" />
+          <text x="147" y="39" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">1. Build Pred &amp; GT URDF</text>
+          <text x="147" y="57" text-anchor="middle" font-size="10.5" fill="#475569">Spawn at midpoint q_mid in</text>
+          <text x="147" y="71" text-anchor="middle" font-size="10.5" fill="#475569">SAPIEN PhysxCpuSystem()</text>
+
+          <line x1="288" y1="48" x2="334" y2="48" stroke="#475569" stroke-width="1.6" />
+          <polygon points="334,44 342,48 334,52" fill="#475569" />
+
+          <rect x="344" y="14" width="275" height="68" rx="6" fill="#eef4fb" stroke="#1e4d8c" />
+          <text x="481" y="39" text-anchor="middle" font-size="12" font-weight="600" fill="#1e4d8c">2. Apply Tangent Force / Torque</text>
+          <text x="481" y="57" text-anchor="middle" font-size="10.5" fill="#1e4d8c">0.25 m lever arm offset on movable</text>
+          <text x="481" y="71" text-anchor="middle" font-size="10.5" fill="#1e4d8c">&amp; fixed links (80 sim steps)</text>
+
+          <line x1="622" y1="48" x2="668" y2="48" stroke="#059669" stroke-width="1.6" />
+          <polygon points="668,44 676,48 668,52" fill="#059669" />
+
+          <rect x="678" y="14" width="272" height="68" rx="6" fill="#ecfdf5" stroke="#059669" />
+          <text x="814" y="39" text-anchor="middle" font-size="12" font-weight="600" fill="#047857">3. Score Displacement Match</text>
+          <text x="814" y="57" text-anchor="middle" font-size="10.5" fill="#047857">Dir. cosine + mag match (movable)</text>
+          <text x="814" y="71" text-anchor="middle" font-size="10.5" fill="#047857">0.000 m rigid drift (fixed links)</text>
+        </svg>
 
         <div class="table-scroll">
           <table class="booktabs" id="p2-art-table">
@@ -527,18 +863,7 @@
 
         <p class="p2-note" id="p2-a5-note">Loading A5 PartNet 72-test segmentation retention...</p>
 
-        <h3 style="margin-top:24px;">Held-Out Articulated Screw Axes (Blender 4.0 Cycles)</h3>
-        <p class="p2-sub">Green arrows show ground-truth PhysX-Mobility joint axes; red arrows show <code>A3</code> (frozen <code>E7</code> + 2L Kinematic Graph, Pl&uuml;cker) predictions on held-out validation shapes.</p>
-        <div class="p2-gallery-grid" id="p2-art-gallery"></div>
-      </div>
-
-      <div class="section-block">
-        <div class="section-head">
-          <div>
-            <h2>SAPIEN 3.0.1 CPU PhysX Door Counterfactual Checks</h2>
-            <p class="lead">Verifying that rotating a cabinet door hinge from side-swinging (<code>Y</code>-axis) to upward vertical-opening (<code>X</code>-axis) changes real physical response under an identical <code>+T_x</code> lift torque.</p>
-          </div>
-        </div>
+        <h3 style="margin-top:24px;">Door Counterfactual Physics Check (+T_x lift torque)</h3>
         <div class="table-scroll">
           <table class="booktabs">
             <thead>
@@ -555,18 +880,188 @@
             <tbody id="p2-cf-tbody"></tbody>
           </table>
         </div>
-        <p class="p2-note">All three doors remain blocked (0.000 m) under lift torque before editing and swing 0.188&ndash;0.235 m upward after rotating the hinge axis. Vertical fraction is 0.614&ndash;0.686 rather than &gt;0.70 due to circular arc curvature over 80 simulation steps.</p>
+        <p class="p2-note">All three doors remain blocked (0.000 m) before editing and swing 0.188&ndash;0.235 m upward after rotating the hinge axis to horizontal X (61.4&ndash;68.6% vertical fraction over 80 circular-arc steps).</p>
+
+        <h3 style="margin-top:24px;">Held-Out Screw Axes (Blender 4.0 Cycles)</h3>
+        <p class="p2-sub">Green arrows: ground-truth PhysX-Mobility axes. Red arrows: <code>A3</code> (frozen <code>E7</code> + 2L Kinematic Graph, Pl&uuml;cker) predictions.</p>
+        <div class="p2-gallery-grid" id="p2-art-gallery"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3C: GENERATIVE EDITING (STAGE 3) -->
+    <section class="tab-panel" id="panel-generative" role="tabpanel" aria-labelledby="tab-generative">
+      <div class="summary-strip">
+        <div class="summary-cell">
+          <div class="summary-label">G_AE decoder fidelity</div>
+          <div class="summary-value tabular">0.9938 cos</div>
+          <div class="summary-sub">val_cd_l2 = 0.01053 (734K params)</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Best set generator (G2)</div>
+          <div class="summary-value tabular">0.094 CD</div>
+          <div class="summary-sub">&minus;31.9% vs. DDPM, 2.28&times; faster</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Hinge edit error (G3 vs. G4)</div>
+          <div class="summary-value tabular">6.65&deg;</div>
+          <div class="summary-sub">2.55&times; better than linear sliders (16.95&deg;)</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">Non-target drift (G3)</div>
+          <div class="summary-value tabular">0.0000</div>
+          <div class="summary-sub">Exact clamping via part &otimes; axis mask</div>
+        </div>
       </div>
 
       <div class="section-block">
         <div class="section-head">
           <div>
-            <h2>Track B: Factorized Partlet Generation &amp; Editing</h2>
-            <p class="lead">Trained on 7,976 PartNet objects (<code>E7</code> partlets, 0 skipped, 44,432 train / 4,960 val parts) compressed via <code>G_AE</code> (734K params, <code>val_cd_l2 = 0.01053</code>, <code>val_sem_cos = 0.9938</code>).</p>
+            <h2>Factorized 146-d Partlet Latent Space &amp; G_AE Bridge</h2>
+            <p class="lead">Every object from the 7,976-shape <code>E7</code> bank is represented as a set of <code>K</code> factorized 146-d partlet tokens so geometry, semantics, and kinematics can be generated or clamped independently.</p>
           </div>
         </div>
 
-        <h3 style="margin-top:8px;">Unconditional Set Generation (G0 vs. G1 vs. G2)</h3>
+        <div class="token-bar-card">
+          <div class="token-bar" role="img" aria-label="146-dimensional partlet token split into 70 geometry, 64 semantic, and 12 kinematic dimensions">
+            <div class="tok-seg tok-geom" style="flex:70;">
+              <strong>Geom: 70-d</strong>
+              <span class="mono">64 shape + 6 pose (&mu;, log ext)</span>
+            </div>
+            <div class="tok-seg tok-sem" style="flex:64;">
+              <strong>Sem: 64-d</strong>
+              <span class="mono">E7 slot embedding</span>
+            </div>
+            <div class="tok-seg tok-kin" style="flex:18;">
+              <strong>Kin: 12-d</strong>
+              <span class="mono">type+u+m+q</span>
+            </div>
+          </div>
+          <div class="bridge-flow">
+            <span>3D Parts + E7 (7,976 objs)</span>
+            <span class="bridge-arrow">&rarr;</span>
+            <span><strong>G_AE Encoder</strong> (734K)</span>
+            <span class="bridge-arrow">&rarr;</span>
+            <span class="mono">K &times; 146 Tokens</span>
+            <span class="bridge-arrow">&rarr;</span>
+            <span><strong>&beta;-VAE / DDPM / Flow</strong></span>
+            <span class="bridge-arrow">&rarr;</span>
+            <span><strong>G_AE Decoder</strong></span>
+            <span class="bridge-arrow">&rarr;</span>
+            <span>Edited 3D Parts + URDF</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Why Factorized Rectified Flow Beats &beta;-VAE and DDPM</h2>
+            <p class="lead">Three generative paradigms compared on the exact same 7,976-object latent bank, capacity, and held-out validation splits.</p>
+          </div>
+        </div>
+
+        <div class="method-compare-grid">
+          <!-- Panel A: Factorized beta-VAE -->
+          <article class="method-card">
+            <div class="method-head">
+              <h3>Factorized &beta;-VAE (G5a / G5b)</h3>
+              <span class="tag tag-neutral">Baseline</span>
+            </div>
+            <svg viewBox="0 0 340 164" class="method-svg" role="img" aria-label="Beta-VAE KL squeeze causing mode averaging or prior holes">
+              <!-- Prior circle -->
+              <circle cx="170" cy="84" r="56" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.3" />
+              <text x="170" y="20" text-anchor="middle" font-size="10.5" fill="#475569" font-family="IBM Plex Mono, monospace">N(0, I) prior</text>
+              <!-- Posterior blobs squeezed together -->
+              <ellipse cx="144" cy="76" rx="22" ry="18" fill="rgba(30,77,140,0.14)" stroke="#1e4d8c" stroke-width="1.2" />
+              <ellipse cx="196" cy="92" rx="22" ry="18" fill="rgba(5,150,105,0.14)" stroke="#059669" stroke-width="1.2" />
+              <!-- Overlap zone: blurry average -->
+              <circle cx="170" cy="84" r="10" fill="rgba(185,28,28,0.20)" stroke="#b91c1c" stroke-width="1.2" />
+              <text x="90" y="122" text-anchor="middle" font-size="9.5" fill="#1e4d8c">Mode A</text>
+              <text x="250" y="122" text-anchor="middle" font-size="9.5" fill="#047857">Mode B</text>
+              <text x="170" y="155" text-anchor="middle" font-size="9.5" fill="#b91c1c">High &beta;: blur &middot; Low &beta;: prior holes</text>
+            </svg>
+            <div class="eq-mini" data-tex="\mathcal{L}_{\beta\text{-VAE}} = \|\hat{x}-x\|_2^2 + \beta\, D_{\mathrm{KL}}\!\left(q(z\mid x)\,\|\,\mathcal{N}(0,I)\right)"></div>
+            <p class="method-takeaway">Fast 1-pass decode, but KL squeeze blurs multimodal shapes at high &beta; (G5b) or leaves unmapped prior holes at low &beta; (G5a). Set-Transformer decoding also leaks edits across untouched slots.</p>
+          </article>
+
+          <!-- Panel B: DDPM vs Rectified Flow -->
+          <article class="method-card">
+            <div class="method-head">
+              <h3>DDPM (G0) vs. Rectified Flow (G1)</h3>
+              <span class="tag tag-modified">Straight OT</span>
+            </div>
+            <svg viewBox="0 0 340 164" class="method-svg" role="img" aria-label="Curved noisy DDPM path versus straight Rectified Flow ODE">
+              <!-- Start & End distributions -->
+              <circle cx="48" cy="84" r="24" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2" />
+              <text x="48" y="88" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">x&#8321;</text>
+              <text x="48" y="124" text-anchor="middle" font-size="9.5" fill="#475569">Noise</text>
+
+              <circle cx="292" cy="84" r="24" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" />
+              <text x="292" y="88" text-anchor="middle" font-size="10.5" font-weight="600" fill="#047857">x&#8320;</text>
+              <text x="292" y="124" text-anchor="middle" font-size="9.5" fill="#047857">Data</text>
+
+              <!-- Curved noisy DDPM trajectory -->
+              <path d="M 72 78 C 110 24, 155 128, 195 40 S 246 116, 268 78" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="4 3" />
+              <text x="168" y="25" text-anchor="middle" font-size="9.5" fill="#b91c1c" font-family="IBM Plex Mono, monospace">G0 DDPM: 250 noisy steps (10.69 ms)</text>
+
+              <!-- Straight Rectified Flow trajectory -->
+              <line x1="72" y1="90" x2="262" y2="90" stroke="#1e4d8c" stroke-width="2.2" />
+              <polygon points="262,86 270,90 262,94" fill="#1e4d8c" />
+              <circle cx="136" cy="90" r="3" fill="#1e4d8c" />
+              <circle cx="200" cy="90" r="3" fill="#1e4d8c" />
+              <text x="170" y="114" text-anchor="middle" font-size="9.5" fill="#1e4d8c" font-family="IBM Plex Mono, monospace">G1 Flow: 50 ODE steps (4.70 ms)</text>
+              <text x="170" y="155" text-anchor="middle" font-size="9.5" fill="#475569">Constant velocity field &rarr; 2.28&times; faster sampling</text>
+            </svg>
+            <div class="eq-mini" data-tex="x_t = (1-t)x_0 + t x_1,\quad \mathcal{L}_{\text{FM}} = \|v_\theta(x_t,t) - (x_1 - x_0)\|_2^2"></div>
+            <p class="method-takeaway">Linear interpolation replaces stochastic denoising with straight ODE paths: lower 3D Chamfer (0.111 vs. 0.139) and tighter 1-NNA (0.566 vs. 0.709) at under half the wall-clock time.</p>
+          </article>
+
+          <!-- Panel C: Factorized Flow & Curved S2 Hinge -->
+          <article class="method-card">
+            <div class="method-head">
+              <h3>Factorized Edit Flow (G2 / G3)</h3>
+              <span class="tag tag-added">Recommended</span>
+            </div>
+            <svg viewBox="0 0 340 164" class="method-svg" role="img" aria-label="Curved S2 hinge axis sphere comparing linear chord slider G4 versus geodesic G3">
+              <!-- Sphere S2 -->
+              <circle cx="118" cy="82" r="52" fill="#f8fafc" stroke="#64748b" stroke-width="1.2" />
+              <ellipse cx="118" cy="82" rx="52" ry="16" fill="none" stroke="rgba(15,23,42,0.18)" stroke-dasharray="3 3" />
+              <!-- Start & target unit vectors -->
+              <circle cx="118" cy="30" r="4.5" fill="#059669" />
+              <text x="118" y="19" text-anchor="middle" font-size="9.5" fill="#047857" font-family="IBM Plex Mono, monospace">u_side (Y)</text>
+              <circle cx="169" cy="82" r="4.5" fill="#1e4d8c" />
+              <text x="201" y="85" font-size="9.5" fill="#1e4d8c" font-family="IBM Plex Mono, monospace">u_vert (X)</text>
+              <!-- Geodesic arc G3 -->
+              <path d="M 118 30 A 52 52 0 0 1 169 82" fill="none" stroke="#059669" stroke-width="2.2" />
+              <text x="167" y="42" font-size="9.5" fill="#047857" font-family="IBM Plex Mono, monospace">G3: 6.65&deg;</text>
+              <!-- Linear chord G4 -->
+              <line x1="118" y1="30" x2="169" y2="82" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="4 3" />
+              <text x="114" y="68" font-size="9" fill="#b91c1c" font-family="IBM Plex Mono, monospace">G4: 16.95&deg;</text>
+
+              <!-- Mask clamping badge -->
+              <rect x="234" y="34" width="96" height="86" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.2" />
+              <text x="282" y="54" text-anchor="middle" font-size="10" font-weight="600" fill="#047857">Clamp Mask</text>
+              <text x="282" y="72" text-anchor="middle" font-size="9.5" fill="#047857" font-family="IBM Plex Mono, monospace">&alpha;_part &otimes; &beta;_axis</text>
+              <text x="282" y="92" text-anchor="middle" font-size="9" fill="#334155">Other slots:</text>
+              <text x="282" y="106" text-anchor="middle" font-size="9.5" font-weight="600" fill="#047857" font-family="IBM Plex Mono, monospace">0.0000 drift</text>
+
+              <text x="170" y="155" text-anchor="middle" font-size="9.5" fill="#047857">Curved S&sup2; edit &amp; zero leakage across frozen axes</text>
+            </svg>
+            <div class="eq-mini" data-tex="x_t^{\text{eff}} = m \odot x_t + (1-m)\odot x_{\text{src}},\quad m = \alpha_{\text{part}}\otimes\beta_{\text{axis}}"></div>
+            <p class="method-takeaway">Separate <code>Geom/Sem/Kin</code> heads + decorrelation cut 3D CD to 0.094 (G2). Per-step clamping guarantees 0.0 drift on frozen parts and tracks curved hinge rotations 2.55&times; closer than linear sliders.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Verified Quantitative Benchmarks</h2>
+            <p class="lead">All generative models evaluated on the exact same 256 held-out PartNet validation shapes (32 shapes decoded via <code>G_AE</code> for 3D Chamfer distance).</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top:8px;">Unconditional Set Generation (G5 &beta;-VAE vs. G0 DDPM vs. G1/G2 Flow)</h3>
         <div class="table-scroll">
           <table class="booktabs">
             <thead>
@@ -578,7 +1073,8 @@
                 <th class="num">COV (&uarr;)</th>
                 <th class="num">MMD (&darr;)</th>
                 <th class="num">Contact (&uarr;)</th>
-                <th class="num">3D CD (&darr;)</th>
+                <th class="num">Sample 3D CD (&darr;)</th>
+                <th class="num">Recon 3D CD</th>
                 <th class="num">ms / obj</th>
               </tr>
             </thead>
@@ -586,7 +1082,7 @@
           </table>
         </div>
 
-        <h3 style="margin-top:24px;">Controlled Part Editing &amp; Inpainting (G3 vs. G4)</h3>
+        <h3 style="margin-top:24px;">Controlled Part Editing &amp; Inpainting (G5a &beta;-VAE vs. G4 Sliders vs. G3 Flow)</h3>
         <div class="table-scroll">
           <table class="booktabs">
             <thead>
@@ -605,25 +1101,11 @@
             <tbody id="p2-edit-tbody"></tbody>
           </table>
         </div>
-        <p class="p2-note">Caveat: Pilot geometric counterfactuals (e.g., thicker legs, taller back) are additive in pose space, so linear sliders (<code>G4</code>) match them near zero error. On nonlinear <code>S&sup2;</code> hinge-axis rotations, part-masked flow (<code>G3</code>) cuts error 2.55&times; (6.65&deg; vs. 16.95&deg;) and supports context-conditioned part inpainting (<code>0.0536</code> 3D CD).</p>
+        <p class="p2-note">Key tradeoff: Factorized &beta;-VAE decodes in one pass (<code>0.022 ms/obj</code>), and high KL (<code>G5b</code>, &beta;=1.0) lowers mean-matched sample CD (<code>0.092</code>) and raises contact rate (<code>90.6%</code>) by shrinking outputs toward category means &mdash; worsening 1-NNA (<code>0.688</code> vs. <code>0.566&ndash;0.588</code>), diversity COV (<code>44.9%</code> vs. <code>48.0%</code>), and reconstruction error (<code>2.33&times;</code> higher MSE than <code>G5a</code>). On controlled editing, unclamped VAE decoding leaks across untouched parts (<code>0.114&ndash;0.165</code> drift) and fails nonlinear <code>S&sup2;</code> hinge rotations (<code>51.62&deg;&ndash;57.58&deg;</code>). Pilot geometric edits are additive in pose space, so linear sliders (<code>G4</code>) match them near zero error, while part-masked flow (<code>G3</code>) cuts hinge error to <code>6.65&deg;</code> (2.55&times; below <code>G4</code>, 7.76&times; below <code>G5a</code>), preserves <code>0.0000</code> drift, and enables part inpainting (<code>0.0536</code> 3D CD).</p>
 
-        <h3 style="margin-top:24px;">Held-Out Articulation Counterfactual Edits (G3, Blender 4.0 Cycles)</h3>
-        <p class="p2-sub">Target door partlet highlighted in terracotta; untouched body/parts remain strictly frozen (<code>0.0</code> drift). Green arrow: source hinge; red arrow: <code>G3</code> edited hinge.</p>
+        <h3 style="margin-top:24px;">Held-Out G3 Edits (Articulation &amp; Geometry, Blender 4.0 Cycles)</h3>
+        <p class="p2-sub">Target partlet highlighted in terracotta; untouched body/parts stay strictly frozen (<code>0.0000</code> drift). For door edits, green arrow marks source hinge and red arrow marks <code>G3</code> edited hinge.</p>
         <div class="p2-gallery-grid" id="p2-edit-gallery"></div>
-      </div>
-
-      <div class="section-block">
-        <h3>Takeaways for Stage 2 &amp; Stage 3 Going Forward</h3>
-        <div class="delta-grid">
-          <div class="delta-card">
-            <h4>Stage 2 (Articulation)</h4>
-            <p>Use the <strong>2-layer Kinematic Graph Transformer + Pl&uuml;cker screw head</strong> with 14-d geometry anchors (beats MLP by +16.5 pp at &lt;10&deg;, beats direct pivot across metrics). Train with frozen-E7 semantic anchor + replay so segmentation retains strict label-aware mIoU (+0.9 pp vs. frozen E7). Because <code>E2b</code> (BiCo) led PhysX <code>FRC</code> (0.706 vs. 0.544) while <code>E7</code> led mean axis error (13.7&deg; vs. 15.2&deg;), benchmark both at full scale on <code>GRScenes</code>, <code>Sand3D</code>, <code>PartNet-Mobility</code>, and <code>Artiverse</code> with physics-level FRC selection.</p>
-          </div>
-          <div class="delta-card">
-            <h4>Stage 3 (Generative Editing)</h4>
-            <p>Standardize on <strong>Factorized Rectified Flow (<code>G2</code>/<code>G3</code>)</strong> over DDPM (<code>G0</code>): 2.28&times; faster sampling, 31.9% lower 3D CD (0.094 vs. 0.139), higher contact validity (85.9%), exact non-target invariance (0.0 drift), and 2.55&times; lower nonlinear articulation edit error (6.65&deg; vs. 16.95&deg;). Keep linear sliders as fast continuous controls for additive geometric attributes once real paired edits (<code>Sand3D</code> diffs, <code>3DCoMPaT++</code> styles, <code>ShapeTalk</code>, Gemini Pro captions) replace synthetic pilot deltas.</p>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -713,7 +1195,7 @@
               <text x="359" y="75" text-anchor="middle" font-size="9" fill="#047857">consistency check</text>
             </svg>
             <p>Warm-start from 100K partlets and attach a kinematic and physical head predicting joint class, Pl&#252;cker screw axis and moment, motion limits, and parent-child tree, validated by exporting URDF/MJCF into MuJoCo and SAPIEN for directional wrench tests.</p>
-            <div class="roadmap-meta">Data: GRScenes, Sand3D, PhysX-Mobility / PhysXNet (complete on Skipjack); PartNet-Mobility, Artiverse (gated)</div>
+            <div class="roadmap-meta">Data: GRScenes, Sand3D (199 GB), PhysX-Mobility / PhysXNet, PartNet-Mobility, Artiverse 123.6 GB (all complete)</div>
           </article>
 
           <article class="roadmap-card">
@@ -740,7 +1222,7 @@
               <text x="370" y="74" text-anchor="middle" font-size="8.5" fill="#047857">Sim verified</text>
             </svg>
             <p>Factorize each partlet into geometry, appearance, and kinematics so text prompts edit single or composite axes (for example, switching side-hinged car doors to vertical scissor doors) while preserving untouched parts and axes.</p>
-            <div class="roadmap-meta">Paired data: 3DCoMPaT++ styles, Sand3D diffs, URDF counterfactuals, ShapeTalk, Gemini Pro captions, selective Blender-MCP</div>
+            <div class="roadmap-meta">Paired data: 3DCoMPaT++ styles, Sand3D diffs, URDF counterfactuals, ShapeTalk 14.2 GB (complete), Gemini Pro captions, selective Blender-MCP</div>
           </article>
         </div>
       </div>
@@ -835,8 +1317,15 @@
           <div class="log-entry">
             <div class="log-date">2026-12-29</div>
             <div class="log-body">
+              <h3>Launched approved downloads, G5 &beta;-VAE baselines &amp; visual-first Stage 2 / 3 tabs <span class="tag tag-recommended">Updated</span></h3>
+              <p>After HF gate approval and ShapeTalk agreement clearance, completed and byte-verified all three on Skipjack <code>med</code>: <code>partnet-mobility</code> (3.262 GB, job 3772069), full <code>artiverse</code> (123.610 GB <code>v0.1+v1+v1.1+v1.2</code> per <code>releases.json</code>, job 3772070), and <code>shapetalk-full</code> (14.214 GB raw ZIPs, job 3772071). Verified total on Skipjack is now 1,449.074 GB. Added controlled Factorized &beta;-VAE baselines (<code>G5a</code> &beta;=0.1: 1-NNA 0.734, COV 43.0%, hinge edit 51.62&deg;; <code>G5b</code> &beta;=1.0: 1-NNA 0.688, COV 44.9%, sample CD 0.092, hinge edit 57.58&deg;, decoder drift 0.114&ndash;0.165) on the exact same 7,976-shape <code>E7</code> latent bank, and split the condensed pilot view into visual-first <a href="#articulation" class="inline-tab-link" data-tab="articulation">Articulation (Stage 2)</a> and <a href="#generative" class="inline-tab-link" data-tab="generative">Generative Editing (Stage 3)</a> explainer tabs with headless Blender 4.0 Cycles 3D diagrams and an interactive Pl&uuml;cker screw explorer.</p>
+            </div>
+          </div>
+          <div class="log-entry">
+            <div class="log-date">2026-12-29</div>
+            <div class="log-body">
               <h3>Completed overnight Phase-2 pilot sweeps (A0&ndash;A6, G_AE, G0&ndash;G4, SAPIEN FRC) &amp; 8/8 downloads <span class="tag tag-recommended">Completed</span></h3>
-              <p>All 8 ungated Skipjack Phase-2 downloads finished and verified (293.77 GB added; 1,307.99 GB total). Aligned 712/791 (90.0%) PartNet &cap; PhysX-Mobility objects (<code>p50=0.0181</code>) and built a 7,976-object <code>E7</code> partlet bank (0 skipped). Track A: <code>A3</code> (frozen <code>E7</code> + 2L Kinematic Graph + Pl&uuml;cker) achieved best geometric axis error (13.7&deg;, 81.4% &lt;10&deg;, 96.7% parent acc); <code>A4</code> (<code>E2b</code> BiCo) led SAPIEN 3.0.1 CPU PhysX <code>FRC</code> (0.706 vs. 0.544); <code>A5</code> warm-start fine-tuning retained PartNet 72-test Auto-K mIoU at 0.778 / 0.582 / 0.759 (+0.9 pp label-aware vs. frozen <code>E7</code>). Track B: <code>G_AE</code> hit <code>val_sem_cos=0.9938</code>; Factorized Flow <code>G2</code> beat fixed DDPM <code>G0</code> (3D CD 0.094 vs. 0.139, 2.28&times; faster); Part-Masked Edit Flow <code>G3</code> hit 6.65&deg; nonlinear hinge edit error (2.55&times; better than linear sliders <code>G4</code> 16.95&deg;) with 0.0 non-target drift. See the new <a href="#phase2" class="inline-tab-link" data-tab="phase2">Phase 2 Pilots</a> tab.</p>
+              <p>All 8 ungated Skipjack Phase-2 downloads finished and verified (293.77 GB added; 1,307.99 GB total). Aligned 712/791 (90.0%) PartNet &cap; PhysX-Mobility objects (<code>p50=0.0181</code>) and built a 7,976-object <code>E7</code> partlet bank (0 skipped). Track A: <code>A3</code> (frozen <code>E7</code> + 2L Kinematic Graph + Pl&uuml;cker) achieved best geometric axis error (13.7&deg;, 81.4% &lt;10&deg;, 96.7% parent acc); <code>A4</code> (<code>E2b</code> BiCo) led SAPIEN 3.0.1 CPU PhysX <code>FRC</code> (0.706 vs. 0.544); <code>A5</code> warm-start fine-tuning retained PartNet 72-test Auto-K mIoU at 0.778 / 0.582 / 0.759 (+0.9 pp label-aware vs. frozen <code>E7</code>). Track B: <code>G_AE</code> hit <code>val_sem_cos=0.9938</code>; Factorized Flow <code>G2</code> beat fixed DDPM <code>G0</code> (3D CD 0.094 vs. 0.139, 2.28&times; faster); Part-Masked Edit Flow <code>G3</code> hit 6.65&deg; nonlinear hinge edit error (2.55&times; better than linear sliders <code>G4</code> 16.95&deg;) with 0.0 non-target drift. See the <a href="#articulation" class="inline-tab-link" data-tab="articulation">Articulation (Stage 2)</a> and <a href="#generative" class="inline-tab-link" data-tab="generative">Generative Editing (Stage 3)</a> tabs.</p>
             </div>
           </div>
           <div class="log-entry">
