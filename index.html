@@ -497,6 +497,21 @@
         </div>
       </div>
 
+      <div class="status-trio-grid">
+        <div class="status-trio-card">
+          <h3><span>1. Downloaded (Not Yet Trained)</span><span class="tag tag-neutral">1,663 GB raw</span></h3>
+          <p>All 12 new articulation and editing datasets (<code>PartNet-Mobility</code>, <code>Artiverse</code>, <code>PhysX-Mobility</code>, <code>PhysXNet</code>, <code>PhysXNet-XL compact</code>, <code>Sand3D</code>, <code>GRScenes</code>, <code>ShapeTalk</code>) are byte-verified as raw archives on Skipjack. None of them have been fine-tuned on yet except the single overlap below.</p>
+        </div>
+        <div class="status-trio-card">
+          <h3><span>2. Overnight Pilot (Trained)</span><span class="tag tag-modified">1 dataset pair</span></h3>
+          <p>Aligned <strong>712 objects</strong> in <code>PartNet 10K &cap; PhysX-Mobility</code> (567 train / 145 val). Only <strong>1 run (<code>A5</code>)</strong> fine-tuned the pre-trained <code>E7</code> Pareto backbone (with PartNet segmentation replay + semantic anchor). Runs <code>A0&ndash;A4</code> and <code>A6</code> kept backbones frozen.</p>
+        </div>
+        <div class="status-trio-card">
+          <h3><span>3. Conclusion &amp; Step Ahead</span><span class="tag tag-recommended">Next stage</span></h3>
+          <p><code>A5</code> kept segmentation intact (<code>+0.9 pp</code> label-aware) and raised physics FRC (<code>0.544 &rarr; 0.638</code>). BiCo (<code>A4</code>, <code>E2b</code>) won physics (<code>FRC 0.706</code>) because local neighbors preserve contact seams. Next: fine-tune <strong><code>E9b</code> (BiCo + Shared-W, 2.4&times; smaller than <code>E2b</code>)</strong> and <strong><code>E9a</code></strong> across the full multi-dataset articulated pool.</p>
+        </div>
+      </div>
+
       <div class="section-block">
         <div class="section-head">
           <div>
@@ -934,6 +949,21 @@
         </div>
       </div>
 
+      <div class="status-trio-grid">
+        <div class="status-trio-card">
+          <h3><span>What Was Actually Tested</span><span class="tag tag-modified">6 fixed commands</span></h3>
+          <p><code>G3</code> has <strong>not yet</strong> been trained on open-ended natural-language prompts or VLM captions. It tested <strong>6 structured edit IDs</strong> (<code>leg_thickness</code>, <code>backrest_height</code>, <code>seat_width</code>, <code>base_depth</code>, <code>door_hinge_vertical_tilt</code>, <code>door_hinge_side_flip</code>) on 7,976 PartNet shapes to prove the masked flow engine keeps untouched parts strictly frozen.</p>
+        </div>
+        <div class="status-trio-card">
+          <h3><span>How Mask Clamping Works</span><span class="tag tag-neutral">0.0000 drift</span></h3>
+          <p>Each object is a set of <code>K</code> tokens split into geometry (70-d), semantics (64-d), and kinematics (12-d). When editing one part, a binary mask <code>(part &otimes; axis)</code> tells the flow model to update only that part and that axis &mdash; clamping every other token back to its original value at every step.</p>
+        </div>
+        <div class="status-trio-card">
+          <h3><span>To Reach Real Text Editing</span><span class="tag tag-recommended">Ready to wire</span></h3>
+          <p>Swap the 6-command embedding for text cross-attention trained on real pairs: <code>ShapeTalk</code> (536K edits), <code>3DCoMPaT++</code> style swaps, <code>Sand3D</code> parametric code diffs, and verified <code>Gemini 3.5 Flash-Lite</code> 4-axis captions. Upgrade <code>G_AE</code> above 256 pts/part for crisp edited geometry.</p>
+        </div>
+      </div>
+
       <div class="section-block">
         <div class="section-head">
           <div>
@@ -1133,7 +1163,26 @@
         <div class="section-head">
           <div>
             <h2>Physical Priors &amp; Impossible-Edit Refusal (3 Tiers)</h2>
-            <p class="lead">Proposed articulation edits pass through a fast learned filter, an analytical swept-collision and seam verifier, and a refusal gate that returns colliding part names plus certified alternatives. Evaluated on 776 held-out prompts (3,116 train prompts).</p>
+            <p class="lead">What happens when you ask for a physically impossible edit (for example, &ldquo;rotate a sliding drawer upward through the cabinet top&rdquo; or &ldquo;bend a rigid laptop lid 270&deg;&rdquo;)? The system catches collisions before returning an edit, refuses it explicitly, and suggests the closest valid motion.</p>
+          </div>
+        </div>
+
+        <div class="flow-step-grid">
+          <div class="flow-step-card">
+            <strong>1. Fast Plausibility Filter</strong>
+            <p>A tiny learned head (<code>Tier 3</code>, 1.86M params) scores the requested joint edit straight from the latent tokens in <code>0.0017 ms/query</code> on GPU, rejecting obvious collisions immediately (95.2% refusal).</p>
+          </div>
+          <div class="flow-step-card">
+            <strong>2. Geometry Sweep Check</strong>
+            <p><code>Tier 1</code> moves the part along the proposed path in 20 steps (<code>6.57 ms</code>) and checks two rules: does it pass through neighbor parts (<code>&gt;6%</code> penetration), or detach from its seam (<code>&gt;14 cm</code> gap)?</p>
+          </div>
+          <div class="flow-step-card">
+            <strong>3. Explicit Refusal</strong>
+            <p>If blocked, the editor refuses to apply the impossible joint and reports the exact colliding part names and maximum clear range (for example, Laptop <code>10211</code> hits <code>base_frame</code> and <code>keyboard</code> at <code>210.0&deg;</code>).</p>
+          </div>
+          <div class="flow-step-card">
+            <strong>4. Certified Alternative</strong>
+            <p><code>Tier 2</code> searches valid neighbor axes and recommends the closest collision-free option (<code>91.1%</code> coverage = <code>432/474</code> refused edits), such as lifting Container lid <code>11259</code> along <code>+Y</code> instead of rotating through the box.</p>
           </div>
         </div>
 
@@ -1301,62 +1350,79 @@
       <div class="section-block">
         <div class="section-head">
           <div>
-            <h2>Hybrid VLM Captioning Pilot (Qwen2-VL-7B + Gemini Batch Ready)</h2>
-            <p class="lead">Four-view Blender 4.0 Cycles contact sheets run through local <code>Qwen/Qwen2-VL-7B-Instruct</code> on 32 diverse validation objects across 18 categories, escalating low-confidence articulation cases to a Gemini Batch API JSONL queue.</p>
+            <h2>Hybrid VLM Captioning: Local Qwen2-VL-7B vs. Live Gemini 3.5 Flash-Lite</h2>
+            <p class="lead">Live verification completed after activating the AI Studio Prepay Wallet (<code>$5</code> loaded). Probing confirmed <code>HTTP 200 OK</code> on <code>gemini-3.5-flash-lite</code> and <code>gemini-3.1-flash-lite-preview</code> (note: <code>gemini-2.5-flash-lite</code> returns <code>HTTP 404</code> for new users).</p>
           </div>
         </div>
+
+        <p class="p2-note"><strong>Why HTTP 402 happened before:</strong> Google AI Studio shifted linked API projects to a <strong>Prepay Wallet</strong>. Once a project is linked to a billing account, hitting <code>$0</code> in the prepay wallet triggers a hard stop (<code>HTTP 402</code>) instead of silently falling back to the unbilled free tier. Loading <code>$5</code> unlocked the wallet immediately; your <code>$40/month</code> Google AI Ultra credits apply cleanly on top.</p>
 
         <div class="table-scroll">
           <table class="booktabs">
             <thead>
               <tr>
-                <th>Metric</th>
-                <th class="num">Measured value</th>
+                <th>Model / Tier</th>
+                <th class="num">Measured tokens / obj</th>
+                <th class="num">Batch cost / 1K objs</th>
+                <th class="num">$5 capacity</th>
+                <th class="num">$40/mo capacity</th>
                 <th>Notes</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>JSON valid rate</td><td class="num">100.0%</td><td>32 / 32 parsed cleanly</td></tr>
-              <tr><td>Full 3-axis coverage</td><td class="num">96.9%</td><td>31 / 32 cover geometry, appearance, and articulation</td></tr>
-              <tr><td>Movable-object accuracy</td><td class="num">87.5%</td><td>Binary movable vs. static agreement</td></tr>
-              <tr><td>Prismatic F1</td><td class="num">0.690</td><td>Exact <code>0.6897</code> across 32 objects</td></tr>
-              <tr><td>Revolute F1</td><td class="num">0.333</td><td>Exact <code>0.3333</code>; primary driver of Gemini escalation</td></tr>
-              <tr><td>Local latency (bf16)</td><td class="num">6.75 s / obj</td><td>20K est.: 37.5 h (1&times; RTX 6000 Ada) or 9.4 h (4&times;)</td></tr>
-              <tr><td>Hybrid escalation rate</td><td class="num">68.8%</td><td>22 / 32 queued in <code>gemini_batch_escalated.jsonl</code></td></tr>
-              <tr><td>Gemini 3.5 Flash-Lite Batch (20K est.)</td><td class="num">$4.78 / $6.95</td><td>Escalated 68.8% / all 20K objects (50% Batch discount)</td></tr>
+              <tr>
+                <td>Local <code>Qwen2-VL-7B-Instruct</code></td>
+                <td class="num">&mdash;</td>
+                <td class="num">$0.00 (GPU)</td>
+                <td class="num">&mdash;</td>
+                <td class="num">&mdash;</td>
+                <td>32-obj pilot: 100% JSON valid, 0.690 pris F1, <strong>0.333 rev F1</strong> (6.75 s/obj)</td>
+              </tr>
+              <tr>
+                <td><strong><code>gemini-3.5-flash-lite</code> (Batch 50% off)</strong></td>
+                <td class="num">1,367 in / 336 out / 0 think</td>
+                <td class="num"><strong>$0.625</strong></td>
+                <td class="num"><strong>8,004 objs</strong></td>
+                <td class="num"><strong>64,037 objs</strong></td>
+                <td>Verified live 3/3 HTTP 200 (1.9&ndash;2.0 s/obj sync; $0.15/$1.25 per 1M batch)</td>
+              </tr>
+              <tr>
+                <td><code>gemini-3.1-flash-lite</code> (Batch 50% off)</td>
+                <td class="num">1,367 in / 336 out / 0 think</td>
+                <td class="num">$0.423</td>
+                <td class="num">11,830 objs</td>
+                <td class="num">94,646 objs</td>
+                <td>Same token count at $0.125/$0.75 per 1M batch; lowest-cost option</td>
+              </tr>
             </tbody>
           </table>
         </div>
-        <p class="p2-note">Why hybrid escalation matters: local 7B captures structure and prismatic drawers reliably (100% valid JSON, 0.690 prismatic F1) but frequently misses revolute hinges or labels laptop keyboards as prismatic (0.333 revolute F1). Live Gemini API status: probing <code>GEMINI_API_KEY</code> returned <code>HTTP 402: prepayment credits depleted</code> across <code>gemini-2.5-flash-lite</code>, <code>gemini-3.1-flash-lite</code>, <code>gemini-3.5-flash-lite</code>, and <code>gemini-3.8-flash</code>. The 22-request Batch JSONL is exported and ready to submit once AI Studio credits are topped up.</p>
 
-        <div class="two-diagram-grid" style="margin-top:16px;">
-          <div class="diagram-card">
-            <h4>Laptop 10211 &mdash; 4-view contact sheet</h4>
+        <h3 style="margin-top:20px;">Side-by-Side on the 3 Hard Cases Qwen2-VL Missed</h3>
+        <div class="vlm-compare-grid">
+          <div class="vlm-compare-card">
+            <h4><span>Laptop 10211</span><span class="tag tag-recommended">Fixed</span></h4>
             <img class="caption-img" src="assets/renders/phase2/10211_grid.png" alt="Laptop 10211 four-view segmented point cloud contact sheet" loading="lazy" />
-            <div class="caption-meta-line">
-              <span class="tag tag-neutral">Escalated: missed_revolute</span>
-              <span class="mono" style="font-size:11.5px;color:var(--ink-3);">6.33 s</span>
-            </div>
-            <pre class="caption-json-box">category: "ElectronicDevice"
-gt: has_revolute=true, has_prismatic=false
-pred: part="keyboard", joint="prismatic"
-geometry: "rectangular base frame, keyboard, screen, screen frame"
-note: missed screen revolute hinge</pre>
+            <div class="vlm-row"><strong>GT:</strong> <code>screen</code> &rarr; <code>revolute</code> (no prismatic)</div>
+            <div class="vlm-row"><strong>Qwen2-VL-7B:</strong> Mislabeled <code>keyboard</code> as <code>prismatic</code>; missed screen hinge.</div>
+            <div class="vlm-row"><strong>Gemini 3.5 Flash-Lite (1.90 s):</strong> <code>screen</code> &rarr; <code>revolute</code> (&ldquo;rotates along the hinge axis, 0&ndash;180&deg;&rdquo;).</div>
           </div>
-          <div class="diagram-card">
-            <h4>Storage cabinet 41510 &mdash; 4-view contact sheet</h4>
+          <div class="vlm-compare-card">
+            <h4><span>Container 11259</span><span class="tag tag-modified">Partial</span></h4>
+            <img class="caption-img" src="assets/renders/phase2/11259_grid.png" alt="Household container 11259 four-view segmented point cloud contact sheet" loading="lazy" />
+            <div class="vlm-row"><strong>GT:</strong> <code>cover_lid</code> &rarr; <code>prismatic</code> lift</div>
+            <div class="vlm-row"><strong>Qwen2-VL-7B:</strong> Labeled <code>cover_lid</code> as <code>fixed</code>; missed motion.</div>
+            <div class="vlm-row"><strong>Gemini 3.5 Flash-Lite (2.00 s):</strong> Recognized motion (&ldquo;lifting upwards along the vertical axis&rdquo;), though tagged joint as <code>revolute</code> from static view.</div>
+          </div>
+          <div class="vlm-compare-card">
+            <h4><span>Storage cabinet 41510</span><span class="tag tag-recommended">Fixed</span></h4>
             <img class="caption-img" src="assets/renders/phase2/41510_grid.png" alt="Storage cabinet 41510 four-view segmented point cloud contact sheet" loading="lazy" />
-            <div class="caption-meta-line">
-              <span class="tag tag-neutral">Escalated: missed_revolute</span>
-              <span class="mono" style="font-size:11.5px;color:var(--ink-3);">6.24 s</span>
-            </div>
-            <pre class="caption-json-box">category: "Storage Furniture"
-gt: has_revolute=true, has_prismatic=true
-pred: part="drawer_front", joint="prismatic" ("slides horizontally")
-geometry: "cubic shape with central compartment and side panels"
-note: caught drawer slide, missed door hinge</pre>
+            <div class="vlm-row"><strong>GT:</strong> <code>drawer_front</code> (prismatic) + <code>cabinet_door</code> (revolute)</div>
+            <div class="vlm-row"><strong>Qwen2-VL-7B:</strong> Caught drawer slide; missed cabinet door hinge.</div>
+            <div class="vlm-row"><strong>Gemini 3.5 Flash-Lite (1.92 s):</strong> Nailed <strong>both</strong>: <code>drawer_front</code> (<code>prismatic</code>) &amp; <code>cabinet_door</code> (<code>revolute</code>).</div>
           </div>
         </div>
+        <p class="p2-note">Takeaway: with <strong>$40/month</strong> in developer credits, you can annotate <strong>64K objects/month</strong> directly with <code>gemini-3.5-flash-lite</code> Batch API (or <strong>94K/month</strong> with <code>gemini-3.1-flash-lite</code>) &mdash; meaning all ~70K core articulated + curated training objects fit in ~1&ndash;1.5 months without needing slow local 7B inference for articulation captions.</p>
       </div>
     </section>
 
@@ -1477,6 +1543,174 @@ note: caught drawer slide, missed door hinge</pre>
           </article>
         </div>
       </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Audited Dataset Inventory &amp; Max-Parts Check (Slurm CPU Job 3825761)</h2>
+            <p class="lead">Read-only archive audit on Skipjack CPU node <code>csr064</code> (no extraction). Almost every new dataset is <strong>mesh-based</strong>, so we can sample any resolution (50K&ndash;100K pts); only <code>Find3D</code>, <code>3DCoMPaT test</code>, and <code>ShapeTalk</code> are point-cloud-only.</p>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="booktabs">
+            <thead>
+              <tr>
+                <th>Dataset</th>
+                <th class="num">Objects</th>
+                <th>Format</th>
+                <th>Ideal res.</th>
+                <th class="num">p50</th>
+                <th class="num">p95</th>
+                <th class="num">Max parts</th>
+                <th class="num">&gt; 32</th>
+                <th class="num">&gt; 64</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>PartNet-Mobility</code> (leaf)</td><td class="num">2,347</td><td>Mesh OBJ + URDF</td><td>50K&ndash;100K</td><td class="num">5</td><td class="num">41</td><td class="num">144</td><td class="num">223 (9.5%)</td><td class="num">45 (1.9%)</td></tr>
+              <tr><td><code>PartNet-Mobility</code> (links)</td><td class="num">2,347</td><td>Mesh OBJ + URDF</td><td>50K&ndash;100K</td><td class="num">3</td><td class="num">18</td><td class="num">116</td><td class="num">61 (2.6%)</td><td class="num">34 (1.5%)</td></tr>
+              <tr><td><code>PhysX-Mobility</code></td><td class="num">2,024</td><td>Mesh OBJ + URDF</td><td>50K&ndash;100K</td><td class="num">3</td><td class="num">21</td><td class="num">116</td><td class="num">67 (3.3%)</td><td class="num">36 (1.8%)</td></tr>
+              <tr><td><code>PhysXNet</code> (core)</td><td class="num">32,047</td><td>Mesh OBJ + JSON (0 URDF)</td><td>50K&ndash;100K</td><td class="num">5</td><td class="num">12</td><td class="num">129</td><td class="num">208 (0.7%)</td><td class="num">203 (0.6%)</td></tr>
+              <tr><td><code>PhysXNet-XL compact</code></td><td class="num">646,105</td><td>Mesh OBJ (10 non-furn.)</td><td>50K&ndash;100K</td><td class="num">5</td><td class="num">16</td><td class="num">23</td><td class="num">0 (0.0%)</td><td class="num">0 (0.0%)</td></tr>
+              <tr><td><code>PartNeXt</code></td><td class="num">23,519</td><td>Mesh GLB</td><td>100K</td><td class="num">9</td><td class="num">40</td><td class="num">4,924</td><td class="num">1,586 (6.7%)</td><td class="num">630 (2.7%)</td></tr>
+              <tr><td><code>3DCoMPaT++</code> (train/val)</td><td class="num">8,753</td><td>Mesh GLTF (+ PC test)</td><td>100K / 2,048</td><td class="num">5</td><td class="num">9</td><td class="num">27</td><td class="num">0 (0.0%)</td><td class="num">0 (0.0%)</td></tr>
+              <tr><td><code>PartInstruct</code></td><td class="num">586</td><td>Mesh OBJ + URDF*</td><td>50K&ndash;100K</td><td class="num">2</td><td class="num">4</td><td class="num">12</td><td class="num">0 (0.0%)</td><td class="num">0 (0.0%)</td></tr>
+              <tr><td><code>Artiverse</code> (v0.1+v1)</td><td class="num">5,402</td><td>Mesh GLB/OBJ + URDF</td><td>50K&ndash;100K</td><td class="num">20&dagger;</td><td class="num">74&dagger;</td><td class="num">574&dagger;</td><td class="num">1,522&dagger;</td><td class="num">388&dagger;</td></tr>
+              <tr><td><code>Sand3D-SimReady</code></td><td class="num">2,334</td><td>Mesh OpenUSD + Py</td><td>50K&ndash;100K</td><td class="num">1</td><td class="num">9</td><td class="num">126</td><td class="num">5 (0.2%)</td><td class="num">3 (0.1%)</td></tr>
+              <tr><td><code>Sand3D-Articraft</code></td><td class="num">9,209</td><td>Mesh OpenUSD + Py</td><td>50K&ndash;100K</td><td class="num">4</td><td class="num">9</td><td class="num">107</td><td class="num">64 (0.7%)</td><td class="num">24 (0.3%)</td></tr>
+              <tr><td><code>Sand3D-CAD</code></td><td class="num">24,495</td><td>Mesh OpenUSD + Py</td><td>50K&ndash;100K</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0 (0.0%)</td><td class="num">0 (0.0%)</td></tr>
+              <tr><td><code>Sand3D-Objaverse</code></td><td class="num">66,887</td><td>Mesh OpenUSD + Py</td><td>50K&ndash;100K</td><td class="num">1</td><td class="num">1</td><td class="num">9</td><td class="num">0 (0.0%)</td><td class="num">0 (0.0%)</td></tr>
+              <tr><td><code>PartVerse-XL</code></td><td class="num">37,493</td><td>Mesh GLB (part + full)</td><td>100K</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+              <tr><td><code>PartNet</code> (ref list)</td><td class="num">32,213</td><td>Hybrid 10K PC + OBJ</td><td>10K / 50K</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+              <tr><td><code>GRScenes-100</code></td><td class="num">7,787&ddagger;</td><td>Mesh OpenUSD scenes</td><td>50K&ndash;100K</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+              <tr><td><code>Find3D</code></td><td class="num">132</td><td>PC-only (5,000 pts)</td><td>5,000 fixed</td><td class="num">4</td><td class="num">6</td><td class="num">8</td><td class="num">0 (0.0%)</td><td class="num">0 (0.0%)</td></tr>
+              <tr><td><code>ShapeTalk</code> (full)</td><td class="num">36,391</td><td>PC-only (536K edits)</td><td>16,384 fixed</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="p2-note"><strong>Should we change <code>K = 32</code> partlets?</strong> Yes: bump <strong><code>K = 32 &rarr; 64</code></strong> (adds &lt;0.1M params in <code>E7</code>/<code>E9a</code>), which covers <strong>98.1%</strong> of <code>PartNet-Mobility</code> leaf parts, <strong>99.4%</strong> of <code>PhysXNet</code>, <strong>99.7%</strong> of <code>Sand3D-Articraft</code>, <strong>97.3%</strong> of <code>PartNeXt</code>, and <strong>100%</strong> of <code>PhysXNet-XL compact</code>, <code>3DCoMPaT++</code>, <code>PartInstruct</code>, and <code>Find3D</code>. Do <em>not</em> raise <code>K</code> to 4,924: group duplicate sub-parts (e.g., 100 keyboard keys) or filter unmerged scene clutter above 64. Overlaps noted: *<code>530/586</code> <code>PartInstruct</code> IDs overlap <code>PartNet-Mobility</code>; &dagger;<code>Artiverse</code> counts unique visual mesh files from tar listings (upper bound until URDF extraction); &ddagger;<code>7,787</code> captioned objects across 77 categories in <code>GRScenes-100</code> (30 scene dicts in <code>meta.zip</code>, 34,132 USD files in <code>commercial_scenes.zip</code>). Across unique curated corpora (excluding 646K combinatorial <code>PhysXNet-XL</code> variants and overlaps), we hold roughly <strong>~160K&ndash;180K unique 3D objects</strong>.</p>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Geometric Encoders Beyond PartField &amp; 4-Axis Text Upgrade</h2>
+            <p class="lead">PartField distills 2D SAM2 masks alongside 3D labels, blending semantics with geometry. Below are the pure-geometry alternatives and how part annotations evolve past 1-sentence MPNet affordances.</p>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="booktabs">
+            <thead>
+              <tr>
+                <th>Encoder</th>
+                <th>Training signal</th>
+                <th>True geometry?</th>
+                <th>Input</th>
+                <th>Recommendation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>PartField</code> (current)</td>
+                <td>Contrastive triplane on 3D part labels + 2D SAM2 masks</td>
+                <td>Mixed (part-semantic bias)</td>
+                <td>Mesh / PC</td>
+                <td>Keep as baseline ablation only</td>
+              </tr>
+              <tr>
+                <td><strong><code>Utonia</code> geom-only / <code>Sonata</code></strong></td>
+                <td>Pure 3D self-supervised PTv3 distillation (no SAM2 masks)</td>
+                <td><strong>High</strong> (local surface + structure)</td>
+                <td>PC / Mesh</td>
+                <td><strong>Primary replacement</strong> (already installed!)</td>
+              </tr>
+              <tr>
+                <td><strong><code>DiffusionNet</code> (learned LBO)</strong></td>
+                <td>End-to-end neural Laplace-Beltrami heat diffusion + gradients</td>
+                <td><strong>Pure intrinsic</strong> (isometry-invariant)</td>
+                <td>Mesh or PC</td>
+                <td><strong>Lightweight add-on branch</strong> for fine curvature/hinge creases</td>
+              </tr>
+              <tr>
+                <td><code>Shape2VecSet</code> / <code>Dora</code> / <code>TRELLIS</code></td>
+                <td>SDF / occupancy / sparse-voxel autoencoding</td>
+                <td>High (shape reconstruction)</td>
+                <td>Watertight mesh / vox</td>
+                <td>Best suited for Stage 3 decoder upgrade, not Stage 1 seg</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top:20px;">From 1-Sentence MPNet Affordance &rarr; 4-Axis Factorized Annotation</h3>
+        <div class="two-diagram-grid">
+          <div class="diagram-card">
+            <h4>Old v1 Annotation (MPNet 768-d)</h4>
+            <pre class="caption-json-box">part: "door"
+text: "Supports opening and closing access to the cabinet."
+&rarr; 1 single pooled 768-d vector
+problem: washes out hinge axis, material finish, and geometry proportions.</pre>
+          </div>
+          <div class="diagram-card">
+            <h4>New v2 Factorized 4-Axis Annotation</h4>
+            <pre class="caption-json-box">geometry:     "flat rectangular panel, 0.45m x 0.70m x 0.02m"
+appearance:   "matte oak wood finish with brass pull"
+affordance:   "grasp handle to pull open cabinet storage"
+articulation: "revolute, left-edge +Y axis, [0, 95 deg]"
+&rarr; 4 separate slots (3 text embeddings + explicit Pl&uuml;cker vector)</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>Compute Estimate (Skipjack &amp; CCVL)</h2>
+            <p class="lead">Right-sized GPU estimates grounded in our verified <code>E7</code> / <code>E9a</code> / <code>E9b</code> throughput and live cluster availability (<code>Skipjack</code>: 12 MIG 3g.40gb, 7 L40S, 5 A100 free; <code>CCVL</code>: <code>ccvl34</code> &amp; <code>ccvl36</code> idle A5000s, mixed RTX 6000 Adas).</p>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="booktabs">
+            <thead>
+              <tr>
+                <th>Stage / Workload</th>
+                <th>Recommended GPU</th>
+                <th class="num">Est. GPU-hours</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>100K feature extraction (~50K core mesh pool)</td>
+                <td>Skipjack <code>L40S 48GB</code> / <code>A100 80GB</code></td>
+                <td class="num">60&ndash;110 h</td>
+                <td>Parallelize across 8&ndash;12 GPUs &rarr; ~6&ndash;10 h wall-clock</td>
+              </tr>
+              <tr>
+                <td>Stage 1 100K 7L scaling (<code>E9a</code> / <code>E9b</code>, K=64)</td>
+                <td>4&times; <code>A100 80GB</code> or 4&times; <code>RTX 6000 Ada</code></td>
+                <td class="num">160&ndash;240 h</td>
+                <td>Linear fusion (<code>E9a</code>) runs ~3.3&times; faster than BiCo (<code>E9b</code>)</td>
+              </tr>
+              <tr>
+                <td>Stage 2 multi-dataset articulation (~18K URDF/USD objs)</td>
+                <td>2&times; <code>L40S 48GB</code> or <code>A5000 24GB</code></td>
+                <td class="num">35&ndash;60 h</td>
+                <td>Plus CPU Slurm for SAPIEN 3.0.1 FRC sweeps</td>
+              </tr>
+              <tr>
+                <td>Stage 3 text-conditioned flow editing + higher-res decoder</td>
+                <td>4&times; <code>L40S 48GB</code> or <code>RTX 6000 Ada</code></td>
+                <td class="num">100&ndash;160 h</td>
+                <td>Trained on <code>ShapeTalk</code> + <code>Sand3D</code> diffs + Gemini captions</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 5: PAPER WEBSITE -->
@@ -1565,6 +1799,13 @@ note: caught drawer slide, missed door hinge</pre>
           </div>
         </div>
         <div class="log-list">
+          <div class="log-entry">
+            <div class="log-date">2026-12-30</div>
+            <div class="log-body">
+              <h3>Dataset &amp; max-parts audit (Slurm 3825761), live Gemini 3.5 Flash-Lite verification &amp; plain-English dashboard pass <span class="tag tag-recommended">Completed</span></h3>
+              <p>Ran read-only CPU Slurm job <code>3825761</code> on <code>csr064</code> (21 min, zero archive extraction) measuring exact object counts, Mesh vs. PC formats, and parts-per-object tails across all downloaded datasets: <strong><code>K=32</code> clips real articulated objects</strong> (<code>PartNet-Mobility</code> 9.5% leaf / 2.6% links &gt;32, max 144; <code>PhysXNet</code> max 129; <code>PartNeXt</code> 6.7% &gt;32, max 4,924; <code>Sand3D-Articraft</code> max 107; <code>PhysXNet-XL compact</code> 646,105 objects max 23) &rarr; recommend <strong><code>K = 64</code></strong> plus grouping duplicate sub-parts. Verified live <code>gemini-3.5-flash-lite</code> API after <code>$5</code> prepay activation: <strong>3/3 HTTP 200 OK</strong> (1,367 in / 336 out / 0 think tokens &rarr; <strong>$0.625 / 1K objects</strong> Batch API; <strong>8,004 objs for $5</strong>, <strong>64,037 objs for $40/mo</strong>; fixed <code>10211</code> laptop &amp; <code>41510</code> cabinet where Qwen2-VL missed revolute hinges). Added plain-English Stage 2/3 status cards, impossible-edit 4-step walkthrough, <code>PartField</code> vs. <code>Utonia</code>/<code>Sonata</code>/<code>DiffusionNet</code> comparison, 4-axis annotation upgrade, and Skipjack/CCVL GPU-hour estimates.</p>
+            </div>
+          </div>
           <div class="log-entry">
             <div class="log-date">2026-12-29</div>
             <div class="log-body">

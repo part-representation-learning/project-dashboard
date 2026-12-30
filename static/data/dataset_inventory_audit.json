@@ -1,0 +1,2160 @@
+{
+  "generated_at": "2026-12-30T18:54:05Z",
+  "total_elapsed_sec": 1258.6,
+  "global_max_parts_observed": 4924,
+  "global_max_parts_source": "partnext.parts_per_object",
+  "parts_distribution_summary": [
+    {
+      "dataset": "partnet_mobility",
+      "field": "leaf_semantic_parts",
+      "n_objects": 2347,
+      "min": 2,
+      "p50": 5.0,
+      "mean": 12.12,
+      "p90": 31.40000000000009,
+      "p95": 41.0,
+      "p99": 105.0,
+      "max": 144,
+      "count_gt_32": 223,
+      "pct_gt_32": 9.5,
+      "count_gt_64": 45,
+      "pct_gt_64": 1.92,
+      "top5": [
+        {
+          "id": "47585",
+          "parts": 144,
+          "category": "StorageFurniture"
+        },
+        {
+          "id": "30666",
+          "parts": 138,
+          "category": "Table"
+        },
+        {
+          "id": "47466",
+          "parts": 125,
+          "category": "StorageFurniture"
+        },
+        {
+          "id": "12880",
+          "parts": 116,
+          "category": "Keyboard"
+        },
+        {
+          "id": "7619",
+          "parts": 116,
+          "category": "Keyboard"
+        }
+      ]
+    },
+    {
+      "dataset": "physx_mobility",
+      "field": "parts_per_object",
+      "n_objects": 2024,
+      "min": 2,
+      "p50": 3.0,
+      "mean": 6.96,
+      "p90": 10.0,
+      "p95": 21.0,
+      "p99": 105.0,
+      "max": 116,
+      "count_gt_32": 67,
+      "pct_gt_32": 3.31,
+      "count_gt_64": 36,
+      "pct_gt_64": 1.78,
+      "top5": [
+        {
+          "id": "7619",
+          "parts": 116,
+          "category": "ComputerPeripheral"
+        },
+        {
+          "id": "12880",
+          "parts": 116,
+          "category": "ComputerPeripheral"
+        },
+        {
+          "id": "13154",
+          "parts": 113,
+          "category": "ComputerPeripheral"
+        },
+        {
+          "id": "12947",
+          "parts": 113,
+          "category": "ComputerPeripheral"
+        },
+        {
+          "id": "12999",
+          "parts": 112,
+          "category": "ComputerPeripheral"
+        }
+      ]
+    },
+    {
+      "dataset": "physx_3d_core",
+      "field": "parts_per_object",
+      "n_objects": 32047,
+      "min": 1,
+      "p50": 5.0,
+      "mean": 5.99,
+      "p90": 10.0,
+      "p95": 12.0,
+      "p99": 18.0,
+      "max": 129,
+      "count_gt_32": 208,
+      "pct_gt_32": 0.65,
+      "count_gt_64": 203,
+      "pct_gt_64": 0.63,
+      "top5": [
+        {
+          "id": "13122",
+          "parts": 129,
+          "category": "physxnet"
+        },
+        {
+          "id": "7807",
+          "parts": 124,
+          "category": "physxnet"
+        },
+        {
+          "id": "7690",
+          "parts": 120,
+          "category": "physxnet"
+        },
+        {
+          "id": "7922",
+          "parts": 120,
+          "category": "physxnet"
+        },
+        {
+          "id": "7692",
+          "parts": 118,
+          "category": "physxnet"
+        }
+      ]
+    },
+    {
+      "dataset": "physx_3d_xl_compact",
+      "field": "parts_per_object",
+      "n_objects": 646105,
+      "min": 1,
+      "p50": 5.0,
+      "mean": 6.38,
+      "p90": 13.0,
+      "p95": 16.0,
+      "p99": 19.0,
+      "max": 23,
+      "count_gt_32": 0,
+      "pct_gt_32": 0.0,
+      "count_gt_64": 0,
+      "pct_gt_64": 0.0,
+      "top5": [
+        {
+          "id": "48850_1_11743_2",
+          "parts": 23,
+          "category": "door1"
+        },
+        {
+          "id": "48159_4_11743_2",
+          "parts": 23,
+          "category": "door1"
+        },
+        {
+          "id": "48159_2_10890_1",
+          "parts": 23,
+          "category": "door1"
+        },
+        {
+          "id": "48850_1_10890_1",
+          "parts": 23,
+          "category": "door1"
+        },
+        {
+          "id": "48159_4_10890_1",
+          "parts": 23,
+          "category": "door1"
+        }
+      ]
+    },
+    {
+      "dataset": "partnext",
+      "field": "parts_per_object",
+      "n_objects": 23519,
+      "min": 1,
+      "p50": 9.0,
+      "mean": 14.89,
+      "p90": 26.0,
+      "p95": 40.0,
+      "p99": 108.81999999999971,
+      "max": 4924,
+      "count_gt_32": 1586,
+      "pct_gt_32": 6.74,
+      "count_gt_64": 630,
+      "pct_gt_64": 2.68,
+      "top5": [
+        {
+          "id": "18b61d38d26d4c8b9de20cc033a1c490",
+          "parts": 4924,
+          "category": "000-167"
+        },
+        {
+          "id": "6b53784d151d4b34abfd753e8d128dc4",
+          "parts": 1607,
+          "category": "000-163"
+        },
+        {
+          "id": "d87dc54b27b043a3bcc1b08c4c9e02f7",
+          "parts": 1452,
+          "category": "000-167"
+        },
+        {
+          "id": "725a40ea6e264c53ad0b692de5263dd1",
+          "parts": 1367,
+          "category": "000-167"
+        },
+        {
+          "id": "915fe83a94e6472d9b7aa79a693f9ec1",
+          "parts": 1015,
+          "category": "000-167"
+        }
+      ]
+    },
+    {
+      "dataset": "3dcompatv2",
+      "field": "parts_per_object_pm_fine",
+      "n_objects": 8753,
+      "min": 1,
+      "p50": 5.0,
+      "mean": 5.23,
+      "p90": 8.0,
+      "p95": 9.0,
+      "p99": 12.0,
+      "max": 27,
+      "count_gt_32": 0,
+      "pct_gt_32": 0.0,
+      "count_gt_64": 0,
+      "pct_gt_64": 0.0,
+      "top5": [
+        {
+          "id": "0b_008",
+          "parts": 27,
+          "category": "3dcompat_fine"
+        },
+        {
+          "id": "0b_01a",
+          "parts": 27,
+          "category": "3dcompat_fine"
+        },
+        {
+          "id": "0b_01d",
+          "parts": 27,
+          "category": "3dcompat_fine"
+        },
+        {
+          "id": "0b_01f",
+          "parts": 27,
+          "category": "3dcompat_fine"
+        },
+        {
+          "id": "0b_023",
+          "parts": 27,
+          "category": "3dcompat_fine"
+        }
+      ]
+    },
+    {
+      "dataset": "find3d",
+      "field": "parts_per_object",
+      "n_objects": 132,
+      "min": 2,
+      "p50": 4.0,
+      "mean": 4.24,
+      "p90": 6.0,
+      "p95": 6.449999999999989,
+      "p99": 7.0,
+      "max": 8,
+      "count_gt_32": 0,
+      "pct_gt_32": 0.0,
+      "count_gt_64": 0,
+      "pct_gt_64": 0.0,
+      "top5": [
+        {
+          "id": "piano_991b78e6d39049028f98b8a8a6d1d9b4",
+          "parts": 8,
+          "category": "objaverse-general"
+        },
+        {
+          "id": "elk_df26b8155ac84c57a10f5451a5ac1a12",
+          "parts": 7,
+          "category": "objaverse-general"
+        },
+        {
+          "id": "parakeet_ee88784602ce42daba6824b19e87987a",
+          "parts": 7,
+          "category": "objaverse-general"
+        },
+        {
+          "id": "penguin_157de95fa4014050a969a8361a83d366",
+          "parts": 7,
+          "category": "objaverse-general"
+        },
+        {
+          "id": "rhinoceros_19541e167655499b9e15dca3798b8b68",
+          "parts": 7,
+          "category": "objaverse-general"
+        }
+      ]
+    },
+    {
+      "dataset": "sand3d_simready",
+      "field": "rigid_links_per_object",
+      "n_objects": 2334,
+      "min": 1,
+      "p50": 1.0,
+      "mean": 2.19,
+      "p90": 3.0,
+      "p95": 9.0,
+      "p99": 19.0,
+      "max": 126,
+      "count_gt_32": 5,
+      "pct_gt_32": 0.21,
+      "count_gt_64": 3,
+      "pct_gt_64": 0.13,
+      "top5": [
+        {
+          "id": "simready-ultrasound_b01",
+          "parts": 126,
+          "category": "simready"
+        },
+        {
+          "id": "simready-panel_control_surgery_room_b01",
+          "parts": 103,
+          "category": "simready"
+        },
+        {
+          "id": "simready-testingTool_brake_test_benches_a01",
+          "parts": 102,
+          "category": "simready"
+        },
+        {
+          "id": "simready-conveyor_belt_a08",
+          "parts": 49,
+          "category": "simready"
+        },
+        {
+          "id": "simready-workstation_factory_a01",
+          "parts": 41,
+          "category": "simready"
+        }
+      ]
+    },
+    {
+      "dataset": "sand3d_articraft",
+      "field": "rigid_links_per_object",
+      "n_objects": 9209,
+      "min": 1,
+      "p50": 4.0,
+      "mean": 4.63,
+      "p90": 7.0,
+      "p95": 9.0,
+      "p99": 21.0,
+      "max": 107,
+      "count_gt_32": 64,
+      "pct_gt_32": 0.69,
+      "count_gt_64": 24,
+      "pct_gt_64": 0.26,
+      "top5": [
+        {
+          "id": "articraft-rec_keyboard_a2d3c614701c47968e27b4a59b8282f2",
+          "parts": 107,
+          "category": "articraft"
+        },
+        {
+          "id": "articraft-rec_keyboard_0006",
+          "parts": 105,
+          "category": "articraft"
+        },
+        {
+          "id": "articraft-rec_keyboard_4227b74b61c949d591c6eea8402571f6",
+          "parts": 105,
+          "category": "articraft"
+        },
+        {
+          "id": "articraft-rec_keyboard_070549289ffa4a2e9a55bbbce0ef9a74",
+          "parts": 100,
+          "category": "articraft"
+        },
+        {
+          "id": "articraft-rec_keyboard_5098dd1ab73c4a5d95d69bc1e5980e3b",
+          "parts": 91,
+          "category": "articraft"
+        }
+      ]
+    },
+    {
+      "dataset": "sand3d_cad",
+      "field": "rigid_links_per_object",
+      "n_objects": 24495,
+      "min": 1,
+      "p50": 1.0,
+      "mean": 1.0,
+      "p90": 1.0,
+      "p95": 1.0,
+      "p99": 1.0,
+      "max": 1,
+      "count_gt_32": 0,
+      "pct_gt_32": 0.0,
+      "count_gt_64": 0,
+      "pct_gt_64": 0.0,
+      "top5": [
+        {
+          "id": "zero-to-cad-00067abe-82be-040d-2058-6de874f1559f",
+          "parts": 1,
+          "category": "cad"
+        },
+        {
+          "id": "zero-to-cad-001c22d8-b479-50d3-bc44-cb677c077dd7",
+          "parts": 1,
+          "category": "cad"
+        },
+        {
+          "id": "zero-to-cad-0020a666-5532-0382-688b-5dd02ce68b8c",
+          "parts": 1,
+          "category": "cad"
+        },
+        {
+          "id": "zero-to-cad-00257042-d94e-bab2-9a39-d35dfff99f90",
+          "parts": 1,
+          "category": "cad"
+        },
+        {
+          "id": "zero-to-cad-002873f0-ce95-ea18-d7d8-03201918c9dc",
+          "parts": 1,
+          "category": "cad"
+        }
+      ]
+    },
+    {
+      "dataset": "sand3d_objaverse",
+      "field": "rigid_links_per_object",
+      "n_objects": 66887,
+      "min": 1,
+      "p50": 1.0,
+      "mean": 1.0,
+      "p90": 1.0,
+      "p95": 1.0,
+      "p99": 1.0,
+      "max": 9,
+      "count_gt_32": 0,
+      "pct_gt_32": 0.0,
+      "count_gt_64": 0,
+      "pct_gt_64": 0.0,
+      "top5": [
+        {
+          "id": "objaverse-ebab27ba3cd14c75a36643919d3c2a71",
+          "parts": 9,
+          "category": "objaverse"
+        },
+        {
+          "id": "objaverse-8c6f019a4d15407396b7786d7cb9f4ac",
+          "parts": 9,
+          "category": "objaverse"
+        },
+        {
+          "id": "objaverse-841202d9bbe440648184305d9680b108",
+          "parts": 7,
+          "category": "objaverse"
+        },
+        {
+          "id": "objaverse-577d39fcd4e243eeb189a70e587fb981",
+          "parts": 5,
+          "category": "objaverse"
+        },
+        {
+          "id": "objaverse-5b2a9f09fe054d9d96c875f79de1f893",
+          "parts": 5,
+          "category": "objaverse"
+        }
+      ]
+    }
+  ],
+  "datasets": {
+    "partnet_mobility": {
+      "dataset": "partnet_mobility",
+      "format": "Mesh (textured OBJ + URDF)",
+      "ideal_resolution": "50K-100K pts (sampled from meshes)",
+      "n_zip_files": 2347,
+      "n_categories_metadata": 46,
+      "errors": 0,
+      "leaf_semantic_parts": {
+        "n_objects": 2347,
+        "min": 2,
+        "p50": 5.0,
+        "mean": 12.12,
+        "p90": 31.40000000000009,
+        "p95": 41.0,
+        "p99": 105.0,
+        "max": 144,
+        "count_gt_32": 223,
+        "pct_gt_32": 9.5,
+        "count_gt_64": 45,
+        "pct_gt_64": 1.92,
+        "top5": [
+          {
+            "id": "47585",
+            "parts": 144,
+            "category": "StorageFurniture"
+          },
+          {
+            "id": "30666",
+            "parts": 138,
+            "category": "Table"
+          },
+          {
+            "id": "47466",
+            "parts": 125,
+            "category": "StorageFurniture"
+          },
+          {
+            "id": "12880",
+            "parts": 116,
+            "category": "Keyboard"
+          },
+          {
+            "id": "7619",
+            "parts": 116,
+            "category": "Keyboard"
+          }
+        ]
+      },
+      "kinematic_links": {
+        "n_objects": 2347,
+        "min": 2,
+        "p50": 3.0,
+        "mean": 6.06,
+        "p90": 10.0,
+        "p95": 18.0,
+        "p99": 103.53999999999996,
+        "max": 116,
+        "count_gt_32": 61,
+        "pct_gt_32": 2.6,
+        "count_gt_64": 34,
+        "pct_gt_64": 1.45,
+        "top5": [
+          {
+            "id": "12880",
+            "parts": 116,
+            "category": "Keyboard"
+          },
+          {
+            "id": "7619",
+            "parts": 116,
+            "category": "Keyboard"
+          },
+          {
+            "id": "12947",
+            "parts": 112,
+            "category": "Keyboard"
+          },
+          {
+            "id": "12999",
+            "parts": 112,
+            "category": "Keyboard"
+          },
+          {
+            "id": "13154",
+            "parts": 112,
+            "category": "Keyboard"
+          }
+        ]
+      },
+      "movable_joints": {
+        "n_objects": 2347,
+        "min": 1,
+        "p50": 2.0,
+        "mean": 5.34,
+        "p90": 9.0,
+        "p95": 17.0,
+        "p99": 102.53999999999996,
+        "max": 115,
+        "count_gt_32": 61,
+        "pct_gt_32": 2.6,
+        "count_gt_64": 34,
+        "pct_gt_64": 1.45
+      },
+      "object_ids_count": 2347,
+      "elapsed_sec": 13.6
+    },
+    "physx_mobility": {
+      "dataset": "physx_mobility",
+      "format": "Mesh (OBJ + URDF + physical JSON)",
+      "ideal_resolution": "50K-100K pts (sampled from meshes)",
+      "n_urdf_files": 2024,
+      "errors": 0,
+      "parts_per_object": {
+        "n_objects": 2024,
+        "min": 2,
+        "p50": 3.0,
+        "mean": 6.96,
+        "p90": 10.0,
+        "p95": 21.0,
+        "p99": 105.0,
+        "max": 116,
+        "count_gt_32": 67,
+        "pct_gt_32": 3.31,
+        "count_gt_64": 36,
+        "pct_gt_64": 1.78,
+        "top5": [
+          {
+            "id": "7619",
+            "parts": 116,
+            "category": "ComputerPeripheral"
+          },
+          {
+            "id": "12880",
+            "parts": 116,
+            "category": "ComputerPeripheral"
+          },
+          {
+            "id": "13154",
+            "parts": 113,
+            "category": "ComputerPeripheral"
+          },
+          {
+            "id": "12947",
+            "parts": 113,
+            "category": "ComputerPeripheral"
+          },
+          {
+            "id": "12999",
+            "parts": 112,
+            "category": "ComputerPeripheral"
+          }
+        ]
+      },
+      "movable_joints": {
+        "n_objects": 2024,
+        "min": 0,
+        "p50": 0.0,
+        "mean": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0,
+        "count_gt_32": 0,
+        "pct_gt_32": 0.0,
+        "count_gt_64": 0,
+        "pct_gt_64": 0.0
+      },
+      "elapsed_sec": 1.9
+    },
+    "physx_3d_core": {
+      "dataset": "physx_3d_core",
+      "format": "Mesh (OBJ + physical JSONs, 0 URDFs)",
+      "ideal_resolution": "50K-100K pts (sampled from meshes)",
+      "n_finaljson": 32047,
+      "n_urdf_files": 0,
+      "parts_per_object": {
+        "n_objects": 32047,
+        "min": 1,
+        "p50": 5.0,
+        "mean": 5.99,
+        "p90": 10.0,
+        "p95": 12.0,
+        "p99": 18.0,
+        "max": 129,
+        "count_gt_32": 208,
+        "pct_gt_32": 0.65,
+        "count_gt_64": 203,
+        "pct_gt_64": 0.63,
+        "top5": [
+          {
+            "id": "13122",
+            "parts": 129,
+            "category": "physxnet"
+          },
+          {
+            "id": "7807",
+            "parts": 124,
+            "category": "physxnet"
+          },
+          {
+            "id": "7690",
+            "parts": 120,
+            "category": "physxnet"
+          },
+          {
+            "id": "7922",
+            "parts": 120,
+            "category": "physxnet"
+          },
+          {
+            "id": "7692",
+            "parts": 118,
+            "category": "physxnet"
+          }
+        ]
+      },
+      "elapsed_sec": 3.5
+    },
+    "physx_3d_xl_compact": {
+      "dataset": "physx_3d_xl_compact",
+      "format": "Mesh (OBJ + physical JSONs, 10 non-furniture categories)",
+      "ideal_resolution": "50K-100K pts (sampled from meshes)",
+      "parts_per_object": {
+        "n_objects": 646105,
+        "min": 1,
+        "p50": 5.0,
+        "mean": 6.38,
+        "p90": 13.0,
+        "p95": 16.0,
+        "p99": 19.0,
+        "max": 23,
+        "count_gt_32": 0,
+        "pct_gt_32": 0.0,
+        "count_gt_64": 0,
+        "pct_gt_64": 0.0,
+        "top5": [
+          {
+            "id": "48850_1_11743_2",
+            "parts": 23,
+            "category": "door1"
+          },
+          {
+            "id": "48159_4_11743_2",
+            "parts": 23,
+            "category": "door1"
+          },
+          {
+            "id": "48159_2_10890_1",
+            "parts": 23,
+            "category": "door1"
+          },
+          {
+            "id": "48850_1_10890_1",
+            "parts": 23,
+            "category": "door1"
+          },
+          {
+            "id": "48159_4_10890_1",
+            "parts": 23,
+            "category": "door1"
+          }
+        ]
+      },
+      "by_archive": {
+        "bottle": {
+          "n_objects": 80932,
+          "min": 2,
+          "p50": 3.0,
+          "mean": 2.99,
+          "p90": 4.0,
+          "p95": 4.0,
+          "p99": 4.0,
+          "max": 6,
+          "count_gt_32": 0,
+          "pct_gt_32": 0.0,
+          "count_gt_64": 0,
+          "pct_gt_64": 0.0,
+          "top5": [
+            {
+              "id": "3630_1_3579_1",
+              "parts": 6,
+              "category": "bottle"
+            },
+            {
+              "id": "3630_1_3877_1",
+              "parts": 6,
+              "category": "bottle"
+            },
+            {
+              "id": "3630_1_3941_1",
+              "parts": 6,
+              "category": "bottle"
+            },
+            {
+              "id": "3630_1_3591_1",
+              "parts": 6,
+              "category": "bottle"
+            },
+            {
+              "id": "3630_1_3655_1",
+              "parts": 6,
+              "category": "bottle"
+            }
+          ]
+        },
+        "door1": {
+          "n_objects": 27672,
+          "min": 2,
+          "p50": 5.0,
+          "mean": 5.63,
+          "p90": 9.0,
+          "p95": 13.0,
+          "p99": 20.0,
+          "max": 23,
+          "count_gt_32": 0,
+          "pct_gt_32": 0.0,
+          "count_gt_64": 0,
+          "pct_gt_64": 0.0,
+          "top5": [
+            {
+              "id": "48850_1_11743_2",
+              "parts": 23,
+              "category": "door1"
+            },
+            {
+              "id": "48159_4_11743_2",
+              "parts": 23,
+              "category": "door1"
+            },
+            {
+              "id": "48159_2_10890_1",
+              "parts": 23,
+              "category": "door1"
+            },
+            {
+              "id": "48850_1_10890_1",
+              "parts": 23,
+              "category": "door1"
+            },
+            {
+              "id": "48159_4_10890_1",
+              "parts": 23,
+              "category": "door1"
+            }
+          ]
+        },
+        "door2": {
+          "n_objects": 96910,
+          "min": 2,
+          "p50": 4.0,
+          "mean": 5.2,
+          "p90": 8.0,
+          "p95": 9.0,
+          "p99": 20.0,
+          "max": 23,
+          "count_gt_32": 0,
+          "pct_gt_32": 0.0,
+          "count_gt_64": 0,
+          "pct_gt_64": 0.0,
+          "top5": [
+            {
+              "id": "48159_1_11743_1",
+              "parts": 23,
+              "category": "door2"
+            },
+            {
+              "id": "48159_1_10388_1",
+              "parts": 23,
+              "category": "door2"
+            },
+            {
+              "id": "48159_3_11743_1",
+              "parts": 23,
+              "category": "door2"
+            },
+            {
+              "id": "48159_3_10388_1",
+              "parts": 23,
+              "category": "door2"
+            },
+            {
+              "id": "48850_5_11698_2",
+              "parts": 23,
+              "category": "door2"
+            }
+          ]
+        },
+        "drawer_x": {
+          "n_objects": 336,
+          "min": 3,
+          "p50": 13.0,
+          "mean": 12.19,
+          "p90": 19.0,
+          "p95": 19.0,
+          "p99": 19.0,
+          "max": 19,
+          "count_gt_32": 0,
+          "pct_gt_32": 0.0,
+          "count_gt_64": 0,
+          "pct_gt_64": 0.0,
+          "top5": [
+            {
+              "id": "47162_8_10553_1",
+              "parts": 19,
+              "category": "drawer_x"
+            },
+            {
+              "id": "47162_8_47873_3",
+              "parts": 19,
+              "category": "drawer_x"
+            },
+            {
+              "id": "47162_8_47873_6",
+              "parts": 19,
+              "category": "drawer_x"
+            },
+            {
+              "id": "47162_9_10676_1",
+              "parts": 19,
+              "category": "drawer_x"
+            },
+            {
+              "id": "47162_9_47873_4",
+              "parts": 19,
+              "category": "drawer_x"
+            }
+          ]
+        },
+        "drawer_z": {
+          "n_objects": 180818,
+          "min": 4,
+          "p50": 11.0,
+          "mean": 11.96,
+          "p90": 17.0,
+          "p95": 18.0,
+          "p99": 21.0,
+          "max": 23,
+          "count_gt_32": 0,
+          "pct_gt_32": 0.0,
+          "count_gt_64": 0,
+          "pct_gt_64": 0.0,
+          "top5": [
+            {
+              "id": "49172_1_48242_4",
+              "parts": 23,
+              "category": "drawer_z"
+            },
+            {
+              "id": "49172_1_45327_2",
+              "parts": 23,
+              "category": "drawer_z"
+            },
+            {
+              "id": "49172_1_45302_2",
+              "parts": 23,
+              "category": "drawer_z"
+            },
+            {
+              "id": "49172_1_45425_2",
+              "parts": 23,
+              "category": "drawer_z"
+            },
+            {
+              "id": "49172_1_47758_1",
+              "parts": 23,
+              "category": "drawer_z"
+            }
+          ]
+        },
+        "faucet1_x": {
+          "n_objects": 579,
+          "min": 4,
+          "p50": 7.0,
+          "mean": 6.63,
+          "p90": 12.0,
+          "p95": 12.0,
+          "p99": 12.0,
+          "max": 12,
+          "count_gt_32": 0,
+          "pct_gt_32": 0.0,
+          "count_gt_64": 0,
+          "pct_gt_64": 0.0,
+          "top5": [
+            {
+              "id": "170_2_270_1",
+              "parts": 12,
+              "category": "faucet1_x"
+            },
+            {
+              "id": "170_2_1332_1",
+              "parts": 12,
+              "category": "faucet1_x"
+            },
+            {
+              "id": "170_2_920_1",
+              "parts": 12,
+              "category": "faucet1_x"
+            },
+            {
+              "id": "170_2_2187_4",
+              "parts": 12,
+              "category": "faucet1_x"
+            },
+            {
+              "id": "170_2_1510_2",
+              "parts": 12,
+              "category": "faucet1_x"
+            }
+          ]
+        },
+        "faucet1_y": {
+          "n_objects": 3622,
+          "min": 3,
+          "p50": 7.0,
+          "mean": 6.74,
+          "p90": 10.0,
+          "p95": 10.0,
+          "p99": 11.0,
+          "max": 11,
+          "count_gt_32": 0,
+          "pct_gt_32": 0.0,
+          "count_gt_64": 0,
+          "pct_gt_64": 0.0,
+          "top5": [
+            {
+              "id": "2165_1_1920_2",
+              "parts": 11,
+              "category": "faucet1_y"
+            },
+            {
+              "id": "2165_1_1517_1",
+              "parts": 11,
+              "category": "faucet1_y"
+            },
+            {
+              "id": "2165_1_1580_2",
+              "parts": 11,
+              "category": "faucet1_y"
+            },
+            {
+              "id": "2165_1_1572_2",
+              "parts": 11,
+              "category": "faucet1_y"
+            },
+            {
+              "id": "2165_1_1678_2",
+              "parts": 11,
+              "category": "faucet1_y"
+            }
+          ]
+        },
+        "faucet1_z": {
+          "n_objects": 532,
+          "min": 3,
+          "p50": 7.0,
+          "mean": 6.65,
+          "p90": 9.0,
+          "p95": 10.0,
+          "p99": 10.0,
+          "max": 10,
+          "count_gt_32": 0,
+          "pct_gt_32": 0.0,
+          "count_gt_64": 0,
+          "pct_gt_64": 0.0,
+          "top5": [
+            {
+              "id": "2135_1_1581_2",
+              "parts": 10,
+              "category": "faucet1_z"
+            },
+            {
+              "id": "2135_1_506_2",
+              "parts": 10,
+              "category": "faucet1_z"
+            },
+            {
+              "id": "2135_2_506_1",
+              "parts": 10,
+              "category": "faucet1_z"
+            },
+            {
+              "id": "2135_2_588_2",
+              "parts": 10,
+              "category": "faucet1_z"
+            },
+            {
+              "id": "2135_1_271_3",
+              "parts": 10,
+              "category": "faucet1_z"
+            }
+          ]
+        },
+        "faucet2_x": {
+          "n_objects": 126,
+          "min": 3,
+          "p50": 5.0,
+          "mean": 5.11,
+          "p90": 8.0,
+          "p95": 8.0,
+          "p99": 8.0,
+          "max": 8,
+          "count_gt_32": 0,
+          "pct_gt_32": 0.0,
+          "count_gt_64": 0,
+          "pct_gt_64": 0.0,
+          "top5": [
+            {
+              "id": "1751_2_1732_1",
+              "parts": 8,
+              "category": "faucet2_x"
+            },
+            {
+              "id": "1751_3_155_1",
+              "parts": 8,
+              "category": "faucet2_x"
+            },
+            {
+              "id": "1751_3_1683_1",
+              "parts": 8,
+              "category": "faucet2_x"
+            },
+            {
+              "id": "1751_2_155_1",
+              "parts": 8,
+              "category": "faucet2_x"
+            },
+            {
+              "id": "1751_2_1683_1",
+              "parts": 8,
+              "category": "faucet2_x"
+            }
+          ]
+        },
+        "faucet2_y": {
+          "n_objects": 15492,
+          "min": 2,
+          "p50": 5.0,
+          "mean": 5.08,
+          "p90": 6.0,
+          "p95": 10.0,
+          "p99": 13.0,
+          "max": 15,
+          "count_gt_32": 0,
+          "pct_gt_32": 0.0,
+          "count_gt_64": 0,
+          "pct_gt_64": 0.0,
+          "top5": [
+            {
+              "id": "1818_4_2058_1",
+              "parts": 15,
+              "category": "faucet2_y"
+            },
+            {
+              "id": "1818_6_2058_1",
+              "parts": 15,
+              "category": "faucet2_y"
+            },
+            {
+              "id": "1818_1_2058_1",
+              "parts": 15,
+              "category": "faucet2_y"
+            },
+            {
+              "id": "1818_1_1520_1",
+              "parts": 14,
+              "category": "faucet2_y"
+            },
+            {
+              "id": "1818_6_2103_1",
+              "parts": 14,
+              "category": "faucet2_y"
+            }
+          ]
+        },
+        "faucet2_z": {
+          "n_objects": 1976,
+          "min": 3,
+          "p50": 5.0,
+          "mean": 5.44,
+          "p90": 7.0,
+          "p95": 8.0,
+          "p99": 13.0,
+          "max": 14,
+          "count_gt_32": 0,
+          "pct_gt_32": 0.0,
+          "count_gt_64": 0,
+          "pct_gt_64": 0.0,
+          "top5": [
+            {
+              "id": "1818_5_1380_1",
+              "parts": 14,
+              "category": "faucet2_z"
+            },
+            {
+              "id": "1818_5_1428_1",
+              "parts": 13,
+              "category": "faucet2_z"
+            },
+            {
+              "id": "1818_5_1982_1",
+              "parts": 13,
+              "category": "faucet2_z"
+            },
+            {
+              "id": "1818_5_1495_1",
+              "parts": 13,
+              "category": "faucet2_z"
+            },
+            {
+              "id": "1818_5_1551_1",
+              "parts": 13,
+              "category": "faucet2_z"
+            }
+          ]
+        },
+        "knife": {
+          "n_objects": 106602,
+          "min": 2,
+          "p50": 2.0,
+          "mean": 2.72,
+          "p90": 4.0,
+          "p95": 4.0,
+          "p99": 6.0,
+          "max": 7,
+          "count_gt_32": 0,
+          "pct_gt_32": 0.0,
+          "count_gt_64": 0,
+          "pct_gt_64": 0.0,
+          "top5": [
+            {
+              "id": "1051_0_927_0",
+              "parts": 7,
+              "category": "knife"
+            },
+            {
+              "id": "567_0_927_0",
+              "parts": 7,
+              "category": "knife"
+            },
+            {
+              "id": "697_0_927_0",
+              "parts": 7,
+              "category": "knife"
+            },
+            {
+              "id": "114_0_927_0",
+              "parts": 7,
+              "category": "knife"
+            },
+            {
+              "id": "212_0_927_0",
+              "parts": 7,
+              "category": "knife"
+            }
+          ]
+        },
+        "laptop": {
+          "n_objects": 79242,
+          "min": 2,
+          "p50": 4.0,
+          "mean": 4.49,
+          "p90": 6.0,
+          "p95": 7.0,
+          "p99": 7.0,
+          "max": 10,
+          "count_gt_32": 0,
+          "pct_gt_32": 0.0,
+          "count_gt_64": 0,
+          "pct_gt_64": 0.0,
+          "top5": [
+            {
+              "id": "11874_1_10046_1",
+              "parts": 10,
+              "category": "laptop"
+            },
+            {
+              "id": "11874_1_11170_1",
+              "parts": 10,
+              "category": "laptop"
+            },
+            {
+              "id": "11874_1_11616_1",
+              "parts": 10,
+              "category": "laptop"
+            },
+            {
+              "id": "11874_1_11764_1",
+              "parts": 10,
+              "category": "laptop"
+            },
+            {
+              "id": "11874_1_9960_1",
+              "parts": 10,
+              "category": "laptop"
+            }
+          ]
+        },
+        "oven": {
+          "n_objects": 49934,
+          "min": 1,
+          "p50": 5.0,
+          "mean": 5.64,
+          "p90": 9.0,
+          "p95": 10.0,
+          "p99": 12.0,
+          "max": 14,
+          "count_gt_32": 0,
+          "pct_gt_32": 0.0,
+          "count_gt_64": 0,
+          "pct_gt_64": 0.0,
+          "top5": [
+            {
+              "id": "45376_2_3563_1",
+              "parts": 14,
+              "category": "oven"
+            },
+            {
+              "id": "45376_2_3469_1",
+              "parts": 14,
+              "category": "oven"
+            },
+            {
+              "id": "7156_2_3475_1",
+              "parts": 14,
+              "category": "oven"
+            },
+            {
+              "id": "45376_3_3475_1",
+              "parts": 14,
+              "category": "oven"
+            },
+            {
+              "id": "7175_1_3563_1",
+              "parts": 14,
+              "category": "oven"
+            }
+          ]
+        },
+        "shower": {
+          "n_objects": 1332,
+          "min": 2,
+          "p50": 5.0,
+          "mean": 5.68,
+          "p90": 8.0,
+          "p95": 8.0,
+          "p99": 8.0,
+          "max": 9,
+          "count_gt_32": 0,
+          "pct_gt_32": 0.0,
+          "count_gt_64": 0,
+          "pct_gt_64": 0.0,
+          "top5": [
+            {
+              "id": "271_5_1517_2",
+              "parts": 9,
+              "category": "shower"
+            },
+            {
+              "id": "588_5_1517_2",
+              "parts": 9,
+              "category": "shower"
+            },
+            {
+              "id": "506_5_1517_2",
+              "parts": 9,
+              "category": "shower"
+            },
+            {
+              "id": "1888_4_1517_2",
+              "parts": 9,
+              "category": "shower"
+            },
+            {
+              "id": "150_4_1517_2",
+              "parts": 9,
+              "category": "shower"
+            }
+          ]
+        }
+      },
+      "elapsed_sec": 31.5
+    },
+    "partinstruct": {
+      "dataset": "partinstruct",
+      "format": "Mesh (OBJ + URDF, PartNet-Mobility subset)",
+      "ideal_resolution": "50K-100K pts (sampled from meshes)",
+      "n_unique_objects_meta": 586,
+      "n_categories": 16,
+      "overlap_with_partnet_mobility": 530,
+      "kinematic_links": {
+        "n_objects": 494,
+        "min": 2,
+        "p50": 2.0,
+        "mean": 2.61,
+        "p90": 3.0,
+        "p95": 4.0,
+        "p99": 8.069999999999993,
+        "max": 12,
+        "count_gt_32": 0,
+        "pct_gt_32": 0.0,
+        "count_gt_64": 0,
+        "pct_gt_64": 0.0,
+        "top5": [
+          {
+            "id": "102266",
+            "parts": 12,
+            "category": "pliers"
+          },
+          {
+            "id": "101245",
+            "parts": 11,
+            "category": "knife"
+          },
+          {
+            "id": "101068",
+            "parts": 9,
+            "category": "knife"
+          },
+          {
+            "id": "101106",
+            "parts": 9,
+            "category": "knife"
+          },
+          {
+            "id": "101253",
+            "parts": 9,
+            "category": "knife"
+          }
+        ]
+      },
+      "elapsed_sec": 1.5
+    },
+    "partnext": {
+      "dataset": "partnext",
+      "format": "Mesh (textured GLB)",
+      "ideal_resolution": "100K pts (paper config; downsample heavy meshes)",
+      "n_rows": 23519,
+      "n_categories": 139,
+      "errors": 0,
+      "parts_per_object": {
+        "n_objects": 23519,
+        "min": 1,
+        "p50": 9.0,
+        "mean": 14.89,
+        "p90": 26.0,
+        "p95": 40.0,
+        "p99": 108.81999999999971,
+        "max": 4924,
+        "count_gt_32": 1586,
+        "pct_gt_32": 6.74,
+        "count_gt_64": 630,
+        "pct_gt_64": 2.68,
+        "top5": [
+          {
+            "id": "18b61d38d26d4c8b9de20cc033a1c490",
+            "parts": 4924,
+            "category": "000-167"
+          },
+          {
+            "id": "6b53784d151d4b34abfd753e8d128dc4",
+            "parts": 1607,
+            "category": "000-163"
+          },
+          {
+            "id": "d87dc54b27b043a3bcc1b08c4c9e02f7",
+            "parts": 1452,
+            "category": "000-167"
+          },
+          {
+            "id": "725a40ea6e264c53ad0b692de5263dd1",
+            "parts": 1367,
+            "category": "000-167"
+          },
+          {
+            "id": "915fe83a94e6472d9b7aa79a693f9ec1",
+            "parts": 1015,
+            "category": "000-167"
+          }
+        ]
+      },
+      "elapsed_sec": 22.4
+    },
+    "3dcompatv2": {
+      "dataset": "3dcompatv2",
+      "format": "Hybrid (GLTF meshes train/val; PC-only 2,048 pts test)",
+      "ideal_resolution": "100K pts (train/val meshes) / native 2,048 pts (test PC)",
+      "split_counts": {
+        "train": 8076,
+        "test": 1256,
+        "valid": 677
+      },
+      "test_hdf5_objects": 12560,
+      "test_hdf5_points_per_obj": 2048,
+      "parts_per_object_pm_fine": {
+        "n_objects": 8753,
+        "min": 1,
+        "p50": 5.0,
+        "mean": 5.23,
+        "p90": 8.0,
+        "p95": 9.0,
+        "p99": 12.0,
+        "max": 27,
+        "count_gt_32": 0,
+        "pct_gt_32": 0.0,
+        "count_gt_64": 0,
+        "pct_gt_64": 0.0,
+        "top5": [
+          {
+            "id": "0b_008",
+            "parts": 27,
+            "category": "3dcompat_fine"
+          },
+          {
+            "id": "0b_01a",
+            "parts": 27,
+            "category": "3dcompat_fine"
+          },
+          {
+            "id": "0b_01d",
+            "parts": 27,
+            "category": "3dcompat_fine"
+          },
+          {
+            "id": "0b_01f",
+            "parts": 27,
+            "category": "3dcompat_fine"
+          },
+          {
+            "id": "0b_023",
+            "parts": 27,
+            "category": "3dcompat_fine"
+          }
+        ]
+      },
+      "test_pc_parts_per_object": {
+        "n_objects": 12560,
+        "min": 1,
+        "p50": 3.0,
+        "mean": 2.64,
+        "p90": 4.0,
+        "p95": 4.0,
+        "p99": 5.0,
+        "max": 6,
+        "count_gt_32": 0,
+        "pct_gt_32": 0.0,
+        "count_gt_64": 0,
+        "pct_gt_64": 0.0
+      },
+      "elapsed_sec": 0.5
+    },
+    "find3d": {
+      "dataset": "find3d",
+      "format": "Point-cloud-only (5,000 pts)",
+      "ideal_resolution": "5,000 pts (native fixed)",
+      "n_general": 100,
+      "n_shapenetpart": 32,
+      "parts_per_object": {
+        "n_objects": 132,
+        "min": 2,
+        "p50": 4.0,
+        "mean": 4.24,
+        "p90": 6.0,
+        "p95": 6.449999999999989,
+        "p99": 7.0,
+        "max": 8,
+        "count_gt_32": 0,
+        "pct_gt_32": 0.0,
+        "count_gt_64": 0,
+        "pct_gt_64": 0.0,
+        "top5": [
+          {
+            "id": "piano_991b78e6d39049028f98b8a8a6d1d9b4",
+            "parts": 8,
+            "category": "objaverse-general"
+          },
+          {
+            "id": "elk_df26b8155ac84c57a10f5451a5ac1a12",
+            "parts": 7,
+            "category": "objaverse-general"
+          },
+          {
+            "id": "parakeet_ee88784602ce42daba6824b19e87987a",
+            "parts": 7,
+            "category": "objaverse-general"
+          },
+          {
+            "id": "penguin_157de95fa4014050a969a8361a83d366",
+            "parts": 7,
+            "category": "objaverse-general"
+          },
+          {
+            "id": "rhinoceros_19541e167655499b9e15dca3798b8b68",
+            "parts": 7,
+            "category": "objaverse-general"
+          }
+        ]
+      },
+      "elapsed_sec": 12.9
+    },
+    "shapetalk": {
+      "dataset": "shapetalk",
+      "format": "Point-cloud-only (paired comparative text edits, no part masks)",
+      "ideal_resolution": "16,384 pts (native ShapeTalk PC)",
+      "full_unique_shapes": 36391,
+      "full_sample_points_per_shape": 16384,
+      "full_preprocessed_utterances": 536596,
+      "prox_e_benchmark_rows": 600,
+      "elapsed_sec": 1.6
+    },
+    "sand3d_simready": {
+      "dataset": "sand3d_simready",
+      "format": "Mesh + Parametric Python (OpenUSD .usda)",
+      "ideal_resolution": "50K-100K pts (sampled from OpenUSD meshes)",
+      "n_parquet_rows": 2334,
+      "n_usda_files": 2334,
+      "n_families": 32,
+      "scan_errors": 0,
+      "rigid_links_per_object": {
+        "n_objects": 2334,
+        "min": 1,
+        "p50": 1.0,
+        "mean": 2.19,
+        "p90": 3.0,
+        "p95": 9.0,
+        "p99": 19.0,
+        "max": 126,
+        "count_gt_32": 5,
+        "pct_gt_32": 0.21,
+        "count_gt_64": 3,
+        "pct_gt_64": 0.13,
+        "top5": [
+          {
+            "id": "simready-ultrasound_b01",
+            "parts": 126,
+            "category": "simready"
+          },
+          {
+            "id": "simready-panel_control_surgery_room_b01",
+            "parts": 103,
+            "category": "simready"
+          },
+          {
+            "id": "simready-testingTool_brake_test_benches_a01",
+            "parts": 102,
+            "category": "simready"
+          },
+          {
+            "id": "simready-conveyor_belt_a08",
+            "parts": 49,
+            "category": "simready"
+          },
+          {
+            "id": "simready-workstation_factory_a01",
+            "parts": 41,
+            "category": "simready"
+          }
+        ]
+      },
+      "mesh_prims_per_object": {
+        "n_objects": 2334,
+        "min": 1,
+        "p50": 3.0,
+        "mean": 11.0,
+        "p90": 26.0,
+        "p95": 47.0,
+        "p99": 109.0,
+        "max": 750,
+        "count_gt_32": 192,
+        "pct_gt_32": 8.23,
+        "count_gt_64": 69,
+        "pct_gt_64": 2.96,
+        "top5": [
+          {
+            "id": "simready-food_produce_corn_a02",
+            "parts": 750,
+            "category": "simready"
+          },
+          {
+            "id": "simready-food_produce_cornCob_a01",
+            "parts": 642,
+            "category": "simready"
+          },
+          {
+            "id": "simready-wheelAssembly_tire_b01",
+            "parts": 641,
+            "category": "simready"
+          },
+          {
+            "id": "simready-food_produce_corn_a01",
+            "parts": 395,
+            "category": "simready"
+          },
+          {
+            "id": "simready-equipment_airCompressor_a01",
+            "parts": 339,
+            "category": "simready"
+          }
+        ]
+      },
+      "articulated_joints_usda": {
+        "n_objects": 2334,
+        "min": 0,
+        "p50": 0.0,
+        "mean": 1.19,
+        "p90": 2.0,
+        "p95": 8.0,
+        "p99": 18.0,
+        "max": 125,
+        "count_gt_32": 5,
+        "pct_gt_32": 0.21,
+        "count_gt_64": 3,
+        "pct_gt_64": 0.13
+      },
+      "articulated_joints_parquet": {
+        "n_objects": 2334,
+        "min": 0,
+        "p50": 0.0,
+        "mean": 1.19,
+        "p90": 2.0,
+        "p95": 8.0,
+        "p99": 18.0,
+        "max": 125,
+        "count_gt_32": 5,
+        "pct_gt_32": 0.21,
+        "count_gt_64": 3,
+        "pct_gt_64": 0.13
+      },
+      "elapsed_sec": 17.3
+    },
+    "sand3d_articraft": {
+      "dataset": "sand3d_articraft",
+      "format": "Mesh + Parametric Python (OpenUSD .usda)",
+      "ideal_resolution": "50K-100K pts (sampled from OpenUSD meshes)",
+      "n_parquet_rows": 9209,
+      "n_usda_files": 9209,
+      "n_families": 238,
+      "scan_errors": 0,
+      "rigid_links_per_object": {
+        "n_objects": 9209,
+        "min": 1,
+        "p50": 4.0,
+        "mean": 4.63,
+        "p90": 7.0,
+        "p95": 9.0,
+        "p99": 21.0,
+        "max": 107,
+        "count_gt_32": 64,
+        "pct_gt_32": 0.69,
+        "count_gt_64": 24,
+        "pct_gt_64": 0.26,
+        "top5": [
+          {
+            "id": "articraft-rec_keyboard_a2d3c614701c47968e27b4a59b8282f2",
+            "parts": 107,
+            "category": "articraft"
+          },
+          {
+            "id": "articraft-rec_keyboard_0006",
+            "parts": 105,
+            "category": "articraft"
+          },
+          {
+            "id": "articraft-rec_keyboard_4227b74b61c949d591c6eea8402571f6",
+            "parts": 105,
+            "category": "articraft"
+          },
+          {
+            "id": "articraft-rec_keyboard_070549289ffa4a2e9a55bbbce0ef9a74",
+            "parts": 100,
+            "category": "articraft"
+          },
+          {
+            "id": "articraft-rec_keyboard_5098dd1ab73c4a5d95d69bc1e5980e3b",
+            "parts": 91,
+            "category": "articraft"
+          }
+        ]
+      },
+      "mesh_prims_per_object": {
+        "n_objects": 9209,
+        "min": 2,
+        "p50": 28.0,
+        "mean": 35.66,
+        "p90": 66.0,
+        "p95": 87.0,
+        "p99": 166.92000000000007,
+        "max": 723,
+        "count_gt_32": 3754,
+        "pct_gt_32": 40.76,
+        "count_gt_64": 976,
+        "pct_gt_64": 10.6,
+        "top5": [
+          {
+            "id": "articraft-rec_keyboard_156c2bc6e722436da1e711522db458f3",
+            "parts": 723,
+            "category": "articraft"
+          },
+          {
+            "id": "articraft-rec_drawer_cabinet_with_sliding_drawers_6f1b8a2751604557bc70c6c06c5ab3b4",
+            "parts": 641,
+            "category": "articraft"
+          },
+          {
+            "id": "articraft-rec_create-a-realistic-mechanical-keyboard-the-keybo_20260322_135414_609879_391de2ff",
+            "parts": 529,
+            "category": "articraft"
+          },
+          {
+            "id": "articraft-rec_drawer_cabinet_with_sliding_drawers_55f23d015d0e4e3da759157cb798b1a6",
+            "parts": 494,
+            "category": "articraft"
+          },
+          {
+            "id": "articraft-rec_crane_tower_644f015b814844a296487249211954fe",
+            "parts": 489,
+            "category": "articraft"
+          }
+        ]
+      },
+      "articulated_joints_usda": {
+        "n_objects": 9209,
+        "min": 0,
+        "p50": 3.0,
+        "mean": 3.63,
+        "p90": 6.0,
+        "p95": 8.0,
+        "p99": 20.0,
+        "max": 106,
+        "count_gt_32": 59,
+        "pct_gt_32": 0.64,
+        "count_gt_64": 24,
+        "pct_gt_64": 0.26
+      },
+      "articulated_joints_parquet": {
+        "n_objects": 9209,
+        "min": 0,
+        "p50": 3.0,
+        "mean": 3.63,
+        "p90": 6.0,
+        "p95": 8.0,
+        "p99": 20.0,
+        "max": 106,
+        "count_gt_32": 59,
+        "pct_gt_32": 0.64,
+        "count_gt_64": 24,
+        "pct_gt_64": 0.26
+      },
+      "elapsed_sec": 44.1
+    },
+    "sand3d_cad": {
+      "dataset": "sand3d_cad",
+      "format": "Mesh + Parametric Python (OpenUSD .usda)",
+      "ideal_resolution": "50K-100K pts (sampled from OpenUSD meshes)",
+      "n_parquet_rows": 24495,
+      "n_usda_files": 24495,
+      "n_families": 200,
+      "scan_errors": 0,
+      "rigid_links_per_object": {
+        "n_objects": 24495,
+        "min": 1,
+        "p50": 1.0,
+        "mean": 1.0,
+        "p90": 1.0,
+        "p95": 1.0,
+        "p99": 1.0,
+        "max": 1,
+        "count_gt_32": 0,
+        "pct_gt_32": 0.0,
+        "count_gt_64": 0,
+        "pct_gt_64": 0.0,
+        "top5": [
+          {
+            "id": "zero-to-cad-00067abe-82be-040d-2058-6de874f1559f",
+            "parts": 1,
+            "category": "cad"
+          },
+          {
+            "id": "zero-to-cad-001c22d8-b479-50d3-bc44-cb677c077dd7",
+            "parts": 1,
+            "category": "cad"
+          },
+          {
+            "id": "zero-to-cad-0020a666-5532-0382-688b-5dd02ce68b8c",
+            "parts": 1,
+            "category": "cad"
+          },
+          {
+            "id": "zero-to-cad-00257042-d94e-bab2-9a39-d35dfff99f90",
+            "parts": 1,
+            "category": "cad"
+          },
+          {
+            "id": "zero-to-cad-002873f0-ce95-ea18-d7d8-03201918c9dc",
+            "parts": 1,
+            "category": "cad"
+          }
+        ]
+      },
+      "mesh_prims_per_object": {
+        "n_objects": 24495,
+        "min": 1,
+        "p50": 1.0,
+        "mean": 1.01,
+        "p90": 1.0,
+        "p95": 1.0,
+        "p99": 2.0,
+        "max": 2,
+        "count_gt_32": 0,
+        "pct_gt_32": 0.0,
+        "count_gt_64": 0,
+        "pct_gt_64": 0.0,
+        "top5": [
+          {
+            "id": "zero-to-cad-03a610da-bcaf-9138-f437-299b3871bb49",
+            "parts": 2,
+            "category": "cad"
+          },
+          {
+            "id": "zero-to-cad-044d5095-d3af-f1cf-97ed-6f7c82ab83a5",
+            "parts": 2,
+            "category": "cad"
+          },
+          {
+            "id": "zero-to-cad-06e7bacb-a026-0a80-4278-8c351697eca2",
+            "parts": 2,
+            "category": "cad"
+          },
+          {
+            "id": "zero-to-cad-06f4bfa6-149b-be79-cdf9-d8ffb34e29ea",
+            "parts": 2,
+            "category": "cad"
+          },
+          {
+            "id": "zero-to-cad-074a98b1-a0ab-3f72-ee6b-89b690c6e8d2",
+            "parts": 2,
+            "category": "cad"
+          }
+        ]
+      },
+      "articulated_joints_usda": {
+        "n_objects": 24495,
+        "min": 0,
+        "p50": 0.0,
+        "mean": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0,
+        "count_gt_32": 0,
+        "pct_gt_32": 0.0,
+        "count_gt_64": 0,
+        "pct_gt_64": 0.0
+      },
+      "articulated_joints_parquet": {
+        "n_objects": 24495,
+        "min": 0,
+        "p50": 0.0,
+        "mean": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0,
+        "count_gt_32": 0,
+        "pct_gt_32": 0.0,
+        "count_gt_64": 0,
+        "pct_gt_64": 0.0
+      },
+      "elapsed_sec": 75.9
+    },
+    "sand3d_objaverse": {
+      "dataset": "sand3d_objaverse",
+      "format": "Mesh + Parametric Python (OpenUSD .usda)",
+      "ideal_resolution": "50K-100K pts (sampled from OpenUSD meshes)",
+      "n_parquet_rows": 66887,
+      "n_usda_files": 66887,
+      "n_families": 29,
+      "scan_errors": 0,
+      "rigid_links_per_object": {
+        "n_objects": 66887,
+        "min": 1,
+        "p50": 1.0,
+        "mean": 1.0,
+        "p90": 1.0,
+        "p95": 1.0,
+        "p99": 1.0,
+        "max": 9,
+        "count_gt_32": 0,
+        "pct_gt_32": 0.0,
+        "count_gt_64": 0,
+        "pct_gt_64": 0.0,
+        "top5": [
+          {
+            "id": "objaverse-ebab27ba3cd14c75a36643919d3c2a71",
+            "parts": 9,
+            "category": "objaverse"
+          },
+          {
+            "id": "objaverse-8c6f019a4d15407396b7786d7cb9f4ac",
+            "parts": 9,
+            "category": "objaverse"
+          },
+          {
+            "id": "objaverse-841202d9bbe440648184305d9680b108",
+            "parts": 7,
+            "category": "objaverse"
+          },
+          {
+            "id": "objaverse-577d39fcd4e243eeb189a70e587fb981",
+            "parts": 5,
+            "category": "objaverse"
+          },
+          {
+            "id": "objaverse-5b2a9f09fe054d9d96c875f79de1f893",
+            "parts": 5,
+            "category": "objaverse"
+          }
+        ]
+      },
+      "mesh_prims_per_object": {
+        "n_objects": 66887,
+        "min": 1,
+        "p50": 7.0,
+        "mean": 22.41,
+        "p90": 47.0,
+        "p95": 84.0,
+        "p99": 254.0,
+        "max": 4341,
+        "count_gt_32": 9866,
+        "pct_gt_32": 14.75,
+        "count_gt_64": 4683,
+        "pct_gt_64": 7.0,
+        "top5": [
+          {
+            "id": "objaverse-19d877eb9e3444f7b8f4c67d61d8fee8",
+            "parts": 4341,
+            "category": "objaverse"
+          },
+          {
+            "id": "objaverse-ed9ec114cf4145dc9ad20f2219a6875f",
+            "parts": 2838,
+            "category": "objaverse"
+          },
+          {
+            "id": "objaverse-da66b39ffdfd4a95be8f0a3a505dfe15",
+            "parts": 2604,
+            "category": "objaverse"
+          },
+          {
+            "id": "objaverse-efa711534830453f8420f84fdcb8a85b",
+            "parts": 2475,
+            "category": "objaverse"
+          },
+          {
+            "id": "objaverse-70c79f4333274ad6afb89e1c9257c45e",
+            "parts": 2380,
+            "category": "objaverse"
+          }
+        ]
+      },
+      "articulated_joints_usda": {
+        "n_objects": 66887,
+        "min": 0,
+        "p50": 0.0,
+        "mean": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 8,
+        "count_gt_32": 0,
+        "pct_gt_32": 0.0,
+        "count_gt_64": 0,
+        "pct_gt_64": 0.0
+      },
+      "articulated_joints_parquet": {
+        "n_objects": 66887,
+        "min": 0,
+        "p50": 0.0,
+        "mean": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 8,
+        "count_gt_32": 0,
+        "pct_gt_32": 0.0,
+        "count_gt_64": 0,
+        "pct_gt_64": 0.0
+      },
+      "elapsed_sec": 537.6
+    },
+    "grscenes": {
+      "dataset": "grscenes",
+      "error": "BadZipFile: zipfiles that span multiple disks are not supported"
+    },
+    "partnet": {
+      "dataset": "partnet",
+      "error": "BadZipFile: zipfiles that span multiple disks are not supported"
+    },
+    "artiverse": {
+      "dataset": "artiverse",
+      "format": "Mesh (textured GLB/OBJ + URDF)",
+      "ideal_resolution": "50K-100K pts (sampled from meshes)",
+      "split_counts": {
+        "train": 4229,
+        "val": 499,
+        "test": 674
+      },
+      "total_split_models": 5402,
+      "n_categories_v1": 88,
+      "chunks_scanned": [
+        "artiverse_data-00001-of-00002.tar.gz",
+        "artiverse_data-00002-of-00002.tar.gz",
+        "artiverse_data_v1-00001-of-00002.tar.gz",
+        "artiverse_data_v1-00002-of-00002.tar.gz"
+      ],
+      "errors": [],
+      "mesh_files_per_model_note": "Counted unique non-collision .obj/.glb/.ply/.stl files per model from tar listings (upper bound if visual assets split across sub-meshes; URDF link counts follow during extraction).",
+      "visual_mesh_files_per_model": {
+        "n_objects": 5402,
+        "min": 7,
+        "p50": 20.0,
+        "mean": 30.84,
+        "p90": 58.0,
+        "p95": 74.0,
+        "p99": 267.90999999999804,
+        "max": 574,
+        "count_gt_32": 1522,
+        "pct_gt_32": 28.17,
+        "count_gt_64": 388,
+        "pct_gt_64": 7.18,
+        "top5": [
+          {
+            "id": "bottle/3dw-b06caf8d4a9e777462048a5a6b4d6344",
+            "parts": 574,
+            "category": "bottle"
+          },
+          {
+            "id": "laptop/objaverse_xl-f08c288aa4bcb6a814587e0bcfa091eab02c6ec446eeb3d3578054b2e3413cd1",
+            "parts": 573,
+            "category": "laptop"
+          },
+          {
+            "id": "laptop/wss-151fccb37c2d51b0b82fa571a1cdbf24",
+            "parts": 539,
+            "category": "laptop"
+          },
+          {
+            "id": "laptop/wss-cca6d375c8fca7f6aed37039a6a9babb",
+            "parts": 441,
+            "category": "laptop"
+          },
+          {
+            "id": "laptop/wss-18d143526ccdf372e4a4db68bed2d14f",
+            "parts": 430,
+            "category": "laptop"
+          }
+        ]
+      },
+      "elapsed_sec": 335.5
+    },
+    "partversexl": {
+      "dataset": "partversexl",
+      "format": "Mesh (textured part GLBs + normalized full GLBs)",
+      "ideal_resolution": "100K pts (sampled from meshes)",
+      "metadata_csv_rows": 32659,
+      "anno_tar_json_objects_found": 37493,
+      "timed_out": false,
+      "note": "PartVerse-XL stores per-object part face-ID maps inside anno_infos.tar.gz (8.4 GB); reading exact JSON contents requires streaming extraction.",
+      "elapsed_sec": 157.2
+    }
+  },
+  "supplements": {
+    "grscenes_captioned_objects": 7787,
+    "grscenes_captioned_categories": 77,
+    "grscenes_scenes_meta": 30,
+    "grscenes_commercial_usd_files": 34132,
+    "partnet_ref_models_txt": 32213,
+    "artiverse_affordance_masses_entries": 2136
+  }
+}

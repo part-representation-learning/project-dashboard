@@ -1,0 +1,168 @@
+{
+  "tested_at": "2026-12-30T18:33:06Z",
+  "model": "gemini-3.5-flash-lite",
+  "avg_tokens": {
+    "prompt_tokens": 1367.0,
+    "output_tokens": 335.7,
+    "thought_tokens": 0.0,
+    "billed_output_tokens": 335.7
+  },
+  "measured_pricing_usd_per_1k": {
+    "gemini_3_5_flash_lite_batch": 0.6246,
+    "gemini_3_5_flash_lite_standard": 1.2493,
+    "gemini_3_1_flash_lite_batch": 0.4226
+  },
+  "budget_capacity_objects": {
+    "five_usd_batch_35": 8004,
+    "forty_usd_batch_35": 64037,
+    "five_usd_batch_31": 11830,
+    "forty_usd_batch_31": 94646
+  },
+  "cases": [
+    {
+      "object_id": "10211",
+      "category": "ElectronicDevice",
+      "grid_png": "project-dashboard/assets/renders/phase2/10211_grid.png",
+      "gt_part_names": [
+        "base_frame",
+        "keyboard",
+        "screen",
+        "screen_frame"
+      ],
+      "gt_summary": "revolute screen hinge (no prismatic)",
+      "qwen_summary": "mislabeled keyboard as prismatic; missed screen revolute hinge",
+      "gemini": {
+        "ok": true,
+        "http_status": 200,
+        "latency_sec": 1.9,
+        "usage": {
+          "prompt_tokens": 1365,
+          "output_tokens": 309,
+          "thought_tokens": 0,
+          "total_tokens": 1674
+        },
+        "parsed": {
+          "category": "ElectronicDevice",
+          "summary": "An electronic laptop composed of a base frame, keyboard, screen, and screen frame formed from sparse voxel-like particle clusters.",
+          "geometry": "A clamshell laptop layout consisting of a thin rectangular base housing the keyboard and a hinged vertical display screen, both constructed from discrete point-like volumetric voxels.",
+          "appearance": "The base_frame and screen_frame are blue, the keyboard is orange, and the screen is teal and purple.",
+          "has_movable_parts": true,
+          "articulation": [
+            {
+              "part": "screen",
+              "joint_type": "revolute",
+              "motion": "rotates along the hinge axis to open and close relative to the base_frame",
+              "plausible_edit": "adjust the screen opening angle from 0 to 180 degrees",
+              "implausible_edit": "detach the screen completely and translate it independently in midair without the hinge"
+            }
+          ],
+          "edit_instructions": {
+            "geometry": "increase the density of voxels across the base_frame and screen to create solid surfaces",
+            "appearance": "change the color scheme of the keyboard from orange to sleek metallic silver",
+            "articulation": "rotate the screen component to a fully closed 0-degree position against the base"
+          }
+        },
+        "raw_excerpt": ""
+      }
+    },
+    {
+      "object_id": "11259",
+      "category": "Household Container",
+      "grid_png": "project-dashboard/assets/renders/phase2/11259_grid.png",
+      "gt_part_names": [
+        "container_bottom",
+        "container_box",
+        "cover_lid"
+      ],
+      "gt_summary": "prismatic cover_lid lift",
+      "qwen_summary": "labeled cover_lid as fixed; missed prismatic lift",
+      "gemini": {
+        "ok": true,
+        "http_status": 200,
+        "latency_sec": 2.0,
+        "usage": {
+          "prompt_tokens": 1365,
+          "output_tokens": 324,
+          "thought_tokens": 0,
+          "total_tokens": 1689
+        },
+        "parsed": {
+          "category": "Household Container",
+          "summary": "A segmented household container featuring a main box body, a bottom base, and a top cover lid represented via colored point clouds.",
+          "geometry": "The object has an upright, vertically-oriented rectangular body with rounded corners, a flat bottom base, and a matching flat top cover lid.",
+          "appearance": "The container_box is rendered in light brown/orange points, the container_bottom in blue points, and the cover_lid in teal/green points.",
+          "has_movable_parts": true,
+          "articulation": [
+            {
+              "part": "cover_lid",
+              "joint_type": "revolute",
+              "motion": "lifts or pivots off the top of the container_box to open and close",
+              "plausible_edit": "tilt or rotate the cover_lid slightly open relative to the container_box",
+              "implausible_edit": "rotate the cover_lid 360 degrees through the solid body of the container"
+            }
+          ],
+          "edit_instructions": {
+            "geometry": "Scale the height of the container_box to make the overall container taller or shorter.",
+            "appearance": "Change the color of the cover_lid to matte black and the container_box to stainless steel texture.",
+            "articulation": "Simulate the cover_lid lifting upwards along the vertical axis to reveal the opening."
+          }
+        },
+        "raw_excerpt": ""
+      }
+    },
+    {
+      "object_id": "41510",
+      "category": "Storage Furniture",
+      "grid_png": "project-dashboard/assets/renders/phase2/41510_grid.png",
+      "gt_part_names": [
+        "top_panel",
+        "base",
+        "drawer_front",
+        "cabinet_door",
+        "side_panel"
+      ],
+      "gt_summary": "prismatic drawer + revolute door",
+      "qwen_summary": "caught drawer_front prismatic; missed cabinet door revolute hinge",
+      "gemini": {
+        "ok": true,
+        "http_status": 200,
+        "latency_sec": 1.92,
+        "usage": {
+          "prompt_tokens": 1371,
+          "output_tokens": 374,
+          "thought_tokens": 0,
+          "total_tokens": 1745
+        },
+        "parsed": {
+          "category": "Storage Furniture",
+          "summary": "A segmented storage cabinet featuring a top panel, base, drawer front, cabinet door, and side panels composed of distinct point cloud surfaces.",
+          "geometry": "Rectangular cabinet proportions with vertical side panels, horizontal top and base panels, an upper drawer, and a lower cabinet section with doors.",
+          "appearance": "Multi-colored point cloud representation with distinct colors assigned to the top panel, base, drawer front, cabinet door, and side panels.",
+          "has_movable_parts": true,
+          "articulation": [
+            {
+              "part": "drawer_front",
+              "joint_type": "prismatic",
+              "motion": "slides horizontally outward along rails",
+              "plausible_edit": "extend the drawer sliding distance",
+              "implausible_edit": "rotate the drawer 360 degrees around a central axis"
+            },
+            {
+              "part": "cabinet_door",
+              "joint_type": "revolute",
+              "motion": "swings outward on hinges",
+              "plausible_edit": "open the cabinet door to a 90-degree angle",
+              "implausible_edit": "detach the door and translate it freely in mid-air without hinges"
+            }
+          ],
+          "edit_instructions": {
+            "geometry": "Adjust the depth of the side panels to make the entire cabinet unit deeper or shallower.",
+            "appearance": "Recolor the drawer_front and cabinet_door to a matching wooden texture finish.",
+            "articulation": "Animate the cabinet_door to swing open smoothly around its vertical hinge axis."
+          }
+        },
+        "raw_excerpt": ""
+      }
+    }
+  ]
+}
